@@ -1,0 +1,54 @@
+import { Compass, HeartHandshake, Home } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BrandMark } from "../components/layout/BrandMark";
+import { ButtonLink, DemoBadge } from "../components/ui";
+
+export function NotFoundPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <header className="container-page flex h-20 items-center justify-between">
+        <Link to="/" aria-label="WarmConnect home">
+          <BrandMark />
+        </Link>
+        <DemoBadge label="Demo workspace" />
+      </header>
+      <main className="container-page flex flex-1 items-center justify-center py-16">
+        <div className="w-full max-w-lg text-center">
+          <div className="relative mx-auto flex h-40 w-40 items-center justify-center">
+            <div className="absolute inset-0 rounded-full border border-dashed border-sand" aria-hidden="true" />
+            <div className="absolute inset-4 rounded-full bg-cream/70" aria-hidden="true" />
+            <div className="relative text-center">
+              <p className="font-display text-[56px] font-semibold leading-none tracking-[-0.04em] text-ink">404</p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-ember-600">Cold trail</p>
+            </div>
+          </div>
+          <h1 className="mt-6 font-display text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
+            This page has wandered off.
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-7 text-ink-muted">
+            The page you're looking for doesn't exist in this demo workspace. Let's get you back
+            somewhere warm.
+          </p>
+          <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
+            <ButtonLink to="/" leadingIcon={<Home className="h-4 w-4" aria-hidden="true" />}>
+              Return home
+            </ButtonLink>
+            <ButtonLink to="/campaigns" variant="outline" leadingIcon={<Compass className="h-4 w-4" aria-hidden="true" />}>
+              Explore campaigns
+            </ButtonLink>
+          </div>
+          <Link
+            to="/request-help"
+            className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-ember-600"
+          >
+            <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
+            Need help instead? Start a request.
+          </Link>
+        </div>
+      </main>
+      <footer className="pb-6 text-center text-[10.5px] text-ink-muted">
+        WarmConnect demo · all data is fictional and stored in your browser.
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  * {
+    @apply border-sand;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #ffd9c4;
+    color: #14213d;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    overflow-wrap: break-word;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-space {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-ember-600;
+  }
+
+  .hairline {
+    @apply border-t border-sand/80;
+  }
+
+  .table-shell {
+    @apply w-full border-collapse text-left text-[13px];
+  }
+
+  .table-shell thead th {
+    @apply whitespace-nowrap border-b border-sand bg-cream/50 px-4 py-3 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-muted;
+  }
+
+  .table-shell tbody td {
+    @apply border-b border-sand/60 px-4 py-3.5 align-middle;
+  }
+
+  .table-shell tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table-shell tbody tr {
+    @apply transition-colors hover:bg-cream/35;
+  }
+
+  .prose-warm p {
+    @apply text-[14.5px] leading-7 text-ink-600;
+  }
+
+  .prose-warm p + p {
+    @apply mt-4;
+  }
+}
+
+@layer utilities {
+  .bg-grid-soft {
+    background-image:
+      linear-gradient(to right, rgba(20, 33, 61, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20, 33, 61, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .bg-dots-soft {
+    background-image: radial-gradient(rgba(20, 33, 61, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .text-shadow-none {
+    text-shadow: none;
+  }
+
+  .animation-delay-100 {
+    animation-delay: 0.1s;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 0.2s;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 0.3s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

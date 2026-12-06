@@ -1,0 +1,216 @@
+import { useState, type FormEvent } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { useStore } from "../context/StoreContext";
+import { useToast } from "../context/ToastContext";
+import { AuthShell } from "../components/layout/AuthShell";
+import { Button, DemoBadge, Input } from "../components/ui";
+
+const demoAccounts = [
+  {
+    role: "Community member",
+    name: "Maya Thompson",
+    email: "donor@warmconnect.demo",
+    description: "Requests, contributions, volunteering and profile.",
+  },
+  {
+    role: "Organizer",
+    name: "Nadia Osei",
+    email: "organizer@warmconnect.demo",
+    description: "Full request, campaign, volunteer and ledger controls.",
+  },
+];
+
+function safeNext(next: string | null): string | null {
+  if (!next) return null;
+  if (next.startsWith("/") && !next.startsWith("//")) return next;
+  return null;
+}
+
+export function LoginPage() {
+  const { login, currentUser, isOrganizer } = useStore();
+  const { success, error } = useToast();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [quickFilled, setQuickFilled] = useState<string | null>(null);
+
+  if (currentUser) {
+    return <Navigate to={next ?? (isOrganizer ? "/organizer" : "/dashboard")} replace />;
+  }
+
+  function fillDemo(accountEmail: string) {
+    setEmail(accountEmail);
+    setPassword("demo1234");
+    setErrors({});
+    setQuickFilled(accountEmail);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextErrors: typeof errors = {};
+    if (!email.trim()) nextErrors.email = "Enter your email address.";
+    if (!password) nextErrors.password = "Enter your password.";
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setSubmitting(true);
+    setErrors({});
+    const result = await login(email, password);
+    setSubmitting(false);
+    if (!result.ok) {
+      setErrors({ form: result.error });
+      error("Sign-in failed", result.error);
+      return;
+    }
+    success("Welcome back", `Signed in as ${result.data.name}.`);
+    navigate(next ?? (result.data.role === "organizer" ? "/organizer" : "/dashboard"), {
+      replace: true,
+    });
+  }
+
+  return (
+    <AuthShell>
+      <div className="mb-6 flex items-center gap-2">
+        <DemoBadge label="Demo sign-in" />
+        <span className="text-[10.5px] text-ink-muted">Use one of the sample accounts below.</span>
+      </div>
+      <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+        Welcome back.
+      </h1>
+      <p className="mt-2 text-[13px] leading-6 text-ink-muted">
+        Sign in to manage your requests, contributions and volunteer work — or open the organizer
+        workspace.
+      </p>
+
+      {next ? (
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-ice-200 bg-ice-50/70 px-3 py-2.5 text-[11px] leading-5 text-ink-600">
+          <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ice-600" aria-hidden="true" />
+          Sign in to continue to <span className="font-semibold">{next}</span>.
+        </div>
+      ) : null}
+
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+        {errors.form ? (
+          <div role="alert" className="rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A]">
+            {errors.form}
+          </div>
+        ) : null}
+        <Input
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setErrors((current) => ({ ...current, email: "", form: "" }));
+          }}
+          error={errors.email}
+          placeholder="you@example.com"
+        />
+        <div className="relative">
+          <Input
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setErrors((current) => ({ ...current, password: "", form: "" }));
+            }}
+            error={errors.password}
+            placeholder="Your password"
+            className="pr-11"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            className="absolute right-2 top-[32px] flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-cream hover:text-ink"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+          </button>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] text-ink-muted">Demo passwords are intentionally public.</span>
+          <Link to="/register" className="text-[11.5px] font-semibold text-ember-600 hover:text-ember-700">
+            Need an account?
+          </Link>
+        </div>
+        <Button
+          type="submit"
+          variant="accent"
+          size="lg"
+          fullWidth
+          loading={submitting}
+          trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        >
+          {submitting ? "Signing in" : "Sign in"}
+        </Button>
+      </form>
+
+      <div className="mt-7">
+        <div className="flex items-center gap-3">
+          <span className="h-px flex-1 bg-sand" aria-hidden="true" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Demo accounts</span>
+          <span className="h-px flex-1 bg-sand" aria-hidden="true" />
+        </div>
+        <div className="mt-3 space-y-2">
+          {demoAccounts.map((account) => (
+            <button
+              key={account.email}
+              type="button"
+              onClick={() => fillDemo(account.email)}
+              className={`w-full rounded-2xl border p-3 text-left transition ${
+                quickFilled === account.email
+                  ? "border-ember-300 bg-ember-50/60 ring-1 ring-ember-200"
+                  : "border-sand bg-white hover:border-ink/20 hover:bg-cream/30"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[12px] font-semibold text-ink">
+                    {account.role} · {account.name}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{account.email}</p>
+                  <p className="mt-1 text-[10px] leading-4 text-ink-muted/80">{account.description}</p>
+                </div>
+                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
+                  quickFilled === account.email ? "bg-ember-500 text-white" : "bg-cream text-ink-muted"
+                }`}>
+                  {quickFilled === account.email ? "Filled" : "Use"}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+        {quickFilled ? (
+          <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-pine-600">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Credentials filled. Press “Sign in” to continue. Password: demo1234
+          </p>
+        ) : (
+          <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-ink-muted">
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            Both demo accounts use the password <span className="font-mono font-semibold">demo1234</span>.
+          </p>
+        )}
+      </div>
+
+      <p className="mt-6 text-center text-[11px] text-ink-muted">
+        New here?{" "}
+        <Link to="/register" className="font-semibold text-ember-600 hover:text-ember-700">
+          Create a community account
+        </Link>
+      </p>
+    </AuthShell>
+  );
+}
