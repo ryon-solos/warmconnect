@@ -15,11 +15,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { adsense } from "../lib/ads";
+
 import { campaignStats } from "../lib/selectors";
 import { formatCurrency } from "../lib/utils";
 import { Badge, ButtonLink, DemoBadge, Progress, SectionHeading } from "../components/ui";
-import { AdSlot, adsAreLive } from "../components/domain/AdSlot";
+import { AdSlot } from "../components/domain/AdSlot";
 import { CampaignArt } from "../components/domain/CampaignArt";
 
 const EXPLAINER_HASH = "#how-it-works";
@@ -79,11 +79,7 @@ export function AdSupportPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="eyebrow">Ad-to-support</p>
-              {adsAreLive ? (
-                <Badge tone="success">Google AdSense live</Badge>
-              ) : (
-                <DemoBadge label="Illustrative placement" />
-              )}
+              <DemoBadge label="Demo ad" />
             </div>
             <h1 className="mt-4 max-w-2xl font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
               Can't Donate? <span className="text-ember-600">You Can Still Help.</span>
@@ -111,9 +107,9 @@ export function AdSupportPage() {
               </ButtonLink>
             </div>
             <p id="ad-support-explainer" className="mt-4 max-w-xl text-[11.5px] leading-5 text-ink-muted">
-              {adsAreLive
-                ? "Sponsored placements on this site are served by Google AdSense. Revenue shares are settled by Google on its own schedule, so this workspace does not display an estimated earnings figure."
-                : "No ad network is connected to this build. The placement below is an illustration of where a labelled sponsor unit would sit so the layout can be reviewed safely."}
+              The placement below is a working sample: a simple illustrated image for a fictional
+              partner. Click it to open a sample advertiser page. It is a static image — nothing is
+              tracked and no revenue is generated.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
@@ -132,17 +128,10 @@ export function AdSupportPage() {
           </div>
 
           <div className="rounded-[28px] border border-sand bg-white p-4 shadow-lift sm:p-5">
-            <div className="flex items-center justify-between border-b border-sand pb-3">
-              <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
-                <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
-                Sponsorship placement
-              </p>
-              {adsAreLive ? <Badge tone="success">AdSense</Badge> : <DemoBadge label="Illustration" />}
-            </div>
-            <AdSlot format="card" className="mt-3 border-0 bg-transparent p-0 shadow-none" />
+            <AdSlot format="card" className="border-sand shadow-none" />
             <dl className="mt-3 grid grid-cols-3 gap-2">
               {[
-                ["Network", adsAreLive ? "Google AdSense" : "Not connected"],
+                ["Ad network", "None"],
                 ["Revenue shown here", "$0"],
                 [
                   "Demo ad support",
@@ -156,9 +145,8 @@ export function AdSupportPage() {
               ))}
             </dl>
             <p className="mt-2 text-center text-[9px] leading-4 text-ink-muted">
-              {adsAreLive
-                ? "AdSense settles payouts on its own schedule, so this workspace never estimates earnings. Only recorded contributions appear in the ledger."
-                : "No ad network is connected, so no revenue exists to show. Figures in this workspace come only from recorded demo contributions."}
+              A demo ad earns nothing. Figures in this workspace come only from recorded demo
+              contributions.
             </p>
           </div>
         </div>
@@ -209,10 +197,10 @@ export function AdSupportPage() {
         <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <p className="text-[11.5px] leading-5 text-ink-600">
-            <span className="font-semibold text-ink">Important:</span>{" "}
-            {adsAreLive
-              ? "ads are served by Google AdSense inside labelled sponsor areas. Nothing on this page pays you to view or click an ad, and campaign totals only include recorded contributions."
-              : "this is a demonstration model. No sponsors are active, no ads are served and no revenue has been earned."}
+            <span className="font-semibold text-ink">Important:</span> this is a demonstration
+            model. The ad shown is a real element on this page — a static sample image for a
+            fictional partner. No sponsor has paid anything, no revenue has been earned, and nothing
+            here pays you to view or click.
           </p>
         </div>
       </section>
@@ -222,28 +210,24 @@ export function AdSupportPage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="eyebrow">What is actually live</p>
-                {adsAreLive ? (
-                  <Badge tone="success">Google AdSense connected</Badge>
-                ) : (
-                  <Badge tone="neutral">No ad network</Badge>
-                )}
+                <p className="eyebrow">How the demo ad works</p>
+                <Badge tone="success">Working</Badge>
               </div>
               <h2 className="mt-3 max-w-lg font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[38px]">
-                {adsAreLive ? "Live placements, stated plainly." : "Illustrations, not earnings."}
+                It runs, it just earns nothing.
               </h2>
               <p className="mt-3 max-w-lg text-[13.5px] leading-7 text-ink-muted">
-                {adsAreLive
-                  ? "A Google AdSense unit renders in the sponsored area of this page and in the homepage hero once a visitor accepts the privacy choice. Revenue is reported by Google, not invented here, so no estimate is shown."
-                  : "This build has no publisher id, so no ad is requested and no revenue exists. The placement above shows where a labelled unit would sit. When AdSense is configured, this section reports the connection instead of an estimate."}
+                The ad on this page and on the homepage is a simple illustrated image for a fictional
+                partner. It loads instantly, labels itself and opens a sample advertiser page — a
+                complete placement, with no network, no tracking and no revenue attached.
               </p>
               <dl className="mt-7 divide-y divide-sand rounded-3xl border border-sand bg-white px-5 py-2 shadow-soft">
                 {[
-                  ["Ad network", adsAreLive ? "Google AdSense" : "Not connected"],
-                  ["Publisher id", adsense.configured ? adsense.client : "Set VITE_ADSENSE_CLIENT"],
-                  ["Privacy choice", adsAreLive ? "Asked before ads load" : "Not required until ads load"],
-                  ["Revenue in this workspace", "$0 recorded"],
-                  ["Rewards for clicks or views", "None"],
+                  ["Creative", "Static illustration"],
+                  ["Click-through", "Opens a sample page"],
+                  ["Loads from", "This site — no third party"],
+                  ["Tracking or cookies", "None"],
+                  ["Revenue in this workspace", "None — nothing is sold"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-start justify-between gap-4 py-3">
                     <dt className="text-[11.5px] text-ink-muted">{label}</dt>
@@ -256,9 +240,9 @@ export function AdSupportPage() {
               <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                 <p className="text-[11.5px] leading-5 text-ink-600">
-                  <span className="font-semibold text-ink">No estimate is shown on purpose.</span>{" "}
-                  Ad revenue depends on what Google reports, so the ledger records only money that
-                  actually arrived — never a forecast.
+                  <span className="font-semibold text-ink">No earnings figure is shown.</span> A
+                  sample ad produces no income, so the ledger records only money that actually
+                  arrived — never a forecast.
                 </p>
               </div>
             </div>
@@ -268,24 +252,23 @@ export function AdSupportPage() {
                 <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="relative flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ember-300">
-                    Where sponsorship stands
+                    The placement
                   </p>
                   <span className="rounded-full border border-white/15 bg-white/5 px-2 py-1 text-[8.5px] font-bold uppercase tracking-wide text-white/50">
-                    {adsAreLive ? "Configured" : "Not configured"}
+                    Live on page
                   </span>
                 </div>
                 <p className="relative mt-4 font-display text-[34px] font-semibold leading-tight tracking-tight">
-                  {adsAreLive ? "Ads can serve" : "Ads stay off"}
+                  Working demo ad
                 </p>
                 <p className="relative mt-2 text-[11px] leading-5 text-white/45">
-                  {adsAreLive
-                    ? "Units render only after the privacy choice and only inside labelled sponsor areas."
-                    : "Without a publisher id and slot id, nothing is requested from Google and the layout shows a labelled placeholder."}
+                  The banner above is a real element on this page: it renders, carries its label and
+                  opens a sample advertiser page. It simply has no advertiser paying for it.
                 </p>
                 <div className="relative mt-6 space-y-2.5 border-t border-white/10 pt-4">
                   {[
-                    ["Publisher", adsAreLive || adsense.configured ? "Google AdSense" : "—"],
-                    ["Ad unit", adsense.configured ? "Configured" : "—"],
+                    ["Sponsor", "Fictional partner"],
+                    ["Click behaviour", "Opens a sample page"],
                     [
                       "Demo ad support recorded",
                       adTotal > 0 ? formatCurrency(adTotal) : "None yet",
@@ -352,11 +335,7 @@ export function AdSupportPage() {
         <SectionHeading
           eyebrow="Our advertising policy"
           title="Attention is valuable. It should be treated that way."
-          description={
-            adsAreLive
-              ? "These principles govern the Google AdSense placements on this site."
-              : "These principles govern any ad-to-support programme. This build serves no advertising."
-          }
+          description="These principles govern the sample placement on this site and any future ad-to-support programme."
         />
         <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {policyItems.map((item) => {

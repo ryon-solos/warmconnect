@@ -19,13 +19,6 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# ads.txt is served as plain text; AdSense looks for it at the site root.
-[[headers]]
-  for = "/ads.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
-    Cache-Control = "public, max-age=3600"
-
 [[headers]]
   for = "/assets/*"
   [headers.values]

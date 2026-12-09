@@ -98,7 +98,7 @@ records, clears everything added in the browser and signs you out.
 | `/campaigns/:campaignId` | Campaign story, target progress, essentials and direct donate/volunteer actions. |
 | `/donate` | Contribution details: amount or in-kind items, campaign selection, purpose and donor details. Monetary gifts continue to `/payment`; item pledges are recorded as a pledge. |
 | `/payment` | Checkout with selectable payment methods (card, wallet, bank transfer, PayPal and, in live mode, Alipay/WeChat Pay), amount review, authorization step and a receipt with a reference. |
-| `/ad-support` | Transparent explanation of the ad-to-support model, the labelled sponsored placement (Google AdSense when configured), and a plain statement of what is actually live. |
+| `/ad-support` | Transparent explanation of the ad-to-support model, the working sample sponsored placement, and a plain statement of what is actually live. |
 | `/volunteer` | Role selection, availability, validated application and confirmation state. |
 | `/transparency` | Public ledger, financial summary, monthly charts, campaign breakdown, published records, verification disclosure and CSV reports. |
 | `/login`, `/register` | Demo authentication with redirect support. |
@@ -233,38 +233,28 @@ Rules the prototype deliberately keeps:
 - **Receipts stay honest.** Demo receipts say “Test payment — no charge”; live receipts say “Keep this receipt”.
 - A server implementation must verify the provider webhook before marking a donation `completed`; the client response alone is not proof of payment.
 
-### Google AdSense
+### Sample sponsored placement
 
 The homepage hero has a third action, **Support via a sponsor**, which opens `/ad-support`. A
-labelled sponsored placement (`src/components/domain/AdSlot.tsx`) renders there and as a banner
-just below the hero impact snapshot.
+working sample ad (`src/components/domain/AdSlot.tsx`) renders there and as a banner just below the
+hero impact snapshot.
 
-Ads are requested only when **all** of these are set at build time:
+It is deliberately self-contained:
 
-```bash
-VITE_ADSENSE_CLIENT=ca-pub-1234567890123456   # publisher id from AdSense
-VITE_ADSENSE_SLOT=1234567890                  # ad unit (slot) id
-VITE_ADS_ENABLED=true
-```
+- **A simple illustrated image.** `src/components/illustrations/DemoAdArt.tsx` draws the creative
+  inline as SVG, so there is no image hosting and it stays sharp at every size.
+- **A real click-through.** Clicking opens `DemoPartnerPage` — a sample advertiser page for a
+  fictional partner (Northline Coffee Roasters) that states plainly that nothing is for sale.
+- **No network of any kind.** No AdSense script, cookie, pixel or bid. Nothing is tracked, nothing
+  is measured and no revenue is generated or estimated anywhere in the app.
+- **Always labelled.** Every instance carries a `Sponsored` label and a `Sample ad` marker.
 
-Without them the component shows a clearly labelled illustrative placement and `/ad-support` says
-plainly that no ad network is connected. Neither state estimates earnings.
+The `/ad-support` page states the same thing in plain language: the ad is a static sample, no
+advertising network is connected, and no sponsor has paid anything.
 
-Going live also needs:
-
-1. **An approved account** — apply at AdSense; a demo site is not enough on its own.
-2. **`ads.txt`** — add one line to `public/ads.txt` (the publisher id without `ca-`):
-   `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. The shipped file keeps the line
-   commented out so the repository never claims a publisher it does not have.
-3. **A consent management platform** — ads load only after the visitor answers the on-page privacy
-   choice (`src/components/domain/AdConsentBanner.tsx`, stored in `localStorage` under
-   `warmconnect.ads-consent.v1`). Production traffic in the EEA, UK or Switzerland needs a
-   Google-certified CMP; `VITE_ADS_CONSENT_DEFAULT=granted` exists for AdSense test mode only.
-4. **Policy compliance** — no rewarded or forced views, no countdowns or auto-refresh, no ad unit
-   that looks like a donate button. The layout keeps one labelled banner plus one labelled in-page
-   unit, and nothing counts views or clicks.
-
-server-side payment provider and verified webhooks; no card data should pass through this client.
+Connecting a real ad network later is a deliberate step, not a config flag: you would add the
+network's script, a consent management platform, an approved publisher account and an `ads.txt`
+entry — none of which this build ships.
 
 ### Supabase integration notes
 
@@ -315,9 +305,9 @@ Vercel, use the default Vite preset with SPA fallback.
 
 - Data is local to one browser profile; clearing site data or resetting removes changes.
 - No email, SMS, push notifications or real-world fulfilment occur.
-- No payment processor, ad network or verification registry is connected by default. The
-  `/payment` page runs the labelled test adapter unless live payment variables are set, and the
-  sponsored placement is illustrative unless AdSense variables are set.
+- No payment processor, ad network or verification registry is connected. The `/payment` page runs
+  the labelled test adapter unless live payment variables are set, and the sponsored placement is a
+  static sample image that earns nothing.
 - No ad revenue figure is displayed anywhere; the workspace never estimates or fabricates earnings.
 - Organizer verification is demonstration metadata, not an accreditation.
 - CSV reports are generated in the browser from the local records.

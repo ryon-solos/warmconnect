@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { DemoBanner } from "./DemoBanner";
-import { AdConsentBanner } from "../domain/AdConsentBanner";
 
 export function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -35,7 +34,6 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
-      <AdConsentBanner />
     </div>
   );
 }

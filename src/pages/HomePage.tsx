@@ -201,7 +201,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Labelled sponsor placement — Google AdSense when configured */}
+      {/* Labelled sample sponsor placement */}
       <section aria-label="Sponsored placement" className="container-page pt-6">
         <div className="mx-auto max-w-4xl">
           <AdSlot format="banner" onInfo={() => setAdsInfoOpen(true)} />
@@ -628,8 +628,8 @@ export function HomePage() {
       <Modal
         open={adsInfoOpen}
         onClose={() => setAdsInfoOpen(false)}
-        title="About the sponsored placement"
-        description="How advertising appears on WarmConnect, and what it never does."
+        title="About the sample ad"
+        description="A working demo of how a sponsored placement looks and behaves."
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setAdsInfoOpen(false)}>
@@ -643,18 +643,17 @@ export function HomePage() {
       >
         <div className="space-y-3 text-[12.5px] leading-6 text-ink-600">
           <p>
-            Sponsored content is served by Google AdSense when this deployment is configured with a
-            publisher id and an ad unit. It always sits outside campaign content and is labelled
-            “Sponsored”.
+            The banner above is a <strong>sample ad</strong>: a simple illustrated image for a
+            fictional partner. Clicking it opens a sample advertiser page so you can see the whole
+            flow. No ad network is connected, nothing is tracked and no money changes hands.
           </p>
           <p>
             You are never paid, entered into a draw or asked to click in exchange for support. Ad
-            revenue is reported by Google and never estimated here; campaign totals include only
-            recorded contributions.
+            revenue is never estimated here; campaign totals include only recorded contributions.
           </p>
           <p className="rounded-xl bg-cream/70 p-3 text-[11px] leading-5">
-            Prefer to change your privacy choice? Clear this site's storage and the choice will be
-            asked again.
+            Sponsored content always sits outside campaign content, carries a Sponsored label and
+            cannot affect who receives assistance.
           </p>
         </div>
       </Modal>
