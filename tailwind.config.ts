@@ -37,6 +37,13 @@ export default {
           100: "#Dcebe1",
           500: "#3C7A5D",
           600: "#2E6249",
+          700: "#244D3A",
+        },
+        amber: {
+          50: "#FBF4E4",
+          100: "#F6E7C4",
+          200: "#EBD49B",
+          700: "#7A5A17",
         },
       },
       fontFamily: {

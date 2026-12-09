@@ -10,6 +10,7 @@ import {
   CampaignsPage,
   CampaignDetailPage,
   DonatePage,
+  PaymentPage,
   AdSupportPage,
   VolunteerPage,
   TransparencyPage,
@@ -87,6 +88,7 @@ export default function App() {
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:campaignId" element={<CampaignDetailPage />} />
           <Route path="donate" element={<DonatePage />} />
+          <Route path="payment" element={<PaymentPage />} />
           <Route path="ad-support" element={<AdSupportPage />} />
           <Route path="volunteer" element={<VolunteerPage />} />
           <Route path="transparency" element={<TransparencyPage />} />

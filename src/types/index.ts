@@ -98,8 +98,29 @@ export interface Donation {
   items?: DonationItem[];
   status: DonationStatus;
   method: "demo";
+  /** Payment record created by the checkout, if the donor reached the payment step. */
+  payment?: DonationPayment;
   createdAt: string;
   published: boolean;
+}
+
+export type PaymentMethod =
+  | "card"
+  | "wallet"
+  | "bank"
+  | "paypal"
+  | "alipay"
+  | "wechat"
+  | "demo";
+
+export interface DonationPayment {
+  provider: string;
+  mode: "demo" | "live";
+  method: PaymentMethod;
+  status: DonationStatus;
+  transactionId?: string;
+  message?: string;
+  updatedAt: string;
 }
 
 export interface TimelineEvent {

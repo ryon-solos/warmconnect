@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   HandHeart,
   HeartHandshake,
   Layers,
+  Megaphone,
   PackageCheck,
   ReceiptText,
   ShieldCheck,
@@ -23,7 +25,8 @@ import { useStore } from "../context/StoreContext";
 import { ASSISTANCE_CATEGORIES } from "../lib/constants";
 import { computeTotals } from "../lib/selectors";
 import { formatCurrency } from "../lib/utils";
-import { ButtonLink, DemoBadge, SectionHeading } from "../components/ui";
+import { Button, ButtonLink, DemoBadge, Modal, SectionHeading } from "../components/ui";
+import { AdSlot } from "../components/domain/AdSlot";
 import { CampaignCard } from "../components/domain/CampaignCard";
 import { HeroIllustration } from "../components/illustrations/HeroIllustration";
 
@@ -74,6 +77,7 @@ const steps = [
 
 export function HomePage() {
   const { db } = useStore();
+  const [adsInfoOpen, setAdsInfoOpen] = useState(false);
   const totals = computeTotals(db, true);
   const featured = db.campaigns
     .filter((campaign) => campaign.published && campaign.status === "active")
@@ -124,7 +128,25 @@ export function HomePage() {
               >
                 Make a difference
               </ButtonLink>
+              <ButtonLink
+                to="/ad-support"
+                size="lg"
+                variant="subtle"
+                leadingIcon={<Megaphone className="h-4 w-4" aria-hidden="true" />}
+              >
+                Support via a sponsor
+              </ButtonLink>
             </div>
+            <p className="mt-3 max-w-md text-[11px] leading-5 text-ink-muted">
+              Can't give today?{" "}
+              <Link
+                to="/ad-support"
+                className="font-semibold text-ink underline decoration-sand underline-offset-2 transition hover:decoration-ink"
+              >
+                Let a labelled sponsor fund relief instead
+              </Link>{" "}
+              — free for you, no clicks or rewards involved.
+            </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] font-medium text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
@@ -176,6 +198,13 @@ export function HomePage() {
               ))}
             </dl>
           </div>
+        </div>
+      </section>
+
+      {/* Labelled sponsor placement — Google AdSense when configured */}
+      <section aria-label="Sponsored placement" className="container-page pt-6">
+        <div className="mx-auto max-w-4xl">
+          <AdSlot format="banner" onInfo={() => setAdsInfoOpen(true)} />
         </div>
       </section>
 
@@ -595,6 +624,40 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <Modal
+        open={adsInfoOpen}
+        onClose={() => setAdsInfoOpen(false)}
+        title="About the sponsored placement"
+        description="How advertising appears on WarmConnect, and what it never does."
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setAdsInfoOpen(false)}>
+              Close
+            </Button>
+            <ButtonLink to="/ad-support" size="sm" onClick={() => setAdsInfoOpen(false)}>
+              Learn more
+            </ButtonLink>
+          </div>
+        }
+      >
+        <div className="space-y-3 text-[12.5px] leading-6 text-ink-600">
+          <p>
+            Sponsored content is served by Google AdSense when this deployment is configured with a
+            publisher id and an ad unit. It always sits outside campaign content and is labelled
+            “Sponsored”.
+          </p>
+          <p>
+            You are never paid, entered into a draw or asked to click in exchange for support. Ad
+            revenue is reported by Google and never estimated here; campaign totals include only
+            recorded contributions.
+          </p>
+          <p className="rounded-xl bg-cream/70 p-3 text-[11px] leading-5">
+            Prefer to change your privacy choice? Clear this site's storage and the choice will be
+            asked again.
+          </p>
+        </div>
+      </Modal>
     </>
   );
 }

@@ -96,8 +96,9 @@ records, clears everything added in the browser and signs you out.
 | `/track` and `/track/:requestId` | Status-only request tracking. Contact details, address and the personal description are never shown publicly. |
 | `/campaigns` | Search and filter active, completed or paused campaigns. |
 | `/campaigns/:campaignId` | Campaign story, target progress, essentials and direct donate/volunteer actions. |
-| `/donate` | Simulated money or in-kind checkout, campaign selection, suggested/custom amounts and demo receipt. |
-| `/ad-support` | Transparent explanation of the ad-to-support model, a fictional sponsor placement and a clearly labelled estimate calculator. |
+| `/donate` | Contribution details: amount or in-kind items, campaign selection, purpose and donor details. Monetary gifts continue to `/payment`; item pledges are recorded as a pledge. |
+| `/payment` | Checkout with selectable payment methods (card, wallet, bank transfer, PayPal and, in live mode, Alipay/WeChat Pay), amount review, authorization step and a receipt with a reference. |
+| `/ad-support` | Transparent explanation of the ad-to-support model, the labelled sponsored placement (Google AdSense when configured), and a plain statement of what is actually live. |
 | `/volunteer` | Role selection, availability, validated application and confirmation state. |
 | `/transparency` | Public ledger, financial summary, monthly charts, campaign breakdown, published records, verification disclosure and CSV reports. |
 | `/login`, `/register` | Demo authentication with redirect support. |
@@ -208,8 +209,61 @@ No Supabase project is bundled or required. `src/lib/supabase.ts` exposes a conf
 but **this build intentionally uses the local demo adapter** in `src/context/StoreContext.tsx`.
 To add real persistence, replace the storage layer with Supabase auth/database calls while keeping
 the domain types and page components. Never expose a service-role key in a Vite app.
+### Payments (`/payment`)
 
-Likewise, the demo checkout is not a payment integration. A production implementation would use a
+The checkout works end to end with two adapters behind one interface
+(`src/lib/paymentTypes.ts`, `src/lib/paymentAdapters.ts`):
+
+| Adapter | When it is used | What happens |
+| --- | --- | --- |
+| `demoAdapter` | Default (`VITE_DEPLOYMENT_MODE` unset or `demo`) | Simulates a provider response locally, records the contribution as `completed` (or `pending` for bank transfer) and produces a receipt. No network call and no card data. |
+| `hostedAdapter` | `VITE_DEPLOYMENT_MODE=live` **and** provider, public key and endpoint are set | POSTs the payment intent to `VITE_PAYMENT_ENDPOINT`, which creates the session with the provider's secret key and returns `{ status, id }`. |
+
+```bash
+VITE_DEPLOYMENT_MODE=live
+VITE_PAYMENT_PROVIDER=stripe      # stripe | paypal | adyen | razorpay
+VITE_PAYMENT_PUBLIC_KEY=pk_live_… # publishable key only
+VITE_PAYMENT_ENDPOINT=https://api.example.org/checkout/create
+```
+
+Rules the prototype deliberately keeps:
+
+- **No card fields are rendered here.** Live mode hands control to the provider's hosted checkout; the secret key and webhook verification live on the server.
+- **Nothing is recorded as paid without a provider answer.** `failed` outcomes show an error and create no record; `pending` never counts toward campaign totals, because totals include only `completed` monetary donations.
+- **Receipts stay honest.** Demo receipts say “Test payment — no charge”; live receipts say “Keep this receipt”.
+- A server implementation must verify the provider webhook before marking a donation `completed`; the client response alone is not proof of payment.
+
+### Google AdSense
+
+The homepage hero has a third action, **Support via a sponsor**, which opens `/ad-support`. A
+labelled sponsored placement (`src/components/domain/AdSlot.tsx`) renders there and as a banner
+just below the hero impact snapshot.
+
+Ads are requested only when **all** of these are set at build time:
+
+```bash
+VITE_ADSENSE_CLIENT=ca-pub-1234567890123456   # publisher id from AdSense
+VITE_ADSENSE_SLOT=1234567890                  # ad unit (slot) id
+VITE_ADS_ENABLED=true
+```
+
+Without them the component shows a clearly labelled illustrative placement and `/ad-support` says
+plainly that no ad network is connected. Neither state estimates earnings.
+
+Going live also needs:
+
+1. **An approved account** — apply at AdSense; a demo site is not enough on its own.
+2. **`ads.txt`** — add one line to `public/ads.txt` (the publisher id without `ca-`):
+   `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. The shipped file keeps the line
+   commented out so the repository never claims a publisher it does not have.
+3. **A consent management platform** — ads load only after the visitor answers the on-page privacy
+   choice (`src/components/domain/AdConsentBanner.tsx`, stored in `localStorage` under
+   `warmconnect.ads-consent.v1`). Production traffic in the EEA, UK or Switzerland needs a
+   Google-certified CMP; `VITE_ADS_CONSENT_DEFAULT=granted` exists for AdSense test mode only.
+4. **Policy compliance** — no rewarded or forced views, no countdowns or auto-refresh, no ad unit
+   that looks like a donate button. The layout keeps one labelled banner plus one labelled in-page
+   unit, and nothing counts views or clicks.
+
 server-side payment provider and verified webhooks; no card data should pass through this client.
 
 ### Supabase integration notes
@@ -261,8 +315,10 @@ Vercel, use the default Vite preset with SPA fallback.
 
 - Data is local to one browser profile; clearing site data or resetting removes changes.
 - No email, SMS, push notifications or real-world fulfilment occur.
-- No payment processor, ad network or verification registry is connected.
-- Ad-to-support estimates are illustrative only. Recorded ad revenue starts at **$0**.
+- No payment processor, ad network or verification registry is connected by default. The
+  `/payment` page runs the labelled test adapter unless live payment variables are set, and the
+  sponsored placement is illustrative unless AdSense variables are set.
+- No ad revenue figure is displayed anywhere; the workspace never estimates or fabricates earnings.
 - Organizer verification is demonstration metadata, not an accreditation.
 - CSV reports are generated in the browser from the local records.
 

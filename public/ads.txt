@@ -1,0 +1,14 @@
+# WarmConnect — Authorized Digital Sellers (ads.txt)
+#
+# This file must name the Google AdSense account that is allowed to sell
+# inventory on this domain. Replace the placeholder below with the publisher
+# id shown in AdSense → Account → Account information, then rebuild.
+#
+#   google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+#
+# The pub- id is the VITE_ADSENSE_CLIENT value without the "ca-" prefix.
+# Until a real id replaces the placeholder, no inventory is authorized and
+# AdSense will report the file as invalid for this site.
+#
+# A commented-out line is not a valid authorization — it is deliberately
+# inert so this repository never claims a publisher it does not have.

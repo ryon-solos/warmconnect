@@ -16,6 +16,7 @@ import type {
   Distribution,
   Donation,
   DonationItem,
+  DonationPayment,
   Expenditure,
   RequestInput,
   RequestStatus,
@@ -61,6 +62,8 @@ interface DonationFormInput {
   type: "monetary" | "items";
   purpose?: string;
   items?: DonationItem[];
+  /** When omitted the record is saved as a completed demo contribution. */
+  payment?: DonationPayment;
 }
 
 interface CampaignInput {
@@ -427,8 +430,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       amount: input.type === "monetary" ? Math.round(input.amount * 100) / 100 : 0,
       frequency: input.frequency,
       items: input.type === "items" ? items : undefined,
-      status: "completed",
+      status: input.payment?.status ?? "completed",
       method: "demo",
+      payment: input.payment,
       createdAt: new Date().toISOString(),
       published: true,
     };
@@ -437,10 +441,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       donations: [donation, ...previous.donations],
       activity: [
         event(
-          "Demo checkout",
-          "Contribution recorded",
+          input.payment?.mode === "live" ? "Online checkout" : "Demo checkout",
+          donation.status === "pending" ? "Contribution pending" : "Contribution recorded",
           input.type === "monetary"
-            ? `Demo contribution of $${donation.amount.toFixed(0)} to ${donation.purpose}. Reference ${donation.reference}.`
+            ? `${donation.status === "pending" ? "Pending" : input.payment?.mode === "live" ? "Recorded" : "Demo"} contribution of $${donation.amount.toFixed(0)} to ${donation.purpose}. Reference ${donation.reference}.`
             : `In-kind pledge of ${items.reduce((sum, item) => sum + item.quantity, 0)} essential items to ${donation.purpose}. Reference ${donation.reference}.`,
           "donation",
         ),

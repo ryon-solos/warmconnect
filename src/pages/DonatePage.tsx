@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   BadgeCheck,
@@ -21,6 +21,11 @@ import { useStore } from "../context/StoreContext";
 import { useToast } from "../context/ToastContext";
 import { campaignStats } from "../lib/selectors";
 import { formatCurrency, formatDate, isEmail } from "../lib/utils";
+import {
+  isCheckoutDraft,
+  saveCheckoutDraft,
+  type CheckoutDraft,
+} from "../lib/checkoutDraft";
 import {
   Button,
   ButtonLink,
@@ -62,34 +67,40 @@ interface FormState {
 export function DonatePage() {
   const { db, currentUser, createDonation } = useStore();
   const { success, error } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryCampaign = searchParams.get("campaign");
   const queryType = searchParams.get("type");
   const queryAmount = Number(searchParams.get("amount"));
+  const locationState = location.state as { draft?: unknown } | null;
+  const restored = isCheckoutDraft(locationState?.draft) ? locationState.draft : null;
 
   const activeCampaigns = useMemo(
     () => db.campaigns.filter((campaign) => campaign.published && campaign.status === "active"),
     [db.campaigns],
   );
   const initialCampaign =
-    queryCampaign && activeCampaigns.some((campaign) => campaign.id === queryCampaign)
-      ? queryCampaign
-      : "general";
+    restored?.campaignId && activeCampaigns.some((campaign) => campaign.id === restored.campaignId)
+      ? restored.campaignId
+      : queryCampaign && activeCampaigns.some((campaign) => campaign.id === queryCampaign)
+        ? queryCampaign
+        : "general";
 
   const [form, setForm] = useState<FormState>({
-    type: queryType === "items" ? "items" : "monetary",
-    frequency: "one-time",
+    type: restored ? "monetary" : queryType === "items" ? "items" : "monetary",
+    frequency: restored?.frequency ?? "one-time",
     campaignId: initialCampaign,
-    purpose: "Where the need is greatest",
-    donorName: currentUser?.name ?? "",
-    donorEmail: currentUser?.email ?? "",
+    purpose: restored?.purpose ?? "Where the need is greatest",
+    donorName: restored?.donorName ?? currentUser?.name ?? "",
+    donorEmail: restored?.donorEmail ?? currentUser?.email ?? "",
     consent: false,
   });
   const [selectedAmount, setSelectedAmount] = useState<number | null>(
-    Number.isFinite(queryAmount) && queryAmount >= 5 ? null : 50,
+    restored ? null : Number.isFinite(queryAmount) && queryAmount >= 5 ? null : 50,
   );
   const [customAmount, setCustomAmount] = useState(
-    Number.isFinite(queryAmount) && queryAmount >= 5 ? String(queryAmount) : "",
+    restored ? String(restored.amount) : Number.isFinite(queryAmount) && queryAmount >= 5 ? String(queryAmount) : "",
   );
   const [items, setItems] = useState<ItemRow[]>([{ id: "item-1", name: "", quantity: "1" }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -132,7 +143,7 @@ export function DonatePage() {
       if (!Number.isFinite(amount) || amount < 5) {
         next.amount = "Enter a contribution of at least $5.";
       } else if (amount > 50_000) {
-        next.amount = "For this demo, contributions are capped at $50,000.";
+        next.amount = "Online contributions are capped at $50,000. Contact the team for a larger gift.";
       }
     } else {
       const valid = items.filter(
@@ -143,7 +154,7 @@ export function DonatePage() {
       }
     }
     if (!form.consent) {
-      next.consent = "Please confirm you understand this is a demonstration checkout.";
+      next.consent = "Please confirm your details before continuing.";
     }
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -158,35 +169,44 @@ export function DonatePage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!validate()) return;
+
+    if (form.type === "monetary") {
+      const draft: CheckoutDraft = {
+        donorName: form.donorName.trim(),
+        donorEmail: form.donorEmail.trim(),
+        amount: Math.round(amount * 100) / 100,
+        frequency: form.frequency,
+        campaignId: form.campaignId,
+        purpose: form.purpose,
+      };
+      saveCheckoutDraft(draft);
+      navigate("/payment", { state: { draft } });
+      return;
+    }
+
     setSubmitting(true);
     window.setTimeout(() => {
-      const donationItems: DonationItem[] | undefined =
-        form.type === "items"
-          ? items
-              .filter((item) => item.name.trim())
-              .map((item) => ({ name: item.name.trim(), quantity: Number(item.quantity) || 1 }))
-          : undefined;
+      const donationItems: DonationItem[] = items
+        .filter((item) => item.name.trim())
+        .map((item) => ({ name: item.name.trim(), quantity: Number(item.quantity) || 1 }));
       const result = createDonation({
         donorName: form.donorName,
         donorEmail: form.donorEmail,
         campaignId: form.campaignId === "general" ? "general" : form.campaignId,
-        amount,
+        amount: 0,
         frequency: form.frequency,
-        type: form.type,
-        purpose: form.type === "monetary" ? form.purpose : "In-kind winter essentials",
+        type: "items",
+        purpose: "In-kind winter essentials",
         items: donationItems,
       });
       setSubmitting(false);
       if (!result.ok) {
-        error("We couldn't record that contribution", result.error);
+        error("We couldn't record that pledge", result.error);
         return;
       }
       setConfirmation(result.data);
       setCopied(false);
-      success(
-        form.type === "monetary" ? "Demo contribution recorded" : "Demo item pledge recorded",
-        "Your record is now included in the transparency ledger.",
-      );
+      success("Item pledge recorded", "Your pledge is now in the organizer workspace.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, 550);
   }
@@ -600,7 +620,7 @@ export function DonatePage() {
 
               <hr className="border-sand" />
 
-              <FormSection step="3" title="Your details" description="Used only to create the demo receipt and keep a record of this contribution.">
+              <FormSection step="3" title="Your details" description="Used only for your receipt and the contribution record.">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Input
                     label="Full name"
@@ -625,11 +645,11 @@ export function DonatePage() {
                 <Checkbox
                   label={
                     <>
-                      I understand this is a demonstration checkout and no real payment or goods
-                      exchange will take place. <span className="text-ember-500">*</span>
+                      I confirm these details are correct and I'm ready to continue.{" "}
+                      <span className="text-ember-500">*</span>
                     </>
                   }
-                  description="No card number is requested or stored. The contribution is recorded locally in your browser."
+                  description="You'll review the amount and choose a payment method on the next step. This page never asks for card details."
                   checked={form.consent}
                   onChange={(event) => update("consent", event.target.checked)}
                   error={errors.consent}
@@ -655,9 +675,9 @@ export function DonatePage() {
               <p className="mt-1.5 text-[11px] text-ink-muted">
                 {form.type === "monetary"
                   ? form.frequency === "monthly"
-                    ? "Monthly · demo record"
-                    : "One-time · demo record"
-                  : "In-kind · demo pledge"}
+                    ? "Monthly contribution"
+                    : "One-time contribution"
+                  : "In-kind pledge"}
               </p>
             </div>
 
@@ -679,7 +699,7 @@ export function DonatePage() {
                 <dd className="text-right font-medium text-ink">
                   <span className="inline-flex items-center gap-1">
                     <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                    Demo checkout
+                    {form.type === "monetary" ? "Choose at payment" : "Not required"}
                   </span>
                 </dd>
               </div>
@@ -697,22 +717,22 @@ export function DonatePage() {
               {submitting
                 ? "Recording…"
                 : form.type === "monetary"
-                  ? "Complete demo donation"
+                  ? "Continue to payment"
                   : "Pledge these items"}
             </Button>
 
             <div className="mt-4 space-y-2 border-t border-sand pt-3.5">
               <p className="flex items-center gap-1.5 text-[10px] text-ink-muted">
                 <LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />
-                No card details requested. No real charge made.
+                No card details on this page.
               </p>
               <p className="flex items-center gap-1.5 text-[10px] text-ink-muted">
                 <BadgeCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                Recorded in the public demo ledger.
+                You'll confirm the amount before paying.
               </p>
               <p className="flex items-center gap-1.5 text-[10px] text-ink-muted">
                 <HeartHandshake className="h-3 w-3 shrink-0" aria-hidden="true" />
-                Demo receipts are stored only in this browser.
+                Receipt and records stay in this browser.
               </p>
             </div>
           </div>
