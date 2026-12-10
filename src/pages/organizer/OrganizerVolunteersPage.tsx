@@ -171,7 +171,7 @@ export function OrganizerVolunteersPage() {
           description="Clear the filters, or share the public volunteer page to invite more help."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[940px]">
               <thead>
@@ -204,7 +204,7 @@ export function OrganizerVolunteersPage() {
                       <button
                         type="button"
                         onClick={() => openVolunteer(volunteer)}
-                        className="rounded-full border border-sand bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink transition hover:border-ink/20 hover:bg-cream/50"
+                        className="rounded-md border border-sand bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink transition hover:border-ink/20 hover:bg-cream/50"
                       >
                         Review
                       </button>
@@ -241,7 +241,7 @@ export function OrganizerVolunteersPage() {
               <Badge>{selected.availability}</Badge>
             </div>
 
-            <div className="grid gap-3 rounded-2xl border border-sand bg-cream/40 p-4 text-[11px] sm:grid-cols-2">
+            <div className="grid gap-3 rounded-md border border-sand bg-cream/40 p-4 text-[11px] sm:grid-cols-2">
               <p className="flex items-center gap-1.5 text-ink-600"><Mail className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.email}</p>
               <p className="flex items-center gap-1.5 text-ink-600"><Phone className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.phone}</p>
               <p className="flex items-center gap-1.5 text-ink-600"><MapPin className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.location}</p>

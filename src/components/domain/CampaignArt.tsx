@@ -2,15 +2,16 @@ import { Flame, Footprints, Gift, Layers, Shirt, Snowflake } from "lucide-react"
 import type { Campaign, CampaignCategory } from "../../types";
 import { cn } from "../../lib/utils";
 
+// Muted, print-like cover colours (no glows, no glass tiles).
 const covers: Record<
   Campaign["cover"],
-  { bg: string; glow: string; ink: string; icon: typeof Layers }
+  { bg: string; stripe: string; ink: string; icon: typeof Layers }
 > = {
-  blanket: { bg: "#E5EDF0", glow: "#F7DCC9", ink: "#2C4B5D", icon: Layers },
-  coat: { bg: "#EFE6DD", glow: "#F3C8AE", ink: "#6B4635", icon: Shirt },
-  heating: { bg: "#F1E5D9", glow: "#F6C28F", ink: "#7A4528", icon: Flame },
-  boots: { bg: "#E4EAE5", glow: "#CFE0CF", ink: "#38584A", icon: Footprints },
-  kits: { bg: "#E9E5EF", glow: "#D8CCE8", ink: "#4A3F64", icon: Gift },
+  blanket: { bg: "#E3E7DC", stripe: "#C9D2B8", ink: "#3C4A3A", icon: Layers },
+  coat: { bg: "#EFE3D3", stripe: "#DEC7A8", ink: "#6B4635", icon: Shirt },
+  heating: { bg: "#F3E2CF", stripe: "#E8C49C", ink: "#7A4528", icon: Flame },
+  boots: { bg: "#E0E7DD", stripe: "#BFD0B6", ink: "#38584A", icon: Footprints },
+  kits: { bg: "#EAE4DA", stripe: "#D5C6AC", ink: "#5A4A32", icon: Gift },
 };
 
 const categoryIcons: Record<CampaignCategory, typeof Layers> = {
@@ -33,56 +34,46 @@ export function CampaignArt({
 }) {
   const cover = covers[campaign.cover];
   const Icon = compact ? cover.icon : categoryIcons[campaign.category];
-  const accentId = `wc-campaign-${campaign.id.replace(/[^a-z0-9]/gi, "")}`;
 
   return (
     <div
-      className={cn("relative overflow-hidden", compact ? "h-full w-full" : "h-40", className)}
+      className={cn("relative overflow-hidden border-b-[1.5px] border-ink/20", compact ? "h-full w-full border-b-0" : "h-36", className)}
       style={{ backgroundColor: cover.bg }}
       aria-hidden="true"
     >
+      {/* Diagonal print stripes along the top, like an old handbill. */}
+      <div
+        className="absolute inset-x-0 top-0 h-3.5 opacity-70"
+        style={{
+          backgroundImage: `repeating-linear-gradient(-45deg, ${cover.stripe} 0 8px, transparent 8px 16px)`,
+        }}
+      />
+      {/* A big sketchy icon, printed off-centre. */}
+      <Icon
+        className={cn(
+          "absolute bottom-4 right-6 -rotate-3 opacity-60",
+          compact ? "h-16 w-16" : "h-24 w-24",
+        )}
+        style={{ color: cover.ink }}
+        strokeWidth={1.1}
+      />
       <svg viewBox="0 0 400 180" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <radialGradient id={accentId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={cover.glow} stopOpacity="0.95" />
-            <stop offset="100%" stopColor={cover.glow} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="320" cy="40" r="120" fill={`url(#${accentId})`} />
-        <circle cx="320" cy="40" r="54" fill={cover.glow} opacity="0.55" />
-        <path d="M0 150c56-32 118-30 170-4 60 30 134 24 230-18v52H0z" fill="#FFFDF8" opacity="0.45" />
-        <g stroke={cover.ink} strokeOpacity="0.22" strokeWidth="1.2" fill="none">
-          <path d="M-20 118c44-22 92-22 136 0s92 22 136 0 92-22 136 0" />
-          <path d="M-20 132c44-22 92-22 136 0s92 22 136 0 92-22 136 0" />
-          <path d="M-20 146c44-22 92-22 136 0s92 22 136 0 92-22 136 0" />
+        <g stroke={cover.ink} strokeOpacity="0.35" strokeWidth="1.6" fill="none" strokeLinecap="round">
+          <path d="M-10 158c50-26 104-24 152 0s100 24 148 2 84-18 120-8" strokeDasharray="1 7" />
         </g>
-        <g fill="#FFFFFF" fillOpacity="0.65">
-          <circle cx="46" cy="42" r="2.4" />
-          <circle cx="90" cy="72" r="1.8" />
-          <circle cx="182" cy="30" r="2.2" />
-          <circle cx="238" cy="76" r="1.6" />
-          <circle cx="358" cy="104" r="2.4" />
+        <g fill="#FFFFFF" fillOpacity="0.75">
+          <circle cx="46" cy="52" r="2.4" />
+          <circle cx="96" cy="80" r="1.8" />
+          <circle cx="182" cy="44" r="2.2" />
+          <circle cx="238" cy="84" r="1.6" />
         </g>
       </svg>
-
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span
-          className={cn(
-            "flex items-center justify-center rounded-[22px] border border-white/70 bg-white/45 shadow-sm backdrop-blur-[2px]",
-            compact ? "h-14 w-14" : "h-20 w-20",
-          )}
-          style={{ color: cover.ink }}
-        >
-          <Icon className={compact ? "h-7 w-7" : "h-9 w-9"} strokeWidth={1.4} />
-        </span>
-      </div>
-
-      <div
-        className="absolute bottom-3 left-4 text-[9px] font-bold uppercase tracking-[0.22em]"
-        style={{ color: cover.ink, opacity: 0.55 }}
+      <span
+        className="absolute bottom-2.5 left-3.5 font-mono text-[9px] font-semibold uppercase tracking-[0.18em]"
+        style={{ color: cover.ink, opacity: 0.65 }}
       >
-        WarmConnect
-      </div>
+        winter appeal · demo flyer
+      </span>
     </div>
   );
 }

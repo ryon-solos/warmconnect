@@ -119,7 +119,7 @@ export function DashboardCampaignsPage() {
                     <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                   </Link>
 
-                  <div className="mt-4 rounded-2xl bg-cream/60 p-3.5">
+                  <div className="mt-4 rounded-md bg-cream/60 p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Your contribution</p>
                       <p className="text-[12px] font-semibold text-ink">
@@ -165,7 +165,7 @@ export function DashboardCampaignsPage() {
             {suggested.map((campaign) => {
               const stats = campaignStats(db, campaign);
               return (
-                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group flex items-center gap-3 rounded-2xl border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
+                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group flex items-center gap-3 rounded-md border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
                   <div className="h-14 w-16 shrink-0 overflow-hidden rounded-xl">
                     <CampaignArt campaign={campaign} compact />
                   </div>
@@ -184,7 +184,7 @@ export function DashboardCampaignsPage() {
         </div>
       ) : null}
 
-      <p className="rounded-2xl border border-sand bg-white/60 px-4 py-3 text-[10px] leading-5 text-ink-muted">
+      <p className="rounded-md border border-sand bg-white/60 px-4 py-3 text-[10px] leading-5 text-ink-muted">
         Campaign progress includes all completed demo contributions, not just yours. No real money has
         been processed.{" "}
         <Link to="/transparency" className="font-semibold text-ember-600 hover:underline">See the public ledger</Link>{" "}

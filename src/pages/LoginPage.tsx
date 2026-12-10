@@ -169,7 +169,7 @@ export function LoginPage() {
               key={account.email}
               type="button"
               onClick={() => fillDemo(account.email)}
-              className={`w-full rounded-2xl border p-3 text-left transition ${
+              className={`w-full rounded-md border p-3 text-left transition ${
                 quickFilled === account.email
                   ? "border-ember-300 bg-ember-50/60 ring-1 ring-ember-200"
                   : "border-sand bg-white hover:border-ink/20 hover:bg-cream/30"
@@ -183,7 +183,7 @@ export function LoginPage() {
                   <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{account.email}</p>
                   <p className="mt-1 text-[10px] leading-4 text-ink-muted/80">{account.description}</p>
                 </div>
-                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
+                <span className={`mt-0.5 shrink-0 rounded-md px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
                   quickFilled === account.email ? "bg-ember-500 text-white" : "bg-cream text-ink-muted"
                 }`}>
                   {quickFilled === account.email ? "Filled" : "Use"}

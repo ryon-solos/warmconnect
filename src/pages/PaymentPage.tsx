@@ -71,8 +71,8 @@ function actionLabel(method: PaymentMethodId, live: boolean): string {
 function EmptyCheckout() {
   return (
     <div className="container-page py-14 sm:py-20">
-      <div className="mx-auto max-w-xl rounded-[32px] border border-sand bg-white p-7 text-center shadow-soft sm:p-10">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-ink-muted">
+      <div className="mx-auto max-w-xl rounded-xl border border-sand bg-white p-7 text-center shadow-soft sm:p-10">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-cream text-ink-muted">
           <ReceiptText className="h-7 w-7" aria-hidden="true" />
         </span>
         <h1 className="mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
@@ -97,16 +97,16 @@ function EmptyCheckout() {
 function StepRail() {
   return (
     <ol className="flex flex-wrap items-center gap-2 text-[10px] font-semibold" aria-label="Checkout progress">
-      <li className="flex items-center gap-1.5 rounded-full bg-pine-100 px-2.5 py-1 text-pine-700">
+      <li className="flex items-center gap-1.5 rounded-md bg-pine-100 px-2.5 py-1 text-pine-700">
         <Check className="h-3 w-3" aria-hidden="true" />
         1. Details
       </li>
       <li className="h-px w-4 bg-sand" aria-hidden="true" />
-      <li className="flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-cream" aria-current="step">
+      <li className="flex items-center gap-1.5 rounded-md bg-ink px-2.5 py-1 text-cream" aria-current="step">
         2. Payment
       </li>
       <li className="h-px w-4 bg-sand" aria-hidden="true" />
-      <li className="rounded-full border border-sand bg-white px-2.5 py-1 text-ink-muted">
+      <li className="rounded-md border border-sand bg-white px-2.5 py-1 text-ink-muted">
         3. Receipt
       </li>
     </ol>
@@ -239,7 +239,7 @@ export function PaymentPage() {
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[44px]">
-            Complete your contribution.
+            Nearly done — check this over.
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-6 text-ink-muted">
             Choose a payment method and review the amount. Nothing is charged until you authorize it
@@ -250,7 +250,7 @@ export function PaymentPage() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="overflow-hidden rounded-[28px] border border-sand bg-white shadow-soft">
+        <section className="overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
           <div className="border-b border-sand px-5 py-4 sm:px-6">
             <h2 className="font-display text-xl font-semibold text-ink">How would you like to pay?</h2>
             <p className="mt-1 text-[11.5px] leading-5 text-ink-muted">
@@ -277,7 +277,7 @@ export function PaymentPage() {
                     }}
                     disabled={!option.available}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/20 disabled:cursor-not-allowed disabled:opacity-50",
+                      "flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/20 disabled:cursor-not-allowed disabled:opacity-50",
                       checked
                         ? "border-ember-400 bg-ember-50/50"
                         : "border-sand bg-white hover:border-ink/20 hover:bg-cream/40",
@@ -296,7 +296,7 @@ export function PaymentPage() {
                         <span className="text-[12px] font-semibold text-ink">{option.label}</span>
                         <span
                           className={cn(
-                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-md border",
                             checked ? "border-ember-500 bg-ember-500 text-white" : "border-sand",
                           )}
                         >
@@ -312,7 +312,7 @@ export function PaymentPage() {
               })}
             </div>
 
-            <div className="rounded-2xl border border-ice-200 bg-ice-50/60 p-4">
+            <div className="rounded-md border border-ice-200 bg-ice-50/60 p-4">
               <div className="flex items-start gap-2.5">
                 <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-ice-600" aria-hidden="true" />
                 <div>
@@ -328,7 +328,7 @@ export function PaymentPage() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-sand bg-cream/40 p-4">
+            <div className="space-y-2 rounded-md border border-sand bg-cream/40 p-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                 Selected method
               </p>
@@ -394,12 +394,12 @@ export function PaymentPage() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-[28px] border border-sand bg-white p-5 shadow-soft">
+          <div className="rounded-xl border border-sand bg-white p-5 shadow-soft">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-ink">Your contribution</h2>
               <ReceiptText className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             </div>
-            <div className="mt-4 rounded-2xl bg-cream/70 p-4">
+            <div className="mt-4 rounded-md bg-cream/70 p-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Amount</p>
               <p className="mt-1 font-display text-[34px] font-semibold leading-none tracking-tight text-ink">
                 {formatCurrency(amount)}
@@ -436,7 +436,7 @@ export function PaymentPage() {
             <button
               type="button"
               onClick={() => navigate("/donate", { state: { draft } })}
-              className="mt-4 inline-flex w-full items-center justify-center gap-1 rounded-full border border-sand px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:border-ink/30 hover:bg-cream/50"
+              className="mt-4 inline-flex w-full items-center justify-center gap-1 rounded-md border border-sand px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:border-ink/30 hover:bg-cream/50"
             >
               <ArrowLeft className="h-3 w-3" aria-hidden="true" />
               Edit details
@@ -450,7 +450,7 @@ export function PaymentPage() {
               </p>
             </div>
           </div>
-          <div className="rounded-2xl border border-sand bg-cream/50 p-4">
+          <div className="rounded-md border border-sand bg-cream/50 p-4">
             <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-ink">
               <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Every gift is receipted
@@ -497,19 +497,19 @@ function PaymentReceipt({
   return (
     <div className="container-page py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
-        <div className="overflow-hidden rounded-[32px] border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
           <div className="relative overflow-hidden border-b border-sand bg-[#F6F3EB] px-6 py-9 text-center sm:px-10">
             <div
-              className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full border border-ember-100"
+              className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-md border border-ember-100"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full border border-ember-100"
+              className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-md border border-ember-100"
               aria-hidden="true"
             />
             <span
               className={cn(
-                "relative mx-auto flex h-14 w-14 items-center justify-center rounded-full",
+                "relative mx-auto flex h-14 w-14 items-center justify-center rounded-md",
                 pending ? "bg-amber-100 text-amber-700" : "bg-pine-100 text-pine-600",
               )}
             >
@@ -520,14 +520,14 @@ function PaymentReceipt({
               )}
             </span>
             <h1 className="relative mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[36px]">
-              {pending ? "Your payment is pending." : "Your warmth is recorded."}
+              {pending ? "Your payment is pending." : "Done — it's in the book."}
             </h1>
             <p className="relative mx-auto mt-2 max-w-md text-[13.5px] leading-6 text-ink-muted">
               {pending
                 ? "The contribution is saved and will count toward the campaign once the transfer settles."
                 : "The receipt is ready and the contribution is now part of the sample ledger."}
             </p>
-            <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3 py-1.5 shadow-soft">
+            <div className="relative mt-4 inline-flex items-center gap-2 rounded-md border border-sand bg-white px-3 py-1.5 shadow-soft">
               <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                 Reference
               </span>
@@ -613,7 +613,7 @@ function PaymentReceipt({
 
             <div
               className={cn(
-                "rounded-2xl border p-4",
+                "rounded-md border p-4",
                 pending ? "border-amber-200 bg-amber-50/70" : "border-ice-200 bg-ice-50/70",
               )}
             >

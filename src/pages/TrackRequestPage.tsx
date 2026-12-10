@@ -75,7 +75,7 @@ export function TrackRequestPage() {
         <div className="text-center">
           <p className="eyebrow">Track your request</p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-[44px]">
-            Know exactly where things stand.
+            Where's my request up to?
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[14px] leading-7 text-ink-muted">
             Enter the request ID from your confirmation. Public tracking intentionally hides your
@@ -83,7 +83,7 @@ export function TrackRequestPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mx-auto mt-8 max-w-xl rounded-3xl border border-sand bg-white p-4 shadow-soft sm:p-5">
+        <form onSubmit={handleSubmit} noValidate className="mx-auto mt-8 max-w-xl rounded-lg border border-sand bg-white p-4 shadow-soft sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Input
@@ -130,8 +130,8 @@ export function TrackRequestPage() {
         </form>
 
         {notFound && lookupId ? (
-          <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-[#F2CFC9] bg-[#FDF7F5] p-6 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#FBE9E7] text-[#B42318]">
+          <div className="mx-auto mt-8 max-w-2xl rounded-lg border border-[#F2CFC9] bg-[#FDF7F5] p-6 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-[#FBE9E7] text-[#B42318]">
               <TriangleAlert className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 text-[16px] font-semibold text-ink">We couldn't find that request</h2>
@@ -146,7 +146,7 @@ export function TrackRequestPage() {
         ) : null}
 
         {request ? (
-          <div className="mt-8 overflow-hidden rounded-[28px] border border-sand bg-white shadow-soft">
+          <div className="mt-8 overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sand px-5 py-5 sm:px-7">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -167,7 +167,7 @@ export function TrackRequestPage() {
             </div>
 
             <div className="px-5 py-5 sm:px-7 sm:py-6">
-              <div className="rounded-2xl bg-cream/60 p-4 sm:p-5">
+              <div className="rounded-md bg-cream/60 p-4 sm:p-5">
                 <RequestProgress request={request} />
               </div>
 
@@ -201,7 +201,7 @@ export function TrackRequestPage() {
                     </div>
                   </dl>
 
-                  <div className="mt-5 flex items-start gap-2 rounded-2xl border border-ice-200 bg-ice-50/60 p-3.5">
+                  <div className="mt-5 flex items-start gap-2 rounded-md border border-ice-200 bg-ice-50/60 p-3.5">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ice-600" aria-hidden="true" />
                     <p className="text-[11px] leading-5 text-ink-600">
                       For your privacy this public tracker never shows your email, phone, address,
@@ -210,7 +210,7 @@ export function TrackRequestPage() {
                   </div>
 
                   {isOwner ? (
-                    <div className="mt-4 rounded-2xl bg-ink p-4 text-cream">
+                    <div className="mt-4 rounded-md bg-ink p-4 text-cream">
                       <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ember-300">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                         Signed in as the requester
@@ -266,7 +266,7 @@ export function TrackRequestPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-2xl border border-sand/80 bg-white/60 p-4">
+                <div key={item.title} className="rounded-md border border-sand/80 bg-white/60 p-4">
                   <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
                   <p className="mt-2 text-[12px] font-semibold text-ink">{item.title}</p>
                   <p className="mt-0.5 text-[11px] leading-5 text-ink-muted">{item.body}</p>

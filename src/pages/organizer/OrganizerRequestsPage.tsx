@@ -210,7 +210,7 @@ export function OrganizerRequestsPage() {
           ["Fulfilled", db.requests.filter((request) => request.status === "fulfilled").length],
           ["Declined", db.requests.filter((request) => request.status === "declined").length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-sand bg-white px-4 py-3 shadow-soft">
+          <div key={label} className="rounded-md border border-sand bg-white px-4 py-3 shadow-soft">
             <p className="font-display text-[22px] font-semibold leading-none text-ink">{value}</p>
             <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.07em] text-ink-muted">{label}</p>
           </div>
@@ -268,7 +268,7 @@ export function OrganizerRequestsPage() {
           action={<Button variant="outline" onClick={() => { setQuery(""); setStatus("all"); setUrgency("all"); }}>Clear filters</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[900px]">
               <thead>
@@ -318,7 +318,7 @@ export function OrganizerRequestsPage() {
                         <button
                           type="button"
                           onClick={() => openRequest(request)}
-                          className="inline-flex items-center gap-1 rounded-full border border-sand bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink transition hover:border-ink/20 hover:bg-cream/50"
+                          className="inline-flex items-center gap-1 rounded-md border border-sand bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink transition hover:border-ink/20 hover:bg-cream/50"
                         >
                           Manage <ArrowRight className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -365,11 +365,11 @@ export function OrganizerRequestsPage() {
                 {selected.assignedVolunteerId ? <Badge tone="info">Volunteer assigned</Badge> : null}
               </div>
 
-              <div className="rounded-2xl border border-sand bg-cream/30 p-4">
+              <div className="rounded-md border border-sand bg-cream/30 p-4">
                 <RequestProgress request={selected} />
               </div>
 
-              <div className="rounded-2xl border border-sand p-4">
+              <div className="rounded-md border border-sand p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Resident</p>
@@ -384,7 +384,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-sand p-4">
+              <dl className="grid grid-cols-2 gap-3 rounded-md border border-sand p-4">
                 <RequestMetaItem
                   label="Requested"
                   value={ASSISTANCE_CATEGORIES.filter((category) => selected.categories.includes(category.value))
@@ -429,7 +429,7 @@ export function OrganizerRequestsPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="rounded-2xl border border-sand bg-white p-4">
+              <div className="rounded-md border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <UserCheck className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Update status
                 </p>
@@ -455,7 +455,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-sand bg-white p-4">
+              <div className="rounded-md border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <Users className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Assign a volunteer
                 </p>
@@ -482,7 +482,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-sand bg-white p-4">
+              <div className="rounded-md border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <MessageSquare className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Add internal note
                 </p>
@@ -503,7 +503,7 @@ export function OrganizerRequestsPage() {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-ice-100 bg-ice-50/40 p-3.5">
+              <div className="rounded-md border border-ice-100 bg-ice-50/40 p-3.5">
                 <p className="flex items-start gap-1.5 text-[9.5px] leading-4 text-ink-muted">
                   <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                   Status and assignment changes append to the request timeline. Internal notes do not.

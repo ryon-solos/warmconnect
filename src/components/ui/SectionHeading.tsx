@@ -25,17 +25,12 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow ? (
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-ember-600">
-            <span className="h-px w-5 bg-ember-400" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        ) : null}
-        <h2 className="text-balance font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[38px]">
+        {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
+        <h2 className="text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.01em] text-ink sm:text-[38px]">
           {title}
         </h2>
         {description ? (
-          <p className="mt-3 max-w-xl text-[15px] leading-7 text-ink-muted">{description}</p>
+          <p className="mt-3 max-w-xl text-[15px] leading-7 text-ink-600">{description}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

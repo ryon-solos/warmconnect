@@ -15,8 +15,8 @@ export function NotFoundPage() {
       <main className="container-page flex flex-1 items-center justify-center py-16">
         <div className="w-full max-w-lg text-center">
           <div className="relative mx-auto flex h-40 w-40 items-center justify-center">
-            <div className="absolute inset-0 rounded-full border border-dashed border-sand" aria-hidden="true" />
-            <div className="absolute inset-4 rounded-full bg-cream/70" aria-hidden="true" />
+            <div className="absolute inset-0 rounded-md border border-dashed border-sand" aria-hidden="true" />
+            <div className="absolute inset-4 rounded-md bg-cream/70" aria-hidden="true" />
             <div className="relative text-center">
               <p className="font-display text-[56px] font-semibold leading-none tracking-[-0.04em] text-ink">404</p>
               <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-ember-600">Cold trail</p>

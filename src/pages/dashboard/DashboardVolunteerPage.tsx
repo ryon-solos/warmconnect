@@ -116,7 +116,7 @@ export function DashboardVolunteerPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-2xl bg-cream/40 p-4">
+                <div key={item.title} className="rounded-md bg-cream/40 p-4">
                   <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
                   <p className="mt-2 text-[11.5px] font-semibold text-ink">{item.title}</p>
                   <p className="mt-0.5 text-[10px] leading-5 text-ink-muted">{item.body}</p>
@@ -275,11 +275,11 @@ export function DashboardVolunteerPage() {
               ].map((step) => {
                 const Icon = step.icon;
                 return (
-                  <li key={step.title} className="rounded-2xl border border-sand p-4">
+                  <li key={step.title} className="rounded-md border border-sand p-4">
                     <span className={
                       step.done
-                        ? "flex h-8 w-8 items-center justify-center rounded-full bg-pine-100 text-pine-600"
-                        : "flex h-8 w-8 items-center justify-center rounded-full bg-cream text-ink-muted"
+                        ? "flex h-8 w-8 items-center justify-center rounded-md bg-pine-100 text-pine-600"
+                        : "flex h-8 w-8 items-center justify-center rounded-md bg-cream text-ink-muted"
                     }>
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>

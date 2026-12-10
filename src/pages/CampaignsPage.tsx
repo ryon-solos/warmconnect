@@ -54,11 +54,11 @@ export function CampaignsPage() {
             <DemoBadge label="Sample campaigns" />
           </div>
           <h1 className="mt-3 max-w-2xl font-display text-[38px] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[46px]">
-            Local drives. Real essentials. Shared warmth.
+            Drives run by people near you.
           </h1>
           <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
-            Each campaign targets a specific winter need in a specific place. Contributions are
-            recorded against the campaign and published in the transparency ledger.
+            Each drive covers one need in one place — blankets in Riverside, boots in Southbank.
+            Money given to a drive is tracked against it and shows up in the ledger.
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
@@ -71,7 +71,7 @@ export function CampaignsPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-3xl border border-sand bg-white p-4 shadow-soft sm:p-5">
+      <div className="mt-6 rounded-lg border border-sand bg-white p-4 shadow-soft sm:p-5">
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_0.9fr_0.9fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-[38px] h-4 w-4 -translate-y-0 text-ink-muted" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function CampaignsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-full border border-sand bg-white px-4 py-2 text-[12px] font-semibold text-ink shadow-soft hover:border-ink/20"
+                className="rounded-md border border-sand bg-white px-4 py-2 text-[12px] font-semibold text-ink shadow-soft hover:border-ink/20"
               >
                 Clear all filters
               </button>
@@ -173,9 +173,9 @@ export function CampaignsPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl border border-sand/80 bg-cream/60 p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-sand/80 bg-cream/60 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-ember-500 shadow-soft">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-ember-500 shadow-soft">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>

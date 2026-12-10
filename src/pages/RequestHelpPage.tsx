@@ -191,9 +191,9 @@ export function RequestHelpPage() {
     return (
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl">
-          <div className="overflow-hidden rounded-[32px] border border-sand bg-white shadow-soft">
+          <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
             <div className="border-b border-sand bg-[#F7F5EF] px-6 py-8 text-center sm:px-10">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pine-100 text-pine-600">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-pine-100 text-pine-600">
                 <Check className="h-7 w-7" aria-hidden="true" />
               </span>
               <h1 className="mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
@@ -203,7 +203,7 @@ export function RequestHelpPage() {
                 A relief organizer will review it privately. Keep your request ID safe — it is how
                 you track progress without sharing personal details publicly.
               </p>
-              <div className="mx-auto mt-5 flex max-w-sm items-center gap-2 rounded-2xl border border-sand bg-white p-2 pl-4 shadow-soft">
+              <div className="mx-auto mt-5 flex max-w-sm items-center gap-2 rounded-md border border-sand bg-white p-2 pl-4 shadow-soft">
                 <div className="min-w-0 flex-1 text-left">
                   <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">Request ID</p>
                   <p className="truncate font-mono text-[16px] font-semibold tracking-wider text-ink">
@@ -233,7 +233,7 @@ export function RequestHelpPage() {
                 <RequestProgress request={submitted} />
               </div>
 
-              <dl className="mt-7 grid gap-4 rounded-2xl bg-cream/60 p-4 sm:grid-cols-3">
+              <dl className="mt-7 grid gap-4 rounded-md bg-cream/60 p-4 sm:grid-cols-3">
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Location</dt>
                   <dd className="mt-0.5 flex items-start gap-1 text-[12.5px] font-medium text-ink">
@@ -251,7 +251,7 @@ export function RequestHelpPage() {
                 </div>
               </dl>
 
-              <div className="mt-5 rounded-2xl border border-ice-200 bg-ice-50/70 p-4">
+              <div className="mt-5 rounded-md border border-ice-200 bg-ice-50/70 p-4">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ice-600">
                   <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
                   What happens next
@@ -303,7 +303,7 @@ export function RequestHelpPage() {
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow">Request essential support</p>
           <h1 className="mt-3 text-balance font-display text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[46px]">
-            Ask for warmth. It's a sensible first step.
+            Need a hand getting through winter?
           </h1>
           <p className="mt-4 max-w-md text-[14.5px] leading-7 text-ink-600">
             Whether you're struggling with an unexpected repair or just need a decent coat before the
@@ -344,7 +344,7 @@ export function RequestHelpPage() {
             })}
           </div>
 
-          <div className="mt-7 rounded-2xl border border-sand bg-cream/70 p-4">
+          <div className="mt-7 rounded-md border border-sand bg-cream/70 p-4">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-muted">
               <Sparkles className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
               Already submitted?
@@ -367,7 +367,7 @@ export function RequestHelpPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-[28px] border border-sand bg-white p-5 shadow-soft sm:p-7"
+          className="rounded-xl border border-sand bg-white p-5 shadow-soft sm:p-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/80 pb-4">
             <div>
@@ -436,7 +436,7 @@ export function RequestHelpPage() {
                       <label
                         key={category.value}
                         className={cn(
-                          "flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 transition",
+                          "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 transition",
                           checked
                             ? "border-ember-300 bg-ember-50/70 ring-1 ring-ember-200"
                             : "border-sand bg-white hover:border-ink/20 hover:bg-cream/40",

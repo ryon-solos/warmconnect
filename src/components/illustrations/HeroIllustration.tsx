@@ -7,7 +7,10 @@ import { ArrowUpRight, Check, Sparkles } from "lucide-react";
 export function HeroIllustration() {
   return (
     <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-      <div className="relative overflow-hidden rounded-[32px] border border-white/70 bg-[#E9F0F3] shadow-lift">
+      <span className="tape -top-3 left-8 z-20 -rotate-6" aria-hidden="true" />
+      <span className="tape -top-3 right-8 z-20 rotate-3" aria-hidden="true" />
+      <div className="relative rotate-[1.1deg] border-[1.5px] border-ink/25 bg-white p-3 pb-4 shadow-lift">
+        <div className="relative overflow-hidden rounded-[4px] border border-ink/10 bg-[#E9F0F3] sepia-[0.12] saturate-[0.92]">
         <svg
           viewBox="0 0 560 600"
           className="block h-auto w-full"
@@ -195,7 +198,7 @@ export function HeroIllustration() {
         </svg>
 
         {/* floating real UI cards */}
-        <div className="absolute left-4 top-4 rounded-2xl border border-white/80 bg-white/95 px-3.5 py-2.5 shadow-soft backdrop-blur-sm sm:left-5 sm:top-5">
+        <div className="absolute left-4 top-4 -rotate-2 border-[1.5px] border-ink/25 bg-amber-50 px-3.5 py-2.5 shadow-hard-sm sm:left-5 sm:top-5">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             <Sparkles className="h-3 w-3 text-ember-500" aria-hidden="true" />
             Riverside · this week
@@ -204,9 +207,9 @@ export function HeroIllustration() {
           <p className="mt-0.5 text-[10px] font-medium text-ink-muted">Sample neighbourhood data</p>
         </div>
 
-        <div className="absolute bottom-5 right-4 w-[190px] rounded-2xl border border-white/80 bg-white/95 p-3.5 shadow-lift backdrop-blur-sm sm:right-5">
+        <div className="absolute bottom-5 right-4 w-[190px] rotate-1 border-[1.5px] border-ink/25 bg-paper p-3.5 shadow-hard sm:right-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pine-100 text-pine-600">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-ink/20 bg-pine-100 text-pine-600">
               <Check className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
@@ -219,12 +222,14 @@ export function HeroIllustration() {
             <ArrowUpRight className="h-3 w-3 text-ink-muted" aria-hidden="true" />
           </div>
         </div>
+        </div>
+        <p className="pt-3 text-center font-hand text-[21px] leading-none text-ink-600">
+          saturday drop-off at riverside hall <span className="text-ink-muted">(not a photo)</span>
+        </p>
       </div>
 
-      <div className="pointer-events-none absolute -right-6 -top-6 hidden h-16 w-16 rounded-full border border-ember-200/70 bg-ember-50/60 sm:block" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-5 -left-5 hidden items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-2 text-[11px] font-semibold text-ink shadow-soft sm:flex">
-        <span className="h-2 w-2 rounded-full bg-pine-500" aria-hidden="true" />
-        Community-run · opens in your browser
+      <div className="pointer-events-none absolute -bottom-4 left-6 hidden -rotate-1 items-center gap-2 border-[1.5px] border-ink/25 bg-amber-50 px-3 py-1.5 font-hand text-[18px] font-semibold leading-none text-ink shadow-hard-sm sm:flex">
+        run by neighbours, not a call centre
       </div>
     </div>
   );

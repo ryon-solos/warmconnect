@@ -63,7 +63,7 @@ export function RegisterPage() {
         <span className="text-[10.5px] text-ink-muted">Stored only in this browser.</span>
       </div>
       <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
-        Join the community.
+        Make an account — takes a minute.
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
         Create a community account to keep track of requests, contributions and volunteering in one
@@ -132,7 +132,7 @@ export function RegisterPage() {
               {[1, 2, 3].map((level) => (
                 <span
                   key={level}
-                  className={`h-1 flex-1 rounded-full ${strength >= level ? (strength === 3 ? "bg-pine-500" : "bg-ember-400") : "bg-sand"}`}
+                  className={`h-1 flex-1 rounded-md ${strength >= level ? (strength === 3 ? "bg-pine-500" : "bg-ember-400") : "bg-sand"}`}
                 />
               ))}
               <span className="ml-1 text-[9.5px] font-medium text-ink-muted">

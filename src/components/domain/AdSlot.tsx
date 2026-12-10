@@ -30,9 +30,9 @@ export function AdSlot({
   return (
     <section
       aria-label="Sample sponsored placement"
-      className={cn("overflow-hidden rounded-2xl border border-sand bg-white shadow-soft", className)}
+      className={cn("overflow-hidden rounded-lg border-[1.5px] border-ink/25 bg-paper shadow-paper", className)}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-sand/70 bg-cream/60 px-3 py-1.5">
+      <div className="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 bg-cream/70 px-3 py-1.5">
         <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-ink-muted">
           <Megaphone className="h-3 w-3" aria-hidden="true" />
           Sponsored
@@ -82,7 +82,7 @@ function BannerCreative() {
           Fictional partner. Opens a sample advertiser page — nothing is sold and nothing is charged.
         </p>
       </div>
-      <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-[#204A37] px-3 py-1.5 text-[10px] font-semibold text-[#E7EFE6] transition group-hover:bg-[#173B2B]">
+      <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border-[1.5px] border-ink bg-pine-700 px-3 py-1.5 text-[10px] font-semibold text-[#E7EFE6] shadow-hard-sm transition group-hover:bg-[#173B2B]">
         View sample ad
         <ArrowRight className="h-3 w-3" aria-hidden="true" />
       </span>

@@ -27,14 +27,13 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="mt-0 bg-ink text-[#EDE6DA]">
+    <footer className="mt-0 border-t-4 border-ember-600 bg-pine-700 text-[#EDE6DA]">
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 lg:px-8 lg:pt-16">
         <div className="grid gap-10 border-b border-white/10 pb-12 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]">
           <div>
             <BrandMark inverted />
             <p className="mt-4 max-w-sm text-[13.5px] leading-6 text-white/60">
-              A community-powered winter relief platform connecting neighbours who need essential
-              warmth with the donors, volunteers and organizers who can help.
+              Neighbours helping neighbours stay warm. People ask for what they need, other people chip in, and we write down where it all went.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <ButtonLink to="/request-help" variant="accent" size="sm">
@@ -44,7 +43,7 @@ export function Footer() {
                 to="/donate"
                 variant="outline"
                 size="sm"
-                className="border-white/20 bg-transparent text-cream hover:border-white/40 hover:bg-white/5"
+                className="border-cream/40 bg-transparent text-cream shadow-none hover:border-cream hover:bg-white/10"
               >
                 Make a difference
               </ButtonLink>
@@ -53,7 +52,7 @@ export function Footer() {
 
           {columns.map((column) => (
             <div key={column.title}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/40">
+              <p className="font-hand text-[21px] font-semibold leading-none text-amber-200">
                 {column.title}
               </p>
               <ul className="mt-4 space-y-2.5">
@@ -61,7 +60,7 @@ export function Footer() {
                   <li key={link.to}>
                     <Link
                       to={link.to}
-                      className="group inline-flex items-center gap-1 text-[13px] text-white/70 transition hover:text-white"
+                      className="group inline-flex items-center gap-1 text-[13.5px] text-white/70 underline decoration-transparent underline-offset-4 transition hover:text-white hover:decoration-amber-200"
                     >
                       {link.label}
                       <ArrowUpRight className="h-3 w-3 opacity-0 transition group-hover:opacity-60" aria-hidden="true" />
@@ -73,21 +72,21 @@ export function Footer() {
           ))}
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/40">Contact</p>
+            <p className="font-hand text-[21px] font-semibold leading-none text-amber-200">Write to us</p>
             <ul className="mt-4 space-y-3 text-[13px] text-white/70">
               <li>
                 <a href="mailto:hello@warmconnect.demo" className="flex items-start gap-2.5 transition hover:text-white">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                   hello@warmconnect.demo
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                 +1 (503) 555-0100
                 <span className="sr-only">Demonstration phone number</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
                 Riverside Community Hub
                 <br />
                 Portland, OR

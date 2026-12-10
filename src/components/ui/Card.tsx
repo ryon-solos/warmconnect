@@ -8,7 +8,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
     <div
-      className={cn("rounded-3xl border border-sand/80 bg-white shadow-soft", className)}
+      className={cn("rounded-lg border-[1.5px] border-ink/20 bg-paper shadow-paper", className)}
       {...props}
     >
       {children}

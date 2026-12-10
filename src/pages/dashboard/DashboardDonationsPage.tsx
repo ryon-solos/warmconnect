@@ -121,7 +121,7 @@ export function DashboardDonationsPage() {
 
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-1 rounded-full border border-sand bg-cream/50 p-1">
+          <div className="flex flex-wrap gap-1 rounded-md border border-sand bg-cream/50 p-1">
             {([
               ["all", "All"],
               ["monetary", "Monetary"],
@@ -134,8 +134,8 @@ export function DashboardDonationsPage() {
                 aria-pressed={filter === value}
                 className={
                   filter === value
-                    ? "rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft"
-                    : "rounded-full px-3 py-1.5 text-[11px] font-medium text-ink-muted transition hover:text-ink"
+                    ? "rounded-md bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft"
+                    : "rounded-md px-3 py-1.5 text-[11px] font-medium text-ink-muted transition hover:text-ink"
                 }
               >
                 {label}
@@ -183,7 +183,7 @@ export function DashboardDonationsPage() {
           />
         )
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[760px]">
               <thead>
@@ -267,7 +267,7 @@ export function DashboardDonationsPage() {
                 ? formatCurrency(selected.amount)
                 : `${selected.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0} items`}
             </p>
-            <dl className="grid gap-3 rounded-2xl border border-sand bg-cream/40 p-4 text-[11.5px] sm:grid-cols-2">
+            <dl className="grid gap-3 rounded-md border border-sand bg-cream/40 p-4 text-[11.5px] sm:grid-cols-2">
               <div>
                 <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Reference</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink">{selected.reference}</dd>

@@ -22,7 +22,12 @@ export function Progress({
   };
   return (
     <div
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-sand", size === "sm" && "h-1", size === "md" && "h-2", className)}
+      className={cn(
+        "w-full overflow-hidden rounded-sm border border-ink/25 bg-white",
+        size === "sm" && "h-2",
+        size === "md" && "h-3",
+        className,
+      )}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -30,7 +35,7 @@ export function Progress({
       aria-label={label ?? "Progress"}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-700", tones[tone])}
+        className={cn("hatched h-full transition-[width] duration-500", tones[tone])}
         style={{ width: `${safe}%` }}
       />
     </div>

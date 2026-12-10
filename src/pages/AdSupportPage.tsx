@@ -74,7 +74,7 @@ export function AdSupportPage() {
   return (
     <div className="pb-16">
       <section className="relative overflow-hidden border-b border-sand/70">
-        <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[420px] rounded-full bg-ice-50/80 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[420px] rounded-md bg-ice-50/80 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ export function AdSupportPage() {
               <DemoBadge label="Demo ad" />
             </div>
             <h1 className="mt-4 max-w-2xl font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
-              Can't Donate? <span className="text-ember-600">You Can Still Help.</span>
+              No money to spare? <span className="text-ember-600">A sponsor can stand in.</span>
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-7 text-ink-600">
               Your attention can help support winter relief. A small, clearly labelled sponsored
@@ -92,7 +92,7 @@ export function AdSupportPage() {
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
               <a
                 href={EXPLAINER_HASH}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ember-500 px-6 text-[15px] font-semibold text-white shadow-sm transition hover:bg-ember-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/30"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ember-500 px-6 text-[15px] font-semibold text-white shadow-sm transition hover:bg-ember-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/30"
               >
                 How ad-to-support works
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function AdSupportPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-sand bg-white p-4 shadow-lift sm:p-5">
+          <div className="rounded-xl border border-sand bg-white p-4 shadow-lift sm:p-5">
             <AdSlot format="card" className="border-sand shadow-none" />
             <dl className="mt-3 grid grid-cols-3 gap-2">
               {[
@@ -181,9 +181,9 @@ export function AdSupportPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="rounded-3xl border border-sand bg-white p-5 shadow-soft sm:p-6">
+              <div key={item.step} className="rounded-lg border border-sand bg-white p-5 shadow-soft sm:p-6">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ice-50 text-ice-600">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-ice-50 text-ice-600">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <span className="font-display text-[12px] font-semibold tracking-[0.12em] text-ink-muted/60">{item.step}</span>
@@ -194,7 +194,7 @@ export function AdSupportPage() {
             );
           })}
         </div>
-        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+        <div className="mt-4 flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <p className="text-[11.5px] leading-5 text-ink-600">
             <span className="font-semibold text-ink">Important:</span> this is a demonstration
@@ -221,7 +221,7 @@ export function AdSupportPage() {
                 partner. It loads instantly, labels itself and opens a sample advertiser page — a
                 complete placement, with no network, no tracking and no revenue attached.
               </p>
-              <dl className="mt-7 divide-y divide-sand rounded-3xl border border-sand bg-white px-5 py-2 shadow-soft">
+              <dl className="mt-7 divide-y divide-sand rounded-lg border border-sand bg-white px-5 py-2 shadow-soft">
                 {[
                   ["Creative", "Static illustration"],
                   ["Click-through", "Opens a sample page"],
@@ -237,7 +237,7 @@ export function AdSupportPage() {
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <div className="mt-4 flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                 <p className="text-[11.5px] leading-5 text-ink-600">
                   <span className="font-semibold text-ink">No earnings figure is shown.</span> A
@@ -248,13 +248,13 @@ export function AdSupportPage() {
             </div>
 
             <div className="flex flex-col justify-center">
-              <div className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-cream shadow-lift sm:p-8">
-                <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-xl bg-ink p-6 text-cream shadow-lift sm:p-8">
+                <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-md border border-white/10" aria-hidden="true" />
                 <div className="relative flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ember-300">
                     The placement
                   </p>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-2 py-1 text-[8.5px] font-bold uppercase tracking-wide text-white/50">
+                  <span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[8.5px] font-bold uppercase tracking-wide text-white/50">
                     Live on page
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export function AdSupportPage() {
                   </ButtonLink>
                   <a
                     href="#ad-policy"
-                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-white/20 px-4 text-[13px] font-semibold text-cream transition hover:bg-white/10"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-md border border-white/20 px-4 text-[13px] font-semibold text-cream transition hover:bg-white/10"
                   >
                     Read the policy
                   </a>
@@ -300,7 +300,7 @@ export function AdSupportPage() {
               </div>
 
               {campaign && campaignProgress ? (
-                <div className="mt-4 rounded-2xl border border-sand bg-white p-4">
+                <div className="mt-4 rounded-md border border-sand bg-white p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                       Meanwhile, real demo progress
@@ -341,7 +341,7 @@ export function AdSupportPage() {
           {policyItems.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-2xl border border-sand bg-white p-5 shadow-soft">
+              <div key={item.title} className="rounded-md border border-sand bg-white p-5 shadow-soft">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-ink">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -351,7 +351,7 @@ export function AdSupportPage() {
             );
           })}
         </div>
-        <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-sand bg-cream/60 p-4 sm:flex-row sm:items-center">
+        <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-md border border-sand bg-cream/60 p-4 sm:flex-row sm:items-center">
           <p className="flex items-start gap-2 text-[10.5px] leading-5 text-ink-muted">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Any live sponsored placement would be disclosed in the public ledger alongside its net
@@ -364,7 +364,7 @@ export function AdSupportPage() {
       </section>
 
       <section className="container-page pb-6">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-ember-100 bg-ember-50 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-ember-100 bg-ember-50 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="eyebrow">The most direct way to help</p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-3xl">

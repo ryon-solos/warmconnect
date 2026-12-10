@@ -18,17 +18,19 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* Faint paper grain so flat colour never looks digitally perfect. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: #ffd9c4;
-    color: #14213d;
+    background-color: #f2d492;
+    color: #292420;
   }
 
   :focus-visible {
-    outline: none;
+    outline: 2px dashed #bc4e26;
+    outline-offset: 2px;
   }
 
   h1,
@@ -56,19 +58,46 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
   }
 
   .section-space {
-    @apply py-16 sm:py-20 lg:py-24;
+    @apply py-12 sm:py-16;
   }
 
+  /* Small handwritten margin notes instead of tracked-out uppercase labels. */
   .eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-ember-600;
+    @apply inline-block font-hand text-[23px] font-semibold leading-none text-ember-600;
+    transform: rotate(-1.2deg);
+    transform-origin: left center;
   }
 
   .hairline {
-    @apply border-t border-sand/80;
+    @apply border-t border-dashed border-ink/25;
+  }
+
+  /* A piece of masking tape. Pair with `relative` on the parent. */
+  .tape {
+    @apply pointer-events-none absolute h-7 w-24 border border-black/5 bg-amber-100/80;
+    box-shadow: 0 1px 2px rgba(41, 36, 32, 0.12);
+  }
+
+  .paper {
+    @apply border border-ink/20 bg-paper shadow-paper;
+  }
+
+  .sticky-note {
+    @apply border border-ink/15 bg-amber-50 shadow-paper;
+  }
+
+  /* Ruled notebook paper. */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(41, 36, 32, 0.09) 28px
+    );
   }
 
   .table-shell {
@@ -76,11 +105,11 @@
   }
 
   .table-shell thead th {
-    @apply whitespace-nowrap border-b border-sand bg-cream/50 px-4 py-3 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-muted;
+    @apply whitespace-nowrap border-b-2 border-ink/70 bg-cream/60 px-4 py-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-600;
   }
 
   .table-shell tbody td {
-    @apply border-b border-sand/60 px-4 py-3.5 align-middle;
+    @apply border-b border-dashed border-ink/20 px-4 py-3.5 align-middle;
   }
 
   .table-shell tbody tr:last-child td {
@@ -88,11 +117,11 @@
   }
 
   .table-shell tbody tr {
-    @apply transition-colors hover:bg-cream/35;
+    @apply transition-colors hover:bg-cream/40;
   }
 
   .prose-warm p {
-    @apply text-[14.5px] leading-7 text-ink-600;
+    @apply text-[15px] leading-7 text-ink-600;
   }
 
   .prose-warm p + p {
@@ -102,15 +131,28 @@
 
 @layer utilities {
   .bg-grid-soft {
-    background-image:
-      linear-gradient(to right, rgba(20, 33, 61, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(20, 33, 61, 0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
+    /* Ruled lines, not a tech grid. */
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(41, 36, 32, 0.08) 28px
+    );
   }
 
   .bg-dots-soft {
-    background-image: radial-gradient(rgba(20, 33, 61, 0.08) 1px, transparent 1px);
-    background-size: 18px 18px;
+    background-image: radial-gradient(rgba(41, 36, 32, 0.14) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .hatched {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.28) 0,
+      rgba(255, 255, 255, 0.28) 4px,
+      transparent 4px,
+      transparent 9px
+    );
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -120,22 +162,6 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-
-  .text-shadow-none {
-    text-shadow: none;
-  }
-
-  .animation-delay-100 {
-    animation-delay: 0.1s;
-  }
-
-  .animation-delay-200 {
-    animation-delay: 0.2s;
-  }
-
-  .animation-delay-300 {
-    animation-delay: 0.3s;
   }
 }
 

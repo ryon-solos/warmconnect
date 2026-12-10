@@ -105,7 +105,7 @@ export function DashboardRequestsPage() {
           ["Fulfilled", countByStatus("fulfilled")],
           ["Total submitted", myRequests.length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-sand bg-white px-4 py-3 shadow-soft">
+          <div key={label} className="rounded-md border border-sand bg-white px-4 py-3 shadow-soft">
             <p className="font-display text-[22px] font-semibold leading-none text-ink">{value}</p>
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{label}</p>
           </div>
@@ -271,7 +271,7 @@ function RequestDetail({ request }: { request: AssistanceRequest }) {
         <span className="text-[10.5px] text-ink-muted">Submitted {formatDateTime(request.createdAt)}</span>
       </div>
 
-      <div className="rounded-2xl border border-sand bg-cream/40 p-4">
+      <div className="rounded-md border border-sand bg-cream/40 p-4">
         <RequestProgress request={request} />
         <p className="mt-3 border-t border-sand pt-3 text-[11px] leading-5 text-ink-muted">
           {REQUEST_STATUS_META[request.status].description}

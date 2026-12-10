@@ -240,22 +240,22 @@ export function DonatePage() {
     return (
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl">
-          <div className="overflow-hidden rounded-[32px] border border-sand bg-white shadow-soft">
+          <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
             <div className="relative overflow-hidden border-b border-sand bg-[#F6F3EB] px-6 py-9 text-center sm:px-10">
-              <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full border border-ember-100" aria-hidden="true" />
-              <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full border border-ember-100" aria-hidden="true" />
-              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pine-100 text-pine-600">
+              <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-md border border-ember-100" aria-hidden="true" />
+              <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-md border border-ember-100" aria-hidden="true" />
+              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-pine-100 text-pine-600">
                 <Check className="h-7 w-7" aria-hidden="true" />
               </span>
               <h1 className="relative mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
-                {confirmation.type === "monetary" ? "Warmth is on its way." : "Your supplies are pledged."}
+                {confirmation.type === "monetary" ? "Done — thank you." : "Got it — we'll sort the drop-off."}
               </h1>
               <p className="relative mx-auto mt-2 max-w-md text-[13.5px] leading-6 text-ink-muted">
                 {confirmation.type === "monetary"
                   ? "Your simulated contribution has been recorded against the relief ledger. No real payment was taken."
                   : "Your in-kind pledge has been recorded in this demo. No collection or delivery has been arranged."}
               </p>
-              <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3 py-1.5 shadow-soft">
+              <div className="relative mt-4 inline-flex items-center gap-2 rounded-md border border-sand bg-white px-3 py-1.5 shadow-soft">
                 <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Reference</span>
                 <span className="font-mono text-[12px] font-semibold tracking-wide text-ink">{confirmation.reference}</span>
                 <button type="button" onClick={copyReference} className="text-ink-muted transition hover:text-ink" aria-label="Copy donation reference">
@@ -308,7 +308,7 @@ export function DonatePage() {
                 </div>
               </dl>
 
-              <div className="rounded-2xl border border-ice-200 bg-ice-50/70 p-4">
+              <div className="rounded-md border border-ice-200 bg-ice-50/70 p-4">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ice-600">
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   This is a demonstration checkout
@@ -365,11 +365,11 @@ export function DonatePage() {
     <div className="container-page py-10 sm:py-14">
       <div className="max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow">Make a difference</p>
+          <p className="eyebrow">Give a bit</p>
           <DemoBadge label="Demo checkout · no charge" />
         </div>
         <h1 className="mt-3 font-display text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[46px]">
-          Turn a contribution into a warmer night.
+          Chip in, and we'll write it in the book.
         </h1>
         <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
           Choose where your support goes and how you'd like to give. Every record is attached to the
@@ -379,8 +379,8 @@ export function DonatePage() {
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-start">
         <div className="space-y-4">
-          <div className="rounded-[28px] border border-sand bg-white p-5 shadow-soft sm:p-7">
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-cream p-1.5">
+          <div className="rounded-xl border border-sand bg-white p-5 shadow-soft sm:p-7">
+            <div className="grid grid-cols-2 gap-1.5 rounded-md bg-cream p-1.5">
               {(
                 [
                   { value: "monetary", label: "Give money", icon: Banknote },
@@ -496,7 +496,7 @@ export function DonatePage() {
                     </div>
                     <div className="mt-2 space-y-2">
                       {items.map((item, index) => (
-                        <div key={item.id} className="flex items-start gap-2 rounded-2xl border border-sand bg-cream/30 p-2.5">
+                        <div key={item.id} className="flex items-start gap-2 rounded-md border border-sand bg-cream/30 p-2.5">
                           <div className="min-w-0 flex-1">
                             <label htmlFor={`item-name-${item.id}`} className="sr-only">
                               Item {index + 1} name
@@ -604,7 +604,7 @@ export function DonatePage() {
                   </Select>
                 ) : null}
                 {selectedCampaign ? (
-                  <div className="flex items-center gap-3 rounded-2xl border border-sand bg-cream/40 p-2.5">
+                  <div className="flex items-center gap-3 rounded-md border border-sand bg-cream/40 p-2.5">
                     <div className="h-12 w-16 shrink-0 overflow-hidden rounded-xl">
                       <CampaignArt campaign={selectedCampaign} compact />
                     </div>
@@ -660,12 +660,12 @@ export function DonatePage() {
         </div>
 
         <aside className="lg:sticky lg:top-28">
-          <div className="rounded-[28px] border border-sand bg-white p-5 shadow-soft">
+          <div className="rounded-xl border border-sand bg-white p-5 shadow-soft">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-ink">Your support</h2>
               <DemoBadge label="Demo" />
             </div>
-            <div className="mt-4 rounded-2xl bg-cream/70 p-4">
+            <div className="mt-4 rounded-md bg-cream/70 p-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                 {form.type === "monetary" ? "Contribution" : "Items pledged"}
               </p>
@@ -737,7 +737,7 @@ export function DonatePage() {
             </div>
           </div>
 
-          <div className="mt-3 rounded-2xl border border-ice-200 bg-ice-50/60 p-4">
+          <div className="mt-3 rounded-md border border-ice-200 bg-ice-50/60 p-4">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ice-600">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Prefer to give supplies?
@@ -747,7 +747,7 @@ export function DonatePage() {
             </p>
           </div>
 
-          <div className="mt-3 rounded-2xl border border-sand bg-cream/60 p-4">
+          <div className="mt-3 rounded-md border border-sand bg-cream/60 p-4">
             <p className="text-[10.5px] leading-5 text-ink-muted">
               Suggested amounts are illustrative. Every completed demo contribution appears on the{" "}
               <Link to="/transparency" className="font-semibold text-ink underline decoration-sand underline-offset-2 hover:decoration-ink">

@@ -19,10 +19,10 @@ export function EmptyState({
       className={
         compact
           ? "flex flex-col items-center px-4 py-8 text-center"
-          : "flex flex-col items-center rounded-3xl border border-dashed border-sand bg-cream/40 px-6 py-12 text-center"
+          : "flex flex-col items-center rounded-lg border-2 border-dashed border-ink/30 bg-paper px-6 py-12 text-center"
       }
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sand bg-white text-ink-muted shadow-soft">
+      <span className="flex h-12 w-12 -rotate-3 items-center justify-center rounded-md border-[1.5px] border-ink/25 bg-amber-50 text-ink-muted shadow-paper">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <h3 className="mt-4 text-[15px] font-semibold text-ink">{title}</h3>

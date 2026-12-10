@@ -95,7 +95,7 @@ export function DashboardOverviewPage() {
         {isOrganizer ? (
           <Link
             to="/organizer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft transition hover:border-ink/20"
+            className="inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft transition hover:border-ink/20"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
             Open organizer workspace
@@ -171,7 +171,7 @@ export function DashboardOverviewPage() {
                 for {latestRequest.peopleCount} {latestRequest.peopleCount === 1 ? "person" : "people"} in{" "}
                 {latestRequest.location}.
               </p>
-              <div className="mt-4 rounded-2xl border border-sand bg-cream/30 p-4">
+              <div className="mt-4 rounded-md border border-sand bg-cream/30 p-4">
                 <RequestProgress request={latestRequest} />
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-sand/80 pt-3">
                   <p className="text-[11px] leading-5 text-ink-muted">
@@ -273,10 +273,10 @@ export function DashboardOverviewPage() {
                 {volunteer.availability} · {volunteer.location}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link to="/dashboard/volunteer" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
+                <Link to="/dashboard/volunteer" className="inline-flex items-center gap-1 rounded-md bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" /> Manage profile
                 </Link>
-                <Link to="/campaigns" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
+                <Link to="/campaigns" className="inline-flex items-center gap-1 rounded-md bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Find a campaign
                 </Link>
               </div>
@@ -304,7 +304,7 @@ export function DashboardOverviewPage() {
           <ul className="mt-4 space-y-3">
             {communityUpdates.map((event) => (
               <li key={event.id} className="flex gap-3">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember-400" aria-hidden="true" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-md bg-ember-400" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-[11.5px] font-medium leading-5 text-ink">{event.action}</p>
                   <p className="mt-0.5 line-clamp-2 text-[10px] leading-4 text-ink-muted">{event.detail}</p>
@@ -331,7 +331,7 @@ export function DashboardOverviewPage() {
             {supported.slice(0, 2).map((campaign) => {
               const stats = campaignStats(db, campaign);
               return (
-                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group rounded-2xl border border-sand p-4 transition hover:border-ink/20 hover:bg-cream/30">
+                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group rounded-md border border-sand p-4 transition hover:border-ink/20 hover:bg-cream/30">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[12.5px] font-semibold leading-5 text-ink group-hover:text-ember-600">{campaign.title}</p>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />

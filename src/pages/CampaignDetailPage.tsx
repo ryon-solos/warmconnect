@@ -103,7 +103,7 @@ export function CampaignDetailPage() {
       <div className="container-page pt-6 sm:pt-8">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12">
           <div>
-            <div className="overflow-hidden rounded-[28px] border border-sand">
+            <div className="overflow-hidden rounded-xl border border-sand">
               <CampaignArt campaign={campaign} className="h-56 sm:h-72" />
             </div>
 
@@ -130,7 +130,7 @@ export function CampaignDetailPage() {
               ))}
             </div>
 
-            <div className="mt-8 rounded-3xl border border-sand bg-white p-5 shadow-soft">
+            <div className="mt-8 rounded-lg border border-sand bg-white p-5 shadow-soft">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[13px] font-semibold text-ink">What this campaign provides</h2>
                 <DemoBadge label="Sample essentials" />
@@ -155,7 +155,7 @@ export function CampaignDetailPage() {
               {campaign.updates.length ? (
                 <ol className="mt-4 space-y-3">
                   {[...campaign.updates].reverse().map((update) => (
-                    <li key={update.id} className="rounded-2xl border border-sand bg-white p-4 shadow-soft sm:p-5">
+                    <li key={update.id} className="rounded-md border border-sand bg-white p-4 shadow-soft sm:p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-[13.5px] font-semibold text-ink">{update.title}</h3>
                         <time className="text-[10.5px] text-ink-muted" dateTime={update.at}>
@@ -167,13 +167,13 @@ export function CampaignDetailPage() {
                   ))}
                 </ol>
               ) : (
-                <p className="mt-3 rounded-2xl border border-dashed border-sand bg-white/50 p-4 text-[12px] text-ink-muted">
+                <p className="mt-3 rounded-md border border-dashed border-sand bg-white/50 p-4 text-[12px] text-ink-muted">
                   No updates have been shared for this campaign yet.
                 </p>
               )}
             </div>
 
-            <div className="mt-8 rounded-3xl border border-sand bg-cream/60 p-5">
+            <div className="mt-8 rounded-lg border border-sand bg-cream/60 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-xl font-semibold text-ink">Campaign spending</h2>
                 <DemoBadge label="Published demo records" />
@@ -204,7 +204,7 @@ export function CampaignDetailPage() {
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-[28px] border border-sand bg-white p-5 shadow-soft sm:p-6">
+            <div className="rounded-xl border border-sand bg-white p-5 shadow-soft sm:p-6">
               <div className="flex items-end justify-between gap-2">
                 <div>
                   <p className="font-display text-[30px] font-semibold leading-none tracking-tight text-ink">
@@ -275,8 +275,8 @@ export function CampaignDetailPage() {
                   Organized by {db.organization.name}
                 </p>
               </div>
-              <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-ice-50/70 p-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ice-600">
+              <div className="mt-4 flex items-start gap-2.5 rounded-md bg-ice-50/70 p-3">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white text-ice-600">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <div>

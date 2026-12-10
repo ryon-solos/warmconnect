@@ -38,7 +38,7 @@ export function DemoPartnerPage({
           <span className="text-[11px] text-ink-muted">Fictional partner · no purchase possible</span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl">
+        <div className="overflow-hidden rounded-md">
           <DemoAdArt className="h-44 w-full" />
         </div>
 

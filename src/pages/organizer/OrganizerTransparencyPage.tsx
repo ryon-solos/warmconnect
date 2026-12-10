@@ -145,7 +145,7 @@ export function OrganizerTransparencyPage() {
             <Badge tone={verification.tone}>{verification.label}</Badge>
           </div>
           <p className="mt-3 text-[11px] leading-5 text-ink-muted">{verification.description}</p>
-          <div className="mt-4 grid gap-3 rounded-2xl border border-sand bg-cream/30 p-4 text-[10.5px] sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 rounded-md border border-sand bg-cream/30 p-4 text-[10.5px] sm:grid-cols-2">
             <div>
               <p className="text-[9px] uppercase tracking-wide text-ink-muted">Location</p>
               <p className="mt-0.5 font-medium text-ink">{db.organization.location}</p>
@@ -234,8 +234,8 @@ export function OrganizerTransparencyPage() {
               onClick={() => setTab("expenditure")}
               className={
                 tab === "expenditure"
-                  ? "rounded-full bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
-                  : "rounded-full border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
+                  ? "rounded-md bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
+                  : "rounded-md border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
               }
             >
               Expenditure <span className="ml-1 opacity-70">{unpublishedExpenses.length}</span>
@@ -245,8 +245,8 @@ export function OrganizerTransparencyPage() {
               onClick={() => setTab("distributions")}
               className={
                 tab === "distributions"
-                  ? "rounded-full bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
-                  : "rounded-full border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
+                  ? "rounded-md bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
+                  : "rounded-md border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
               }
             >
               Deliveries <span className="ml-1 opacity-70">{unpublishedDistributions.length}</span>
@@ -385,7 +385,7 @@ export function OrganizerTransparencyPage() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.to} to={item.to} className="group rounded-2xl border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
+            <Link key={item.to} to={item.to} className="group rounded-md border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
               <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
               <p className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-ink group-hover:text-ember-600">
                 {item.title} <ArrowRight className="h-3 w-3" aria-hidden="true" />

@@ -164,8 +164,8 @@ export function OrganizerOverviewPage() {
                   <span className="text-ink-muted">{row.label}</span>
                   <span className="font-semibold text-ink">{row.value}</span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand">
-                  <div className={"h-full rounded-full " + row.color} style={{ width: row.bar + "%" }} />
+                <div className="mt-1 h-1.5 overflow-hidden rounded-md bg-sand">
+                  <div className={"h-full rounded-md " + row.color} style={{ width: row.bar + "%" }} />
                 </div>
               </div>
             ))}
@@ -198,7 +198,7 @@ export function OrganizerOverviewPage() {
           ) : (
             <div className="mt-4 space-y-3">
               {pendingVolunteers.slice(0, 3).map((volunteer) => (
-                <div key={volunteer.id} className="rounded-2xl border border-sand p-3.5">
+                <div key={volunteer.id} className="rounded-md border border-sand p-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-[12px] font-semibold text-ink">{volunteer.name}</p>
@@ -256,7 +256,7 @@ export function OrganizerOverviewPage() {
         ].map((action) => {
           const Icon = action.icon;
           return (
-            <Link key={action.to} to={action.to} className="group rounded-2xl border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
+            <Link key={action.to} to={action.to} className="group rounded-md border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-ink">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>

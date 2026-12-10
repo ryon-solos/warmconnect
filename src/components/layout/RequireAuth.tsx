@@ -35,8 +35,8 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
   if (!isOrganizer) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
-        <div className="w-full max-w-md rounded-3xl border border-sand bg-white p-8 text-center shadow-soft">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDF0EE] text-[#B42318]">
+        <div className="w-full max-w-md rounded-lg border border-sand bg-white p-8 text-center shadow-soft">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#FDF0EE] text-[#B42318]">
             <ShieldX className="h-6 w-6" aria-hidden="true" />
           </span>
           <h1 className="mt-5 font-display text-2xl font-semibold text-ink">

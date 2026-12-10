@@ -318,7 +318,7 @@ export function OrganizerDonationsPage() {
         donations.length === 0 ? (
           <EmptyState icon={Banknote} title="No contributions match" description="Clear the filters or wait for a demo supporter to give." />
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+          <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
             <div className="overflow-x-auto">
               <table className="table-shell min-w-[960px]">
                 <thead>
@@ -368,7 +368,7 @@ export function OrganizerDonationsPage() {
           action={<Button onClick={openExpense}>Record expenditure</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[960px]">
               <thead>
@@ -411,7 +411,7 @@ export function OrganizerDonationsPage() {
                         onClick={() => togglePublish(record)}
                         disabled={!record.published && !record.receiptRef}
                         title={!record.published && !record.receiptRef ? "Add a receipt before publishing" : undefined}
-                        className="inline-flex items-center gap-1 rounded-full border border-sand bg-white px-2.5 py-1.5 text-[10px] font-semibold text-ink transition hover:border-ink/20 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded-md border border-sand bg-white px-2.5 py-1.5 text-[10px] font-semibold text-ink transition hover:border-ink/20 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {record.published ? <EyeOff className="h-3 w-3" aria-hidden="true" /> : <Eye className="h-3 w-3" aria-hidden="true" />}
                         {record.published ? "Unpublish" : "Publish"}

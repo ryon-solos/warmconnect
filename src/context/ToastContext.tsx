@@ -29,9 +29,9 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const toneStyles: Record<ToastTone, string> = {
-  success: "border-pine-500/25 bg-white text-ink",
-  error: "border-[#C0362C]/25 bg-white text-ink",
-  info: "border-ice-300 bg-white text-ink",
+  success: "border-ink bg-paper text-ink",
+  error: "border-ink bg-[#FDF3EC] text-ink",
+  info: "border-ink bg-amber-50 text-ink",
 };
 
 const iconStyles: Record<ToastTone, string> = {
@@ -91,12 +91,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border p-4 pr-3 shadow-lift animate-fade-up",
+                "pointer-events-auto flex w-full max-w-sm -rotate-[0.4deg] items-start gap-3 rounded-lg border-2 p-4 pr-3 shadow-lift animate-fade-up",
                 toneStyles[item.tone],
               )}
               role={item.tone === "error" ? "alert" : "status"}
             >
-              <span className={cn("mt-0.5 rounded-full p-1.5", iconStyles[item.tone])}>
+              <span className={cn("mt-0.5 rounded-md border border-ink/20 p-1.5", iconStyles[item.tone])}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="rounded-full p-1 text-ink-muted transition hover:bg-cream hover:text-ink"
+                className="rounded-md p-1 text-ink-muted transition hover:bg-cream hover:text-ink"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" aria-hidden="true" />

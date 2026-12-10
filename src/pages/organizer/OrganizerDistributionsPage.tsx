@@ -278,7 +278,7 @@ export function OrganizerDistributionsPage() {
           action={<Button onClick={openRecord}>Record distribution</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[980px]">
               <thead>
@@ -328,7 +328,7 @@ export function OrganizerDistributionsPage() {
                               onClick={() => verify(record)}
                               disabled={!record.proofRef}
                               title={!record.proofRef ? "Add proof before verifying" : "Verify this delivery"}
-                              className="rounded-full border border-pine-200 bg-pine-50 px-2.5 py-1.5 text-[9.5px] font-semibold text-pine-700 transition hover:bg-pine-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-pine-200 bg-pine-50 px-2.5 py-1.5 text-[9.5px] font-semibold text-pine-700 transition hover:bg-pine-100 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Verify
                             </button>
@@ -338,7 +338,7 @@ export function OrganizerDistributionsPage() {
                             onClick={() => togglePublish(record)}
                             disabled={!record.published && !record.proofRef}
                             title={!record.published && !record.proofRef ? "Add proof before publishing" : undefined}
-                            className="inline-flex items-center gap-1 rounded-full border border-sand bg-white px-2.5 py-1.5 text-[9.5px] font-semibold text-ink transition hover:border-ink/20 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-md border border-sand bg-white px-2.5 py-1.5 text-[9.5px] font-semibold text-ink transition hover:border-ink/20 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {record.published ? <EyeOff className="h-3 w-3" aria-hidden="true" /> : <Eye className="h-3 w-3" aria-hidden="true" />}
                             {record.published ? "Unpublish" : "Publish"}

@@ -144,7 +144,7 @@ export function VolunteerPage() {
             <DemoBadge label="Demo opportunities" />
           </div>
           <h1 className="mt-3 max-w-2xl font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
-            The warmest thing you can give is time.
+            A few hours, now and then, is plenty.
           </h1>
           <p className="mt-4 max-w-xl text-[14.5px] leading-7 text-ink-600">
             Every campaign is powered by people who can spare a morning, a car journey or an hour of
@@ -165,7 +165,7 @@ export function VolunteerPage() {
         </div>
 
         <div className="relative">
-          <div className="overflow-hidden rounded-[28px] border border-sand shadow-soft">
+          <div className="overflow-hidden rounded-xl border border-sand shadow-soft">
             {activeCampaign ? (
               <div className="relative">
                 <CampaignArt campaign={activeCampaign} className="h-52 sm:h-60" />
@@ -182,9 +182,9 @@ export function VolunteerPage() {
               </div>
             ) : null}
           </div>
-          <div className="absolute -bottom-4 -left-3 hidden rounded-2xl border border-sand bg-white p-3 shadow-lift sm:block">
+          <div className="absolute -bottom-4 -left-3 hidden rounded-md border border-sand bg-white p-3 shadow-lift sm:block">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine-100 text-pine-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-pine-100 text-pine-600">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
@@ -200,7 +200,7 @@ export function VolunteerPage() {
         {VOLUNTEER_ACTIVITIES.map((activity, index) => {
           const Icon = activityIcons[activity.value];
           return (
-            <div key={activity.value} className="rounded-2xl border border-sand/80 bg-white p-4 shadow-soft">
+            <div key={activity.value} className="rounded-md border border-sand/80 bg-white p-4 shadow-soft">
               <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tones[index % tones.length]}`}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -213,7 +213,7 @@ export function VolunteerPage() {
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[0.72fr_1.28fr]">
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-3xl border border-sand bg-cream/60 p-5 sm:p-6">
+          <div className="rounded-lg border border-sand bg-cream/60 p-5 sm:p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">What happens next</p>
             <ol className="mt-4 space-y-4">
               {[
@@ -231,7 +231,7 @@ export function VolunteerPage() {
                 },
               ].map((step, index) => (
                 <li key={step.title} className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-ink shadow-sm">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-[10px] font-bold text-ink shadow-sm">
                     {index + 1}
                   </span>
                   <div>
@@ -243,7 +243,7 @@ export function VolunteerPage() {
             </ol>
           </div>
 
-          <div className="mt-3 rounded-3xl border border-sand bg-white p-5">
+          <div className="mt-3 rounded-lg border border-sand bg-white p-5">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
               <HeartHandshake className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
               Not sure where you fit?
@@ -264,9 +264,9 @@ export function VolunteerPage() {
 
         <div>
           {existingOrSubmitted ? (
-            <div className="overflow-hidden rounded-[28px] border border-sand bg-white shadow-soft">
+            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
               <div className="border-b border-sand bg-[#F7F5EF] p-6 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-pine-100 text-pine-600">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-pine-100 text-pine-600">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.01em] text-ink">
@@ -326,7 +326,7 @@ export function VolunteerPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="rounded-[28px] border border-sand bg-white p-5 shadow-soft sm:p-7">
+            <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-sand bg-white p-5 shadow-soft sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/80 pb-4">
                 <div>
                   <h2 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-ink">
@@ -395,7 +395,7 @@ export function VolunteerPage() {
                         return (
                           <label
                             key={activity.value}
-                            className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 transition ${
+                            className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 transition ${
                               selected
                                 ? "border-ember-300 bg-ember-50/60 ring-1 ring-ember-200"
                                 : "border-sand hover:border-ink/20"

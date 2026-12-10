@@ -1,5 +1,9 @@
 import { cn } from "../../lib/utils";
 
+/**
+ * Hand-drawn-feeling mark: a little house with a warm sun for a door,
+ * stamped onto a slightly askew square. Deliberately not a perfect logo grid.
+ */
 export function BrandMark({
   className,
   showWordmark = true,
@@ -13,34 +17,38 @@ export function BrandMark({
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         className={cn(
-          "relative flex h-9 w-9 items-center justify-center rounded-[12px] shadow-sm",
-          inverted ? "bg-cream" : "bg-ink",
+          "flex h-9 w-9 -rotate-3 items-center justify-center rounded-[5px] border-2 shadow-hard-sm",
+          inverted ? "border-cream bg-cream text-ink" : "border-ink bg-ember-500 text-paper",
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 32 32" className="h-[26px] w-[26px]">
-          <g stroke={inverted ? "#CC4B1B" : "#F4804F"} strokeWidth="1.8" strokeLinecap="round">
-            <path d="M16 4v3.2M16 24.8V28M4 16h3.2M24.8 16H28M7.5 7.5l2.3 2.3M22.2 22.2l2.3 2.3M24.5 7.5l-2.3 2.3M9.8 22.2l-2.3 2.3" />
-          </g>
-          <circle
-            cx="16"
-            cy="16"
-            r="6.2"
-            fill="none"
-            stroke={inverted ? "#14213D" : "#FAF7F1"}
-            strokeWidth="2"
+        <svg viewBox="0 0 32 32" className="h-[24px] w-[24px]" fill="none">
+          <path
+            d="M7 15.5 16 7l9 8.5"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          <circle cx="16" cy="16" r="2.2" fill={inverted ? "#CC4B1B" : "#F4804F"} />
+          <path
+            d="M9.5 14v10h13V14"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="16" cy="19.5" r="2.6" stroke="currentColor" strokeWidth="2" />
         </svg>
       </span>
       {showWordmark ? (
         <span
           className={cn(
-            "font-display text-[21px] font-semibold tracking-[-0.025em]",
+            "font-display text-[22px] font-bold tracking-[-0.01em]",
             inverted ? "text-cream" : "text-ink",
           )}
         >
-          Warm<span className={inverted ? "text-ember-300" : "text-ember-600"}>Connect</span>
+          Warm
+          <span className={cn("italic", inverted ? "text-amber-200" : "text-ember-600")}>Connect</span>
         </span>
       ) : null}
     </span>

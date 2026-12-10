@@ -7,10 +7,8 @@ import { DemoBadge } from "../ui";
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas lg:grid lg:grid-cols-[0.92fr_1.08fr]">
-      <aside className="relative hidden overflow-hidden bg-ink p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full border border-white/10" aria-hidden="true" />
-        <div className="pointer-events-none absolute -left-20 bottom-10 h-64 w-64 rounded-full border border-white/[0.06]" aria-hidden="true" />
-        <div className="pointer-events-none absolute right-16 top-16 text-ember-400/40" aria-hidden="true">
+      <aside className="relative hidden overflow-hidden bg-pine-700 p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <div className="pointer-events-none absolute right-16 top-16 rotate-12 text-amber-200/30" aria-hidden="true">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
             <path d="M24 4v10M24 34v10M4 24h10M34 24h10M9.9 9.9l7 7M31.1 31.1l7 7M38.1 9.9l-7 7M16.9 31.1l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
@@ -21,21 +19,19 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <BrandMark inverted />
           </Link>
           <div className="mt-16 max-w-md">
-            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ember-300">
-              <span className="h-px w-5 bg-ember-400" aria-hidden="true" />
-              Together, winters are warmer
+            <p className="-rotate-1 font-hand text-[24px] font-semibold leading-none text-amber-200">
+              together, winters are warmer
             </p>
-            <h2 className="mt-4 font-display text-[42px] font-semibold leading-[1.05] tracking-[-0.03em] text-cream xl:text-[48px]">
+            <h2 className="mt-4 font-display text-[42px] font-semibold leading-[1.05] tracking-[-0.01em] text-cream xl:text-[48px]">
               No one should face winter alone.
             </h2>
             <p className="mt-4 text-[14px] leading-7 text-white/55">
-              A shared workspace for neighbours, volunteers and organizers — with a public record of
-              every essential delivered.
+              One place for asking, giving and checking what actually got delivered — written down where anyone can see it.
             </p>
           </div>
         </div>
 
-        <div className="relative mt-12 max-w-md rounded-3xl border border-white/10 bg-white/[0.055] p-5">
+        <div className="relative mt-12 max-w-md rotate-[0.4deg] rounded-lg border border-dashed border-white/35 bg-white/[0.04] p-5">
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80">
               <Sparkles className="h-3.5 w-3.5 text-ember-300" aria-hidden="true" />
@@ -52,7 +48,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-2.5 last:border-0 last:pb-0">
                 <dt className="text-[11px] text-white/45">{label}</dt>
-                <dd className="font-display text-[15px] font-semibold text-white/90">{value}</dd>
+                <dd className="font-mono text-[14px] font-semibold text-white/90">{value}</dd>
               </div>
             ))}
           </dl>
@@ -78,7 +74,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </Link>
           <Link
             to="/"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold text-ink-muted transition hover:bg-white hover:text-ink"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[12px] font-semibold text-ink-muted transition hover:bg-white hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to public site
