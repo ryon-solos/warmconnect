@@ -278,7 +278,7 @@ export function OrganizerApplyPage() {
 
       <section className="container-page pt-10">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2" data-reveal="up">
             <div>
               <p className="eyebrow">Application form</p>
               <h2 className="mt-1 text-[26px] font-semibold tracking-[-0.025em] text-ink">
@@ -290,7 +290,7 @@ export function OrganizerApplyPage() {
             </Link>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7">
+          <form onSubmit={handleSubmit} noValidate className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7" data-reveal="up">
             {errors.form ? (
               <div role="alert" className="mb-4 animate-fade-up rounded-xl border border-[#F2CFC9] bg-gradient-to-br from-[#FDF5F3] to-white px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A] shadow-paper">
                 {errors.form}

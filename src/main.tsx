@@ -15,6 +15,15 @@ import { ToastProvider } from "./context/ToastContext";
 // Vite's BASE_URL is "/" for root deploys or "/<repo>/" for GitHub Pages.
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
 
+// Enable scroll-reveal CSS before React paints, unless the visitor prefers reduced motion.
+if (
+  typeof window !== "undefined" &&
+  "IntersectionObserver" in window &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  document.documentElement.dataset.scrollReveal = "on";
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter basename={routerBasename}>

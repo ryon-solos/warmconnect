@@ -70,7 +70,7 @@ export function DashboardCampaignsPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger-in grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Campaigns backed"
           value={supported.length}

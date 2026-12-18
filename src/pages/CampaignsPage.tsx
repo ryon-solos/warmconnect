@@ -72,7 +72,7 @@ export function CampaignsPage() {
         </div>
       </div>
 
-      <div className="surface-color mt-6 rounded-2xl border border-ink/10 bg-white p-4 shadow-soft sm:p-5">
+      <div className="surface-color mt-6 rounded-2xl border border-ink/10 bg-white p-4 shadow-soft sm:p-5" data-reveal="down">
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_0.9fr_0.9fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-[38px] h-4 w-4 -translate-y-0 text-ink-muted" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function CampaignsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-8">
+        <div className="mt-8" data-reveal="scale">
           <EmptyState
             icon={Search}
             title="No campaigns match those filters"
@@ -174,7 +174,7 @@ export function CampaignsPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-gradient-to-r from-cream via-ember-50/70 to-pine-50/70 p-5 shadow-paper sm:flex-row sm:items-center sm:p-6">
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-gradient-to-r from-cream via-ember-50/70 to-pine-50/70 p-5 shadow-paper sm:flex-row sm:items-center sm:p-6" data-reveal="scale">
         <div className="flex items-start gap-3">
           <span className="icon-tile h-10 w-10 rounded-full bg-gradient-to-br from-white to-ember-50 text-ember-600 ring-ember-200">
             <Sparkles className="h-4 w-4" aria-hidden="true" />

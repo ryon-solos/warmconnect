@@ -247,7 +247,7 @@ export function PaymentPage() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="surface-color overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft">
+        <section className="surface-color overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft" data-reveal="up">
           <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
           <div className="border-b border-sand px-5 py-4 sm:px-6">
             <h2 className="text-xl font-semibold text-ink">How would you like to pay?</h2>
@@ -395,7 +395,7 @@ export function PaymentPage() {
           </div>
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start" data-reveal="right">
           <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-semibold text-ink">Your contribution</h2>

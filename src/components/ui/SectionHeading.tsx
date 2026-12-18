@@ -7,6 +7,7 @@ export function SectionHeading({
   description,
   action,
   align = "left",
+  reveal,
   className,
 }: {
   eyebrow?: string;
@@ -14,10 +15,12 @@ export function SectionHeading({
   description?: ReactNode;
   action?: ReactNode;
   align?: "left" | "center";
+  reveal?: boolean | "up" | "down" | "left" | "right" | "scale" | "fade" | "blur";
   className?: string;
 }) {
   return (
     <div
+      data-reveal={reveal === true ? "" : reveal || undefined}
       className={cn(
         "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         align === "center" && "sm:flex-col sm:items-center sm:text-center",

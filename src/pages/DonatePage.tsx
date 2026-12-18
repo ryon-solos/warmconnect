@@ -175,7 +175,7 @@ export function DonatePage() {
         noValidate
         className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-start"
       >
-        <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7">
+        <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7" data-reveal="up">
           <FormSection step="1" title="Where should it go?">
             <div className="grid gap-3 sm:grid-cols-2">
               <button
@@ -440,7 +440,7 @@ export function DonatePage() {
           </FormSection>
         </div>
 
-        <aside className="lg:sticky lg:top-28">
+        <aside className="lg:sticky lg:top-28" data-reveal="right">
           <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">

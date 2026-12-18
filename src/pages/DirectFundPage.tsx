@@ -84,7 +84,7 @@ export function DirectFundPage() {
             </p>
           </div>
 
-          <Card className="surface-color relative overflow-hidden p-6 shadow-soft hover:shadow-lift sm:p-7">
+          <Card className="surface-color relative overflow-hidden p-6 shadow-soft hover:shadow-lift sm:p-7" data-reveal="scale">
             <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow">Fund position right now</p>
@@ -167,6 +167,7 @@ export function DirectFundPage() {
 
       <section className="container-page pt-14">
         <SectionHeading
+          reveal
           eyebrow="Where the money can go"
           title="Vetted organizations in this demo."
           description="These fictional organizations are pre-vetted in the sample data. Only active organizations can receive grants, and every grant is recorded in the public ledger."
@@ -207,7 +208,7 @@ export function DirectFundPage() {
 
       <section className="container-page pt-14">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <Card className="p-6 sm:p-7">
+          <Card className="p-6 sm:p-7" data-reveal="left">
             <p className="eyebrow">How the Direct Fund is different</p>
             <h2 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-ink">
               15% fee. Admin-allocated grants. Fully published.
@@ -236,7 +237,7 @@ export function DirectFundPage() {
             </div>
           </Card>
 
-          <Card className="p-6 sm:p-7">
+          <Card className="p-6 sm:p-7" data-reveal="right">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Published grants</p>

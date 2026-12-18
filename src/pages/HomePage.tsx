@@ -76,11 +76,11 @@ export function HomePage() {
       {/* Hero */}
       <section className="bg-hero-mesh relative overflow-hidden">
         <div
-          className="pointer-events-none absolute -right-24 top-10 h-64 w-64 animate-float rounded-full bg-ember-200/30 blur-3xl"
+          className="scroll-drift pointer-events-none absolute -right-24 top-10 h-64 w-64 animate-float rounded-full bg-ember-200/30 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-pine-200/30 blur-3xl"
+          className="scroll-drift pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-pine-200/30 blur-3xl"
           aria-hidden="true"
         />
         <div className="container-page relative grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-20">
@@ -152,7 +152,7 @@ export function HomePage() {
       >
         <div className="container-page py-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex max-w-[250px] flex-col gap-2">
+            <div className="flex max-w-[250px] flex-col gap-2" data-reveal="left">
               <DemoBadge label="Demo figures" className="w-fit" />
               <p className="text-[12px] leading-5 text-ink-muted">
                 Counted up from the sample records stored in this browser. Not real donations.
@@ -189,7 +189,7 @@ export function HomePage() {
       {/* Homepage sponsor placement */}
       <section aria-label="Homepage sponsor placement" className="container-page pt-10">
         <div className="mx-auto max-w-4xl">
-          <div className="surface-color group overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift">
+          <div className="surface-color group overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift" data-reveal="scale">
             <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
             <div className="grid gap-0 sm:grid-cols-[240px_1fr]">
               <div className="h-40 overflow-hidden sm:h-full">
@@ -239,6 +239,7 @@ export function HomePage() {
       <section className="section-space">
         <div className="container-page">
           <SectionHeading
+            reveal
             eyebrow="Campaigns open now"
             title="Neighbours are organizing these drives."
             description="Every campaign is run by a head organizer, has its own private pool and shows its published spending. Pick the one you want to back."
@@ -260,6 +261,7 @@ export function HomePage() {
       <section className="border-y border-sand bg-gradient-to-b from-cream/70 via-cream/45 to-cream/70">
         <div className="container-page section-space">
           <SectionHeading
+            reveal
             eyebrow="How v3 works"
             title="Organizers lead. Donors choose. Sponsors fund. Everyone can check."
             description="No public help intake and no standalone volunteer programme — campaigns are led by organizers who know their own area, and every campaign has its own scoped volunteer applications and private money pool."
@@ -301,11 +303,12 @@ export function HomePage() {
       <section className="section-space">
         <div className="container-page">
           <SectionHeading
+            reveal
             eyebrow="Three ways to take part"
             title="Give, organize, or sponsor a view."
             description="Whichever fits today, the money is tracked from the moment it enters to the moment a campaign publishes what it paid for."
           />
-          <div className="mt-9 grid items-stretch gap-5 lg:grid-cols-3">
+          <div className="stagger-in mt-9 grid items-stretch gap-5 lg:grid-cols-3">
             <Link
               to="/donate"
               className="card-interactive group relative flex flex-col overflow-hidden rounded-2xl border border-pine-800/50 bg-pine-glow p-6 text-white shadow-soft sm:p-7"
@@ -387,16 +390,16 @@ export function HomePage() {
       {/* Ledger preview */}
       <section className="bg-pine-glow relative overflow-hidden text-white">
         <div
-          className="pointer-events-none absolute -right-24 top-10 h-72 w-72 animate-float rounded-full bg-ember-400/10 blur-3xl"
+          className="scroll-drift pointer-events-none absolute -right-24 top-10 h-72 w-72 animate-float rounded-full bg-ember-400/10 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
+          className="scroll-drift pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
           aria-hidden="true"
         />
         <div className="container-page section-space relative">
           <div className="grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
-            <div>
+            <div data-reveal="left">
               <p className="eyebrow !text-ember-300">The ledger — open to anyone</p>
               <h2 className="mt-3 max-w-md text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
                 Money in, money out, and the split in between.
@@ -428,7 +431,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-5 shadow-[0_28px_60px_-30px_rgba(0,0,0,0.65)] backdrop-blur-sm sm:p-6">
+            <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-5 shadow-[0_28px_60px_-30px_rgba(0,0,0,0.65)] backdrop-blur-sm sm:p-6" data-reveal="right">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <p className="text-[15px] font-semibold text-white">So far in the demo book</p>
                 <DemoBadge label="Demo records" className="border-white/15 bg-white/5 text-white/65" />
@@ -495,7 +498,7 @@ export function HomePage() {
       {/* Organizer application + Direct Fund snapshot */}
       <section className="section-space">
         <div className="container-page grid gap-6 lg:grid-cols-2">
-          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-8">
+          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-8" data-reveal="left">
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow">WarmConnect Direct Fund</p>
               <Badge tone="success" dot>Vetted organizations</Badge>
@@ -533,7 +536,7 @@ export function HomePage() {
             </div>
           </Card>
 
-          <Card className="surface-color flex flex-col p-6 shadow-soft hover:shadow-lift sm:p-8">
+          <Card className="surface-color flex flex-col p-6 shadow-soft hover:shadow-lift sm:p-8" data-reveal="right">
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow">Latest activity</p>
               <DemoBadge label="Sample events" />
@@ -569,13 +572,13 @@ export function HomePage() {
 
       {/* Closing CTA */}
       <section className="container-page pb-16 pt-2 sm:pb-20">
-        <div className="relative overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/80 px-6 py-12 text-center shadow-soft sm:px-10 sm:py-14">
+        <div className="relative overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/80 px-6 py-12 text-center shadow-soft sm:px-10 sm:py-14" data-reveal="scale">
           <div
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-float rounded-full bg-ember-200/40 blur-3xl"
+            className="scroll-drift pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-float rounded-full bg-ember-200/40 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-pine-200/40 blur-3xl"
+            className="scroll-drift pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-pine-200/40 blur-3xl"
             aria-hidden="true"
           />
           <p className="eyebrow relative justify-center">Pick a campaign</p>

@@ -198,56 +198,192 @@
       0 24px 44px -24px rgba(20, 32, 27, 0.32);
   }
 
-  .stagger-in > * {
-    animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Scroll-reveal animations triggered by ScrollEffects as elements enter view. */
+  @keyframes scroll-reveal-up {
+    from {
+      opacity: 0;
+      translate: 0 26px;
+      scale: 0.985;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
   }
 
-  .stagger-in > *:nth-child(1) {
+  @keyframes scroll-reveal-down {
+    from {
+      opacity: 0;
+      translate: 0 -22px;
+      scale: 0.985;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes scroll-reveal-left {
+    from {
+      opacity: 0;
+      translate: -34px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes scroll-reveal-right {
+    from {
+      opacity: 0;
+      translate: 34px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes scroll-reveal-scale {
+    from {
+      opacity: 0;
+      translate: 0 22px;
+      scale: 0.94;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes scroll-reveal-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scroll-reveal-blur {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      filter: blur(0);
+    }
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal] {
+    opacity: 0;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal][data-revealed] {
+    opacity: 1;
+    animation: scroll-reveal-up 0.72s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="down"][data-revealed] {
+    animation-name: scroll-reveal-down;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="left"][data-revealed] {
+    animation-name: scroll-reveal-left;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="right"][data-revealed] {
+    animation-name: scroll-reveal-right;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="scale"][data-revealed] {
+    animation-name: scroll-reveal-scale;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="fade"][data-revealed] {
+    animation-name: scroll-reveal-fade;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal="blur"][data-revealed] {
+    animation-name: scroll-reveal-blur;
+  }
+
+  /* Staggered children reveal together once their container scrolls into view. */
+  html[data-scroll-reveal="on"] .stagger-in:not([data-revealed]) > * {
+    opacity: 0;
+  }
+
+  .stagger-in[data-revealed] > * {
+    animation: scroll-reveal-up 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .stagger-in[data-revealed] > *:nth-child(1) {
     animation-delay: 0.03s;
   }
 
-  .stagger-in > *:nth-child(2) {
+  .stagger-in[data-revealed] > *:nth-child(2) {
     animation-delay: 0.08s;
   }
 
-  .stagger-in > *:nth-child(3) {
+  .stagger-in[data-revealed] > *:nth-child(3) {
     animation-delay: 0.13s;
   }
 
-  .stagger-in > *:nth-child(4) {
+  .stagger-in[data-revealed] > *:nth-child(4) {
     animation-delay: 0.18s;
   }
 
-  .stagger-in > *:nth-child(5) {
+  .stagger-in[data-revealed] > *:nth-child(5) {
     animation-delay: 0.23s;
   }
 
-  .stagger-in > *:nth-child(6) {
+  .stagger-in[data-revealed] > *:nth-child(6) {
     animation-delay: 0.28s;
   }
 
-  .stagger-in > *:nth-child(7) {
+  .stagger-in[data-revealed] > *:nth-child(7) {
     animation-delay: 0.33s;
   }
 
-  .stagger-in > *:nth-child(8) {
+  .stagger-in[data-revealed] > *:nth-child(8) {
     animation-delay: 0.38s;
   }
 
-  .stagger-in > *:nth-child(9) {
+  .stagger-in[data-revealed] > *:nth-child(9) {
     animation-delay: 0.43s;
   }
 
-  .stagger-in > *:nth-child(10) {
+  .stagger-in[data-revealed] > *:nth-child(10) {
     animation-delay: 0.48s;
   }
 
-  .stagger-in > *:nth-child(11) {
+  .stagger-in[data-revealed] > *:nth-child(11) {
     animation-delay: 0.53s;
   }
 
-  .stagger-in > *:nth-child(n + 12) {
+  .stagger-in[data-revealed] > *:nth-child(n + 12) {
     animation-delay: 0.58s;
+  }
+
+  /* Workspace pages share a top-level .space-y-6/.space-y-7 page stack; each
+     block rises into view as the user scrolls. */
+  html[data-scroll-reveal="on"] main .space-y-6 > *:not([data-reveal]):not(.stagger-in):not([data-revealed]),
+  html[data-scroll-reveal="on"] main .space-y-7 > *:not([data-reveal]):not(.stagger-in):not([data-revealed]) {
+    opacity: 0;
+  }
+
+  main .space-y-6 > *[data-auto-reveal][data-revealed],
+  main .space-y-7 > *[data-auto-reveal][data-revealed] {
+    opacity: 1;
+    animation: scroll-reveal-up 0.66s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .link-underline {
@@ -402,6 +538,26 @@
   }
 }
 
+/* Extra scroll-linked motion where CSS scroll-driven animations are supported. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes scroll-drift {
+      from {
+        translate: 0 -26px;
+      }
+      to {
+        translate: 0 34px;
+      }
+    }
+
+    .scroll-drift {
+      animation: scroll-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -413,5 +569,15 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  html[data-scroll-reveal="on"] [data-reveal],
+  html[data-scroll-reveal="on"] .stagger-in:not([data-revealed]) > *,
+  html[data-scroll-reveal="on"] main .space-y-6 > *:not([data-revealed]),
+  html[data-scroll-reveal="on"] main .space-y-7 > *:not([data-revealed]) {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    animation: none !important;
   }
 }

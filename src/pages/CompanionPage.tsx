@@ -604,7 +604,7 @@ export function CompanionPage() {
                 </p>
               </Card>
             ) : (
-              <div className="space-y-2.5">
+              <div className="stagger-in space-y-2.5">
                 {notifications.map((notification) => {
                   const volunteerApplication =
                     notification.entityType === "volunteer_application" && notification.entityId
@@ -744,7 +744,7 @@ export function CompanionPage() {
               </p>
             </div>
 
-            <section className="space-y-2.5">
+            <section className="space-y-2.5" data-reveal="up">
               <div className="flex items-center justify-between">
                 <h2 className="text-[12px] font-semibold text-ink">
                   Waiting for your decision ({pendingApplications.length})
@@ -801,7 +801,7 @@ export function CompanionPage() {
               )}
             </section>
 
-            <section className="space-y-2.5">
+            <section className="space-y-2.5" data-reveal="up">
               <h2 className="text-[12px] font-semibold text-ink">
                 Recent decisions ({applications.length - pendingApplications.length})
               </h2>
@@ -867,7 +867,7 @@ export function CompanionPage() {
             </div>
 
             {alerts.length > 0 ? (
-              <section className="space-y-2.5">
+              <section className="space-y-2.5" data-reveal="up">
                 <h2 className="text-[12px] font-semibold text-ink">
                   Needs attention ({alerts.length})
                 </h2>
@@ -898,7 +898,7 @@ export function CompanionPage() {
               </section>
             ) : null}
 
-            <section className="space-y-2.5">
+            <section className="space-y-2.5" data-reveal="up">
               <h2 className="text-[12px] font-semibold text-ink">
                 Your campaigns ({campaignRows.length})
               </h2>

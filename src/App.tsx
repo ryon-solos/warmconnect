@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ScrollToTop, PublicLayout } from "./components/layout";
+import { ScrollToTop, PublicLayout, ScrollEffects } from "./components/layout";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { RequireAuth, RequireRole } from "./components/layout/RequireAuth";
 import {
@@ -90,6 +90,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 export default function App() {
   return (
     <ErrorBoundary>
+      <ScrollEffects />
       <ScrollToTop />
       <Routes>
         <Route element={<PublicLayout />}>

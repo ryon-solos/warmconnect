@@ -157,6 +157,7 @@ export function AdvertisePage() {
 
       <section className="container-page pt-12">
         <SectionHeading
+          reveal
           eyebrow="How it works"
           title="Four steps from wallet to measured views."
           description="Every pool is prepaid, per-view priced and tied to one recipient. There are no impressions, no untracked clicks and no overspend."
@@ -187,7 +188,7 @@ export function AdvertisePage() {
 
       <section className="container-page pt-14">
         <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7">
+          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7" data-reveal="left">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Budget pacing</p>
@@ -243,7 +244,7 @@ export function AdvertisePage() {
             </ul>
           </Card>
 
-          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7" id="ad-policy">
+          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7" id="ad-policy" data-reveal="right">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Ad policy & billing</p>
@@ -289,8 +290,8 @@ export function AdvertisePage() {
       </section>
 
       <section className="container-page pt-14">
-        <div className="relative overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/70 px-6 py-10 shadow-soft sm:px-10">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-float rounded-full bg-ember-200/35 blur-3xl" aria-hidden="true" />
+        <div className="relative overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/70 px-6 py-10 shadow-soft sm:px-10" data-reveal="scale">
+          <div className="scroll-drift pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-float rounded-full bg-ember-200/35 blur-3xl" aria-hidden="true" />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <p className="eyebrow">Ready to sponsor a pool?</p>

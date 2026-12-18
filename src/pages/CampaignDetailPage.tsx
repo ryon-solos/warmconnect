@@ -227,7 +227,7 @@ export function CampaignDetailPage() {
               ))}
             </div>
 
-            <div className="surface-color mt-8 rounded-2xl border border-ink/10 bg-white p-5 shadow-paper">
+            <div className="surface-color mt-8 rounded-2xl border border-ink/10 bg-white p-5 shadow-paper" data-reveal="up">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[13px] font-semibold text-ink">What this campaign provides</h2>
                 <DemoBadge label="Sample essentials" />
@@ -242,7 +242,7 @@ export function CampaignDetailPage() {
               </ul>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-8" data-reveal="up">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-2xl font-semibold tracking-[-0.01em] text-ink">
                   Campaign updates
@@ -271,7 +271,7 @@ export function CampaignDetailPage() {
             </div>
 
             {/* Volunteer application scoped to this campaign */}
-            <section id="volunteer" className="surface-color mt-8 scroll-mt-28 rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
+            <section id="volunteer" className="surface-color mt-8 scroll-mt-28 rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6" data-reveal="up">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow">Campaign volunteers</p>
@@ -469,7 +469,7 @@ export function CampaignDetailPage() {
             </div>
           </div>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start">
+          <aside className="lg:sticky lg:top-28 lg:self-start" data-reveal="right">
             <div className="surface-color relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
               <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
               <div className="flex items-end justify-between gap-2">
@@ -592,6 +592,7 @@ export function CampaignDetailPage() {
         {related.length ? (
           <div className="mt-16 border-t border-sand pt-10">
             <SectionHeading
+              reveal
               eyebrow="Keep the warmth going"
               title="Other active campaigns"
               action={<ButtonLink to="/campaigns" variant="outline" size="sm">View all</ButtonLink>}

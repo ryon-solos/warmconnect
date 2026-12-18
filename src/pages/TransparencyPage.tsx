@@ -285,6 +285,7 @@ export function TransparencyPage() {
 
       <section className="container-page pt-12">
         <SectionHeading
+          reveal
           eyebrow="Money rules"
           title="Every fee and split, stated up front."
           description="Donations and ad views follow fixed rules. Platform revenue is reported separately from money that reaches campaigns and vetted organizations."
@@ -343,7 +344,7 @@ export function TransparencyPage() {
 
       <section className="container-page pt-12">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <Card>
+          <Card data-reveal="left">
             <CardHeader
               title="Monthly impact"
               description="Last 6 months of contributions, recipient ad funding, published expenses and Direct Fund grants."
@@ -602,11 +603,12 @@ export function TransparencyPage() {
 
       <section className="container-page pt-14">
         <SectionHeading
+          reveal
           eyebrow="Campaign transparency"
           title="Where each campaign stands."
           description="Gross campaign donations, 97% ad funding added to each private pool, published and internal expenses, and the balance left to spend."
         />
-        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger-in mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {campaignRows.map(({ campaign, stats }) => (
             <Card key={campaign.id} className="flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
@@ -668,7 +670,7 @@ export function TransparencyPage() {
       </section>
 
       <section className="container-page pt-14">
-        <Card>
+        <Card data-reveal="up">
           <CardHeader
             title="Public ledger & activity"
             description="Every published contribution, ad funding batch, published campaign expense and Direct Fund grant, plus the audit trail of public actions."
@@ -891,7 +893,7 @@ export function TransparencyPage() {
 
       {recentActivity.length ? (
         <section className="container-page pt-10">
-          <Card className="surface-color p-5 shadow-soft hover:shadow-lift sm:p-6">
+          <Card className="surface-color p-5 shadow-soft hover:shadow-lift sm:p-6" data-reveal="up">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="eyebrow">Latest published activity</p>
