@@ -2,7 +2,7 @@ import { cn } from "../../lib/utils";
 
 export function Progress({
   value,
-  tone = "ember",
+  tone = "pine",
   size = "md",
   label,
   className,
@@ -17,15 +17,15 @@ export function Progress({
   const tones = {
     ember: "bg-ember-500",
     ice: "bg-ice-500",
-    pine: "bg-pine-500",
+    pine: "bg-pine-700",
     ink: "bg-ink",
   };
   return (
     <div
       className={cn(
-        "w-full overflow-hidden rounded-sm border border-ink/25 bg-white",
-        size === "sm" && "h-2",
-        size === "md" && "h-3",
+        "w-full overflow-hidden rounded-full bg-sand/60",
+        size === "sm" && "h-1.5",
+        size === "md" && "h-2",
         className,
       )}
       role="progressbar"
@@ -35,7 +35,7 @@ export function Progress({
       aria-label={label ?? "Progress"}
     >
       <div
-        className={cn("hatched h-full transition-[width] duration-500", tones[tone])}
+        className={cn("h-full rounded-full transition-[width] duration-500", tones[tone])}
         style={{ width: `${safe}%` }}
       />
     </div>

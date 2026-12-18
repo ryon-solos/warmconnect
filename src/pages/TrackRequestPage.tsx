@@ -74,7 +74,7 @@ export function TrackRequestPage() {
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
           <p className="eyebrow">Track your request</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-[44px]">
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-[44px]">
             Where's my request up to?
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[14px] leading-7 text-ink-muted">
@@ -83,7 +83,7 @@ export function TrackRequestPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mx-auto mt-8 max-w-xl rounded-lg border border-sand bg-white p-4 shadow-soft sm:p-5">
+        <form onSubmit={handleSubmit} noValidate className="mx-auto mt-8 max-w-xl rounded-2xl border border-sand bg-white p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Input
@@ -116,7 +116,7 @@ export function TrackRequestPage() {
             <span className="text-ink-muted/60">Try a demo ID:</span>
             <button
               type="button"
-              className="font-mono font-semibold text-ember-600 underline decoration-ember-200 underline-offset-2 hover:decoration-ember-500"
+              className="font-mono font-semibold text-pine-700 underline decoration-pine-100 underline-offset-2 hover:decoration-pine-500"
               onClick={() => {
                 setValue("WC-4K7P2M");
                 setLookupId("WC-4K7P2M");
@@ -130,8 +130,8 @@ export function TrackRequestPage() {
         </form>
 
         {notFound && lookupId ? (
-          <div className="mx-auto mt-8 max-w-2xl rounded-lg border border-[#F2CFC9] bg-[#FDF7F5] p-6 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-[#FBE9E7] text-[#B42318]">
+          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#F2CFC9] bg-[#FDF7F5] p-6 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBE9E7] text-[#B42318]">
               <TriangleAlert className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 text-[16px] font-semibold text-ink">We couldn't find that request</h2>
@@ -146,7 +146,7 @@ export function TrackRequestPage() {
         ) : null}
 
         {request ? (
-          <div className="mt-8 overflow-hidden rounded-xl border border-sand bg-white shadow-soft">
+          <div className="mt-8 overflow-hidden rounded-2xl border border-sand bg-white">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sand px-5 py-5 sm:px-7">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -156,7 +156,7 @@ export function TrackRequestPage() {
                   <RequestStatusBadge status={request.status} />
                   <UrgencyBadge urgency={request.urgency} />
                 </div>
-                <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em] text-ink">
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-ink">
                   Assistance request for {request.fullName.split(" ")[0]}
                 </h2>
                 <p className="mt-1 text-[11.5px] text-ink-muted">
@@ -167,7 +167,7 @@ export function TrackRequestPage() {
             </div>
 
             <div className="px-5 py-5 sm:px-7 sm:py-6">
-              <div className="rounded-md bg-cream/60 p-4 sm:p-5">
+              <div className="rounded-xl2 bg-cream/60 p-4 sm:p-5">
                 <RequestProgress request={request} />
               </div>
 
@@ -178,7 +178,7 @@ export function TrackRequestPage() {
                     <div>
                       <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Location</dt>
                       <dd className="mt-0.5 flex items-start gap-1.5 text-[12.5px] font-medium text-ink">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ember-500" aria-hidden="true" />
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-700" aria-hidden="true" />
                         {request.location}
                       </dd>
                     </div>
@@ -201,8 +201,8 @@ export function TrackRequestPage() {
                     </div>
                   </dl>
 
-                  <div className="mt-5 flex items-start gap-2 rounded-md border border-ice-200 bg-ice-50/60 p-3.5">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ice-600" aria-hidden="true" />
+                  <div className="mt-5 flex items-start gap-2 rounded-xl border border-sand bg-cream/70 p-3.5">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-pine-700" aria-hidden="true" />
                     <p className="text-[11px] leading-5 text-ink-600">
                       For your privacy this public tracker never shows your email, phone, address,
                       situation description or internal organizer notes.
@@ -210,8 +210,8 @@ export function TrackRequestPage() {
                   </div>
 
                   {isOwner ? (
-                    <div className="mt-4 rounded-md bg-ink p-4 text-cream">
-                      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ember-300">
+                    <div className="mt-4 rounded-xl bg-pine-700 p-4 text-white">
+                      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                         Signed in as the requester
                       </p>
@@ -266,8 +266,8 @@ export function TrackRequestPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-md border border-sand/80 bg-white/60 p-4">
-                  <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
+                <div key={item.title} className="rounded-xl2 border border-sand bg-white p-4">
+                  <Icon className="h-4 w-4 text-pine-700" aria-hidden="true" />
                   <p className="mt-2 text-[12px] font-semibold text-ink">{item.title}</p>
                   <p className="mt-0.5 text-[11px] leading-5 text-ink-muted">{item.body}</p>
                 </div>

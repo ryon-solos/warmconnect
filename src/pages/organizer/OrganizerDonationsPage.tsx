@@ -284,7 +284,7 @@ export function OrganizerDonationsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={tab === "contributions" ? "Search donor, reference or purpose" : "Search vendor, description or receipt"}
               aria-label="Search financial records"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <Select
@@ -318,7 +318,7 @@ export function OrganizerDonationsPage() {
         donations.length === 0 ? (
           <EmptyState icon={Banknote} title="No contributions match" description="Clear the filters or wait for a demo supporter to give." />
         ) : (
-          <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+          <div className="overflow-hidden rounded-2xl border border-sand bg-white">
             <div className="overflow-x-auto">
               <table className="table-shell min-w-[960px]">
                 <thead>
@@ -368,7 +368,7 @@ export function OrganizerDonationsPage() {
           action={<Button onClick={openExpense}>Record expenditure</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-2xl border border-sand bg-white">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[960px]">
               <thead>

@@ -45,7 +45,7 @@ function FieldShell({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="font-hand text-[16px] leading-tight text-ink-muted">
+        <p id={`${id}-hint`} className="text-[12px] leading-snug text-ink-muted">
           {hint}
         </p>
       ) : null}
@@ -54,7 +54,7 @@ function FieldShell({
 }
 
 const controlClass =
-  "w-full rounded-md border-[1.5px] bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/60 focus:border-ink focus:shadow-hard-sm disabled:cursor-not-allowed disabled:bg-cream disabled:opacity-70";
+  "w-full rounded-lg border bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/60 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10 disabled:cursor-not-allowed disabled:bg-cream disabled:opacity-70";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -82,7 +82,7 @@ export function Input({
         className={cn(
           controlClass,
           "h-11",
-          error ? "border-[#B23A26]" : "border-ink/30",
+          error ? "border-[#B42318]" : "border-sand",
           className,
         )}
         aria-invalid={Boolean(error)}
@@ -120,7 +120,7 @@ export function Textarea({
         className={cn(
           controlClass,
           "min-h-[116px] resize-y py-3 leading-6",
-          error ? "border-[#B23A26]" : "border-ink/30",
+          error ? "border-[#B42318]" : "border-sand",
           className,
         )}
         aria-invalid={Boolean(error)}
@@ -161,7 +161,7 @@ export function Select({
           className={cn(
             controlClass,
             "h-11 appearance-none pr-10",
-            error ? "border-[#B23A26]" : "border-ink/30",
+            error ? "border-[#B42318]" : "border-sand",
             className,
           )}
           aria-invalid={Boolean(error)}
@@ -199,7 +199,7 @@ export function Checkbox({
         <input
           type="checkbox"
           id={id}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border-ink/40 accent-[#BC4E26] focus:ring-ember-500/40"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border-ink/30 accent-pine-700 focus:ring-pine-700/30"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           {...props}
@@ -233,16 +233,16 @@ export function FormSection({
   step?: string;
 }) {
   return (
-    <section className="border-t border-sand/80 py-6 first:border-t-0 first:pt-0">
-      <div className="mb-4 flex gap-3">
+    <section className="border-t border-sand py-6 first:border-t-0 first:pt-0">
+      <div className="mb-4 flex items-start gap-3">
         {step ? (
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 -rotate-3 items-center justify-center rounded-md border-[1.5px] border-ink bg-amber-100 font-hand text-[17px] font-bold leading-none text-ink shadow-hard-sm">
-            {step}
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-sand bg-cream font-mono text-[11px] font-semibold leading-none text-ink-700">
+            {step.padStart(2, "0")}
           </span>
         ) : null}
         <div>
-          <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-          {description ? <p className="mt-0.5 text-[13px] leading-5 text-ink-muted">{description}</p> : null}
+          <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+          {description ? <p className="mt-1 text-[13px] leading-5 text-ink-muted">{description}</p> : null}
         </div>
       </div>
       <div className="space-y-5">{children}</div>

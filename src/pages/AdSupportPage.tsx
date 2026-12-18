@@ -74,14 +74,14 @@ export function AdSupportPage() {
   return (
     <div className="pb-16">
       <section className="relative overflow-hidden border-b border-sand/70">
-        <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[420px] rounded-md bg-ice-50/80 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[420px] rounded-full bg-ice-50/80 blur-3xl" aria-hidden="true" />
         <div className="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="eyebrow">Ad-to-support</p>
               <DemoBadge label="Demo ad" />
             </div>
-            <h1 className="mt-4 max-w-2xl font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
+            <h1 className="mt-4 max-w-2xl text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
               No money to spare? <span className="text-ember-600">A sponsor can stand in.</span>
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-7 text-ink-600">
@@ -92,7 +92,7 @@ export function AdSupportPage() {
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
               <a
                 href={EXPLAINER_HASH}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ember-500 px-6 text-[15px] font-semibold text-white shadow-sm transition hover:bg-ember-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ember-500/30"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-pine-700 px-6 text-[15px] font-semibold text-white transition hover:bg-pine-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pine-700/25"
               >
                 How ad-to-support works
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function AdSupportPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-sand bg-white p-4 shadow-lift sm:p-5">
+          <div className="rounded-2xl border border-sand bg-white p-4 sm:p-5">
             <AdSlot format="card" className="border-sand shadow-none" />
             <dl className="mt-3 grid grid-cols-3 gap-2">
               {[
@@ -139,7 +139,7 @@ export function AdSupportPage() {
                 ],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl bg-cream/70 px-2.5 py-2 text-center">
-                  <dd className="font-display text-[12.5px] font-semibold leading-5 text-ink">{value}</dd>
+                  <dd className="text-[12.5px] font-semibold leading-5 text-ink">{value}</dd>
                   <dt className="mt-0.5 text-[8.5px] font-medium leading-3 text-ink-muted">{label}</dt>
                 </div>
               ))}
@@ -181,12 +181,12 @@ export function AdSupportPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="rounded-lg border border-sand bg-white p-5 shadow-soft sm:p-6">
+              <div key={item.step} className="rounded-xl2 border border-sand bg-white p-5 sm:p-6">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-ice-50 text-ice-600">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-cream text-pine-700">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
-                  <span className="font-display text-[12px] font-semibold tracking-[0.12em] text-ink-muted/60">{item.step}</span>
+                  <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-ink-muted">{item.step}</span>
                 </div>
                 <h3 className="mt-4 text-[14px] font-semibold text-ink">{item.title}</h3>
                 <p className="mt-1.5 text-[12px] leading-6 text-ink-muted">{item.body}</p>
@@ -194,8 +194,8 @@ export function AdSupportPage() {
             );
           })}
         </div>
-        <div className="mt-4 flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <div className="mt-4 flex items-start gap-3 rounded-xl2 border border-sand bg-cream/70 p-4">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
           <p className="text-[11.5px] leading-5 text-ink-600">
             <span className="font-semibold text-ink">Important:</span> this is a demonstration
             model. The ad shown is a real element on this page — a static sample image for a
@@ -213,7 +213,7 @@ export function AdSupportPage() {
                 <p className="eyebrow">How the demo ad works</p>
                 <Badge tone="success">Working</Badge>
               </div>
-              <h2 className="mt-3 max-w-lg font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[38px]">
+              <h2 className="mt-3 max-w-lg text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[38px]">
                 It runs, it just earns nothing.
               </h2>
               <p className="mt-3 max-w-lg text-[13.5px] leading-7 text-ink-muted">
@@ -221,7 +221,7 @@ export function AdSupportPage() {
                 partner. It loads instantly, labels itself and opens a sample advertiser page — a
                 complete placement, with no network, no tracking and no revenue attached.
               </p>
-              <dl className="mt-7 divide-y divide-sand rounded-lg border border-sand bg-white px-5 py-2 shadow-soft">
+              <dl className="mt-7 divide-y divide-sand rounded-xl2 border border-sand bg-white px-5 py-2">
                 {[
                   ["Creative", "Static illustration"],
                   ["Click-through", "Opens a sample page"],
@@ -237,8 +237,8 @@ export function AdSupportPage() {
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <div className="mt-4 flex items-start gap-3 rounded-xl2 border border-sand bg-cream/70 p-4">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                 <p className="text-[11.5px] leading-5 text-ink-600">
                   <span className="font-semibold text-ink">No earnings figure is shown.</span> A
                   sample ad produces no income, so the ledger records only money that actually
@@ -248,8 +248,8 @@ export function AdSupportPage() {
             </div>
 
             <div className="flex flex-col justify-center">
-              <div className="relative overflow-hidden rounded-xl bg-ink p-6 text-cream shadow-lift sm:p-8">
-                <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-md border border-white/10" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-2xl bg-pine-700 p-6 text-white sm:p-8">
+                <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="relative flex items-center justify-between">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ember-300">
                     The placement
@@ -258,7 +258,7 @@ export function AdSupportPage() {
                     Live on page
                   </span>
                 </div>
-                <p className="relative mt-4 font-display text-[34px] font-semibold leading-tight tracking-tight">
+                <p className="relative mt-4 text-[34px] font-semibold leading-tight tracking-tight">
                   Working demo ad
                 </p>
                 <p className="relative mt-2 text-[11px] leading-5 text-white/45">
@@ -292,7 +292,7 @@ export function AdSupportPage() {
                   </ButtonLink>
                   <a
                     href="#ad-policy"
-                    className="inline-flex h-11 w-full items-center justify-center rounded-md border border-white/20 px-4 text-[13px] font-semibold text-cream transition hover:bg-white/10"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-white/20 px-4 text-[13px] font-semibold text-cream transition hover:bg-white/10"
                   >
                     Read the policy
                   </a>
@@ -300,14 +300,14 @@ export function AdSupportPage() {
               </div>
 
               {campaign && campaignProgress ? (
-                <div className="mt-4 rounded-md border border-sand bg-white p-4">
+                <div className="mt-4 rounded-xl border border-sand bg-white p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                       Meanwhile, real demo progress
                     </p>
                     <Link
                       to={"/campaigns/" + campaign.id}
-                      className="text-[10.5px] font-semibold text-ember-600 hover:underline"
+                      className="text-[10.5px] font-semibold text-pine-700 hover:underline"
                     >
                       View campaign
                     </Link>
@@ -341,8 +341,8 @@ export function AdSupportPage() {
           {policyItems.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-md border border-sand bg-white p-5 shadow-soft">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-ink">
+              <div key={item.title} className="rounded-xl2 border border-sand bg-white p-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-pine-700">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <h3 className="mt-3 text-[12.5px] font-semibold text-ink">{item.title}</h3>
@@ -351,23 +351,23 @@ export function AdSupportPage() {
             );
           })}
         </div>
-        <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-md border border-sand bg-cream/60 p-4 sm:flex-row sm:items-center">
+        <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl2 border border-sand bg-cream/60 p-4 sm:flex-row sm:items-center">
           <p className="flex items-start gap-2 text-[10.5px] leading-5 text-ink-muted">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Any live sponsored placement would be disclosed in the public ledger alongside its net
             contribution. Organizers cannot use sponsor relationships to influence assistance decisions.
           </p>
-          <Link to="/transparency#verification" className="shrink-0 text-[10.5px] font-semibold text-ember-600 hover:underline">
+          <Link to="/transparency#verification" className="shrink-0 text-[10.5px] font-semibold text-pine-700 hover:underline">
             Read verification policy
           </Link>
         </div>
       </section>
 
       <section className="container-page pb-6">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-ember-100 bg-ember-50 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-sand bg-cream/60 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="eyebrow">The most direct way to help</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-3xl">
               Giving money or supplies always goes further than an ad impression.
             </h2>
             <p className="mt-1.5 max-w-2xl text-[12px] leading-6 text-ink-600">

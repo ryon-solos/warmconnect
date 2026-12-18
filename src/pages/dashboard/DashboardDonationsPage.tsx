@@ -121,7 +121,7 @@ export function DashboardDonationsPage() {
 
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-1 rounded-md border border-sand bg-cream/50 p-1">
+          <div className="flex flex-wrap gap-1 rounded-full border border-sand bg-cream/50 p-1">
             {([
               ["all", "All"],
               ["monetary", "Monetary"],
@@ -134,7 +134,7 @@ export function DashboardDonationsPage() {
                 aria-pressed={filter === value}
                 className={
                   filter === value
-                    ? "rounded-md bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft"
+                    ? "rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft"
                     : "rounded-md px-3 py-1.5 text-[11px] font-medium text-ink-muted transition hover:text-ink"
                 }
               >
@@ -150,7 +150,7 @@ export function DashboardDonationsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search reference or campaign"
               aria-label="Search contributions"
-              className="h-10 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-[12.5px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-10 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-[12.5px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
         </div>
@@ -183,7 +183,7 @@ export function DashboardDonationsPage() {
           />
         )
       ) : (
-        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-xl2 border border-sand bg-white">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[760px]">
               <thead>
@@ -262,12 +262,12 @@ export function DashboardDonationsPage() {
               <Badge tone="info">Demo checkout</Badge>
               <Badge>{selected.frequency === "monthly" ? "Monthly (demo)" : "One-time"}</Badge>
             </div>
-            <p className="font-display text-[34px] font-semibold leading-none tracking-tight text-ink">
+            <p className="text-[34px] font-semibold leading-none tracking-tight text-ink">
               {selected.type === "monetary"
                 ? formatCurrency(selected.amount)
                 : `${selected.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0} items`}
             </p>
-            <dl className="grid gap-3 rounded-md border border-sand bg-cream/40 p-4 text-[11.5px] sm:grid-cols-2">
+            <dl className="grid gap-3 rounded-xl border border-sand bg-cream/50 p-4 text-[11.5px] sm:grid-cols-2">
               <div>
                 <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Reference</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink">{selected.reference}</dd>
@@ -302,8 +302,8 @@ export function DashboardDonationsPage() {
                 </div>
               ) : null}
             </dl>
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-xl border border-sand bg-cream/70 p-3">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
               <p className="text-[10.5px] leading-5 text-ink-600">
                 This is a simulated record. No charge was made, no tax deduction applies and no
                 receipt from a registered charity exists. Monthly gifts are not actually recurring.

@@ -38,7 +38,7 @@ export function DemoPartnerPage({
           <span className="text-[11px] text-ink-muted">Fictional partner · no purchase possible</span>
         </div>
 
-        <div className="overflow-hidden rounded-md">
+        <div className="overflow-hidden rounded-xl">
           <DemoAdArt className="h-44 w-full" />
         </div>
 
@@ -65,8 +65,8 @@ export function DemoPartnerPage({
           ))}
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-xl border border-sand bg-cream/70 p-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
           <p className="text-[11px] leading-5 text-ink-600">
             <span className="font-semibold text-ink">Demonstration only.</span> WarmConnect is not
             connected to any advertising network, and this page generates no revenue.

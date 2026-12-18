@@ -117,7 +117,7 @@ export function OrganizerCampaignsPage() {
       closesAt: campaign.closesAt.slice(0, 10),
       status: campaign.status,
       essentials: campaign.essentials.join(", "),
-      story: campaign.story.join("\n\n"),
+      story: campaign.story.join("\n"),
     });
     setErrors({});
     setEditorOpen(true);
@@ -153,7 +153,7 @@ export function OrganizerCampaignsPage() {
         targetAmount: Number(form.targetAmount),
         closesAt: new Date(form.closesAt + "T23:59:59").toISOString(),
         status: form.status,
-        story: form.story.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean),
+        story: parseStory(form.story),
       };
       const result = editing ? updateCampaign(editing.id, input) : createCampaign(input);
       setSaving(false);
@@ -164,6 +164,13 @@ export function OrganizerCampaignsPage() {
       success(editing ? "Campaign updated" : "Campaign created", editing ? "Your changes are live in the demo workspace." : "The campaign is now visible to demo supporters.");
       setEditorOpen(false);
     }, 350);
+  }
+
+  function parseStory(text: string): string[] {
+    return text
+      .split(/\n+/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean);
   }
 
   function changeStatus(campaign: Campaign, status: CampaignStatus) {
@@ -222,7 +229,7 @@ export function OrganizerCampaignsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search campaigns, locations or categories"
               aria-label="Search campaigns"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <div className="sm:w-52">
@@ -359,7 +366,7 @@ export function OrganizerCampaignsPage() {
             <Input label="Essential items" required value={form.essentials} onChange={(event) => setField("essentials", event.target.value)} error={errors.essentials} placeholder="Thermal blanket, Sleeping bag, Wool socks" hint="Separate items with commas." />
           </FormSection>
 
-          <FormSection title="The story" description="One or two short paragraphs for the public campaign page. Leave a blank line between paragraphs.">
+          <FormSection title="The story" description="One or more short paragraphs for the public campaign page. Each line break creates a new paragraph.">
             <Textarea label="Campaign story" optional value={form.story} onChange={(event) => setField("story", event.target.value)} placeholder="Why this campaign matters, how items will be purchased and how they will reach people." className="min-h-[120px]" maxLength={1400} />
           </FormSection>
 

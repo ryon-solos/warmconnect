@@ -8,7 +8,7 @@ import type {
   RequestStatus,
   Volunteer,
 } from "../types";
-import { monthKey, percent } from "./utils";
+import { percent } from "./utils";
 
 export interface ImpactTotals {
   contributions: number;
@@ -75,7 +75,7 @@ export interface CampaignStats {
 
 export function campaignStats(db: DatabaseState, campaign: Campaign): CampaignStats {
   const donations = db.donations.filter(
-    (donation) => donation.campaignId === campaign.id && isCompletedMoney(donation),
+    (donation) => donation.campaignId === campaign.id && isCompletedMoney(donation) && donation.published,
   );
   const raised = donations.reduce((sum, donation) => sum + donation.amount, 0);
   const spending = db.expenditures.filter(
@@ -124,9 +124,9 @@ export function monthlySeries(db: DatabaseState, months = 6, publicOnly = true):
   const buckets: MonthlyPoint[] = [];
 
   for (let index = months - 1; index >= 0; index -= 1) {
-    const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - index, 1));
+    const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
     buckets.push({
-      key: `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
+      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
       label: new Intl.DateTimeFormat("en-US", { month: "short" }).format(date),
       contributions: 0,
       expenditure: 0,
@@ -138,24 +138,29 @@ export function monthlySeries(db: DatabaseState, months = 6, publicOnly = true):
   const byKey = new Map(buckets.map((bucket) => [bucket.key, bucket]));
   const include = (published: boolean) => !publicOnly || published;
 
+  function localMonthKey(value: string): string {
+    const date = new Date(value);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  }
+
   db.donations
     .filter((donation) => isCompletedMoney(donation) && include(donation.published))
     .forEach((donation) => {
-      const bucket = byKey.get(monthKey(donation.createdAt));
+      const bucket = byKey.get(localMonthKey(donation.createdAt));
       if (bucket) bucket.contributions += donation.amount;
     });
 
   db.expenditures
     .filter((record) => include(record.published))
     .forEach((record) => {
-      const bucket = byKey.get(monthKey(record.date));
+      const bucket = byKey.get(localMonthKey(record.date));
       if (bucket) bucket.expenditure += record.amount;
     });
 
   db.distributions
     .filter((record) => include(record.published))
     .forEach((record) => {
-      const bucket = byKey.get(monthKey(record.date));
+      const bucket = byKey.get(localMonthKey(record.date));
       if (bucket) {
         bucket.itemsDistributed += record.items.reduce((sum, item) => sum + item.quantity, 0);
       }
@@ -164,7 +169,7 @@ export function monthlySeries(db: DatabaseState, months = 6, publicOnly = true):
   db.requests
     .filter((request) => request.status === "fulfilled")
     .forEach((request) => {
-      const bucket = byKey.get(monthKey(request.updatedAt));
+      const bucket = byKey.get(localMonthKey(request.updatedAt));
       if (bucket) bucket.fulfilled += 1;
     });
 

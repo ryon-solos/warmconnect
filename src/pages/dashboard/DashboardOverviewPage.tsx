@@ -150,7 +150,7 @@ export function DashboardOverviewPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Latest request</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Where things stand</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Where things stand</h2>
             </div>
             {latestRequest ? <RequestStatusBadge status={latestRequest.status} /> : null}
           </div>
@@ -171,7 +171,7 @@ export function DashboardOverviewPage() {
                 for {latestRequest.peopleCount} {latestRequest.peopleCount === 1 ? "person" : "people"} in{" "}
                 {latestRequest.location}.
               </p>
-              <div className="mt-4 rounded-md border border-sand bg-cream/30 p-4">
+              <div className="mt-4 rounded-xl border border-sand bg-cream/40 p-4">
                 <RequestProgress request={latestRequest} />
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-sand/80 pt-3">
                   <p className="text-[11px] leading-5 text-ink-muted">
@@ -210,13 +210,13 @@ export function DashboardOverviewPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Your giving</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Warmth shared</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Warmth shared</h2>
             </div>
             <Banknote className="h-5 w-5 text-ember-500" aria-hidden="true" />
           </div>
           {myDonations.length ? (
             <>
-              <p className="mt-4 font-display text-[34px] font-semibold leading-none tracking-tight text-ink">
+              <p className="mt-4 text-[34px] font-semibold leading-none tracking-tight text-ink">
                 {formatCurrency(totalGiven)}
               </p>
               <p className="mt-1 text-[11px] text-ink-muted">recorded in this demo workspace</p>
@@ -262,7 +262,7 @@ export function DashboardOverviewPage() {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Volunteering</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Your time, offered</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Your time, offered</h2>
             </div>
             <VolunteerStatusBadge status={volunteer?.status ?? "inactive"} />
           </div>
@@ -273,10 +273,10 @@ export function DashboardOverviewPage() {
                 {volunteer.availability} · {volunteer.location}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link to="/dashboard/volunteer" className="inline-flex items-center gap-1 rounded-md bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
+                <Link to="/dashboard/volunteer" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" /> Manage profile
                 </Link>
-                <Link to="/campaigns" className="inline-flex items-center gap-1 rounded-md bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
+                <Link to="/campaigns" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Find a campaign
                 </Link>
               </div>
@@ -297,7 +297,7 @@ export function DashboardOverviewPage() {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Community pulse</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Recent updates</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Recent updates</h2>
             </div>
             <CalendarDays className="h-5 w-5 text-ice-600" aria-hidden="true" />
           </div>
@@ -321,7 +321,7 @@ export function DashboardOverviewPage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Your campaigns</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">The causes you backed</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">The causes you backed</h2>
             </div>
             <Link to="/dashboard/campaigns" className="text-[11px] font-semibold text-ember-600 hover:underline">
               View all
@@ -331,7 +331,7 @@ export function DashboardOverviewPage() {
             {supported.slice(0, 2).map((campaign) => {
               const stats = campaignStats(db, campaign);
               return (
-                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group rounded-md border border-sand p-4 transition hover:border-ink/20 hover:bg-cream/30">
+                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group rounded-xl border border-sand p-4 transition hover:border-ink/20 hover:bg-cream/30">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[12.5px] font-semibold leading-5 text-ink group-hover:text-ember-600">{campaign.title}</p>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />

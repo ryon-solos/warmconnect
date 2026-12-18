@@ -103,7 +103,7 @@ export function OrganizerOverviewPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Needs attention</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">The review queue</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">The review queue</h2>
             </div>
             <div className="flex items-center gap-2">
               <Badge tone={queue.length ? "amber" : "success"} dot>{queue.length} open</Badge>
@@ -149,7 +149,7 @@ export function OrganizerOverviewPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Financial position</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Relief funds</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Relief funds</h2>
             </div>
             <Banknote className="h-5 w-5 text-ember-500" aria-hidden="true" />
           </div>
@@ -165,7 +165,7 @@ export function OrganizerOverviewPage() {
                   <span className="font-semibold text-ink">{row.value}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-md bg-sand">
-                  <div className={"h-full rounded-md " + row.color} style={{ width: row.bar + "%" }} />
+                  <div className={"h-full rounded-full " + row.color} style={{ width: row.bar + "%" }} />
                 </div>
               </div>
             ))}
@@ -184,7 +184,7 @@ export function OrganizerOverviewPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Volunteers</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Ready to welcome</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Ready to welcome</h2>
             </div>
             <div className="flex items-center gap-2">
               <Badge tone="amber">{pendingVolunteers.length} pending</Badge>
@@ -198,7 +198,7 @@ export function OrganizerOverviewPage() {
           ) : (
             <div className="mt-4 space-y-3">
               {pendingVolunteers.slice(0, 3).map((volunteer) => (
-                <div key={volunteer.id} className="rounded-md border border-sand p-3.5">
+                <div key={volunteer.id} className="rounded-xl border border-sand p-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-[12px] font-semibold text-ink">{volunteer.name}</p>
@@ -222,7 +222,7 @@ export function OrganizerOverviewPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Campaigns</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Progress snapshot</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Progress snapshot</h2>
             </div>
             <ButtonLink to="/organizer/campaigns" size="sm" variant="ghost">Manage</ButtonLink>
           </div>
@@ -256,7 +256,7 @@ export function OrganizerOverviewPage() {
         ].map((action) => {
           const Icon = action.icon;
           return (
-            <Link key={action.to} to={action.to} className="group rounded-md border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
+            <Link key={action.to} to={action.to} className="group rounded-xl2 border border-sand bg-white p-4 transition hover:border-ink/20">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-ink">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -274,7 +274,7 @@ export function OrganizerOverviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Recorded activity</p>
-            <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Latest actions</h2>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Latest actions</h2>
           </div>
           <Link to="/organizer/transparency" className="text-[10.5px] font-semibold text-ember-600 hover:underline">Full audit trail</Link>
         </div>

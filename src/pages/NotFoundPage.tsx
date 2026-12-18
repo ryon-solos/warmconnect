@@ -14,15 +14,14 @@ export function NotFoundPage() {
       </header>
       <main className="container-page flex flex-1 items-center justify-center py-16">
         <div className="w-full max-w-lg text-center">
-          <div className="relative mx-auto flex h-40 w-40 items-center justify-center">
-            <div className="absolute inset-0 rounded-md border border-dashed border-sand" aria-hidden="true" />
-            <div className="absolute inset-4 rounded-md bg-cream/70" aria-hidden="true" />
+          <div className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-cream">
+            <div className="absolute inset-3 rounded-full border border-sand" aria-hidden="true" />
             <div className="relative text-center">
-              <p className="font-display text-[56px] font-semibold leading-none tracking-[-0.04em] text-ink">404</p>
+              <p className="text-[52px] font-semibold leading-none tracking-[-0.04em] text-ink">404</p>
               <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-ember-600">Cold trail</p>
             </div>
           </div>
-          <h1 className="mt-6 font-display text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
+          <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
             This page has wandered off.
           </h1>
           <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-7 text-ink-muted">
@@ -39,7 +38,7 @@ export function NotFoundPage() {
           </div>
           <Link
             to="/request-help"
-            className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-ember-600"
+            className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-pine-700"
           >
             <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
             Need help instead? Start a request.

@@ -53,7 +53,7 @@ export function CampaignsPage() {
             <p className="eyebrow">Community campaigns</p>
             <DemoBadge label="Sample campaigns" />
           </div>
-          <h1 className="mt-3 max-w-2xl font-display text-[38px] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[46px]">
+          <h1 className="mt-4 max-w-2xl text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[48px]">
             Drives run by people near you.
           </h1>
           <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
@@ -71,7 +71,7 @@ export function CampaignsPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-lg border border-sand bg-white p-4 shadow-soft sm:p-5">
+      <div className="mt-6 rounded-2xl border border-sand bg-white p-4 sm:p-5">
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_0.9fr_0.9fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-[38px] h-4 w-4 -translate-y-0 text-ink-muted" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function CampaignsPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-ember-600 hover:text-ember-700"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-pine-700 hover:text-pine-600"
             >
               <X className="h-3 w-3" aria-hidden="true" />
               Clear filters
@@ -164,7 +164,7 @@ export function CampaignsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-md border border-sand bg-white px-4 py-2 text-[12px] font-semibold text-ink shadow-soft hover:border-ink/20"
+                className="rounded-full border border-sand bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:border-ink/20"
               >
                 Clear all filters
               </button>
@@ -173,9 +173,9 @@ export function CampaignsPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-sand/80 bg-cream/60 p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-cream/60 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-ember-500 shadow-soft">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pine-700 ring-1 ring-sand">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>

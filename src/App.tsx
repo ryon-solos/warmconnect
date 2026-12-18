@@ -51,8 +51,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
-          <div className="max-w-md rounded-lg border border-sand bg-white p-8 text-center shadow-soft">
-            <p className="font-display text-3xl font-semibold text-ink">Something went cold.</p>
+          <div className="max-w-md rounded-2xl border border-sand bg-white p-8 text-center shadow-soft">
+            <p className="text-3xl font-semibold text-ink">Something went cold.</p>
             <p className="mt-2 text-sm leading-6 text-ink-muted">
               The page hit an unexpected error. Your demo data is still stored safely in this
               browser.
@@ -60,11 +60,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-md bg-ink px-5 text-sm font-semibold text-cream"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-pine-700 px-5 text-sm font-semibold text-white"
             >
               Reload WarmConnect
             </button>
-            <Link to="/" className="mt-3 block text-[13px] font-semibold text-ember-600">
+            <Link to="/" className="mt-3 block text-[13px] font-semibold text-pine-700">
               Return home
             </Link>
           </div>

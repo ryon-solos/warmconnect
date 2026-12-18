@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Banknote,
+  Check,
   ClipboardList,
   Flame,
   Footprints,
@@ -55,8 +56,6 @@ const steps = [
   },
 ];
 
-const noteTilt = ["-rotate-1", "rotate-[0.7deg]", "-rotate-[0.6deg]", "rotate-1"];
-
 export function HomePage() {
   const { db } = useStore();
   const [adsInfoOpen, setAdsInfoOpen] = useState(false);
@@ -70,46 +69,26 @@ export function HomePage() {
 
   return (
     <>
-      {/* Hero — a notice pinned up, not a billboard */}
+      {/* Hero */}
       <section className="relative">
-        <div className="container-page grid items-center gap-10 pb-10 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-14">
+        <div className="container-page grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-20">
           <div className="animate-fade-up">
-            <p className="-rotate-2 font-hand text-[25px] font-semibold leading-none text-ember-600">
-              cold outside? start here —
-            </p>
+            <p className="eyebrow">Neighbours helping neighbours</p>
 
-            <h1 className="mt-4 font-display text-[44px] font-semibold leading-[1.04] tracking-[-0.015em] text-ink sm:text-[58px]">
-              No one should have to face winter{" "}
-              <span className="relative inline-block whitespace-nowrap">
-                alone.
-                <svg
-                  className="absolute -bottom-2 left-0 w-full text-ember-500"
-                  viewBox="0 0 120 12"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 8C22 3 42 10 62 6c18-3 38 2 56-2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
+            <h1 className="mt-5 text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[60px]">
+              No one should have to face winter alone.
             </h1>
 
-            <p className="mt-6 max-w-xl text-[16.5px] leading-8 text-ink-600">
+            <p className="mt-6 max-w-xl text-[17px] leading-8 text-ink-600">
               WarmConnect is a simple way for people who need blankets, warm clothes or heating
               help to ask for it — and for neighbours to chip in. Everything that comes in and goes
               out is written down where everyone can check it.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ButtonLink
                 to="/request-help"
                 size="lg"
-                variant="accent"
                 trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
               >
                 Get help
@@ -117,7 +96,7 @@ export function HomePage() {
               <ButtonLink
                 to="/donate"
                 size="lg"
-                variant="primary"
+                variant="outline"
                 leadingIcon={<Banknote className="h-4 w-4" aria-hidden="true" />}
               >
                 Give a bit
@@ -125,32 +104,24 @@ export function HomePage() {
               <ButtonLink
                 to="/ad-support"
                 size="lg"
-                variant="outline"
+                variant="ghost"
                 leadingIcon={<Megaphone className="h-4 w-4" aria-hidden="true" />}
               >
                 Support via a sponsor
               </ButtonLink>
             </div>
-            <p className="mt-3 max-w-md font-hand text-[19px] leading-tight text-ink-muted">
-              Can't give money today?{" "}
-              <Link
-                to="/ad-support"
-                className="font-semibold text-ink underline decoration-ember-400 decoration-2 underline-offset-4 transition hover:text-ember-700"
-              >
-                a labelled sponsor can help instead
-              </Link>{" "}
-              — costs you nothing, and there's no reward for clicking anything.
-            </p>
 
-            <p className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-medium text-ink-600">
-              <span>Your details stay private</span>
-              <span className="text-ember-500" aria-hidden="true">•</span>
-              <span>Every dollar is on the public ledger</span>
-              <span className="text-ember-500" aria-hidden="true">•</span>
-              <span className="-rotate-1 font-hand text-[18px] leading-none text-ink-muted">
-                (and yes, this is a demo — nothing here is real yet)
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-600">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
+                Your details stay private
               </span>
-            </p>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
+                Every dollar on the public ledger
+              </span>
+              <DemoBadge label="Demo workspace" />
+            </div>
           </div>
 
           <div className="animate-fade-up">
@@ -159,34 +130,28 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* The numbers so far — written like a ledger, because that's what they are */}
-      <section aria-label="Demo figures" className="border-y-2 border-ink bg-paper">
-        <div className="container-page py-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-3">
-              <DemoBadge label="Demo figures" />
-              <p className="max-w-[240px] text-[12px] leading-5 text-ink-muted">
+      {/* Stats band */}
+      <section aria-label="Demo figures" className="border-y border-sand bg-cream/60">
+        <div className="container-page py-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex max-w-[260px] flex-col gap-2">
+              <DemoBadge label="Demo figures" className="w-fit" />
+              <p className="text-[12px] leading-5 text-ink-muted">
                 Counted up from the sample records stored in this browser. Not real donations.
               </p>
             </div>
-            <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4 lg:gap-x-0">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:gap-x-14">
               {[
-                { label: "put in", value: formatCurrency(totals.contributions) },
-                { label: "active drives", value: String(totals.activeCampaigns) },
-                { label: "requests sorted", value: String(totals.requestsFulfilled) },
-                { label: "items handed out", value: totals.itemsDistributed.toLocaleString("en-US") },
-              ].map((stat, i) => (
-                <div
-                  key={stat.label}
-                  className={
-                    "lg:px-7 " +
-                    (i > 0 ? "lg:border-l lg:border-dashed lg:border-ink/25" : "lg:pl-0")
-                  }
-                >
-                  <dd className="font-mono text-[21px] font-semibold leading-none tracking-tight text-ink">
+                { label: "Put in", value: formatCurrency(totals.contributions) },
+                { label: "Active drives", value: String(totals.activeCampaigns) },
+                { label: "Requests sorted", value: String(totals.requestsFulfilled) },
+                { label: "Items handed out", value: totals.itemsDistributed.toLocaleString("en-US") },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <dd className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink">
                     {stat.value}
                   </dd>
-                  <dt className="mt-1.5 font-hand text-[17px] leading-none text-ink-muted">
+                  <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
                     {stat.label}
                   </dt>
                 </div>
@@ -196,49 +161,33 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Sample sponsor — clearly marked, sitting outside the campaign stuff */}
-      <section aria-label="Sample sponsor placement" className="container-page pt-7">
-        <p className="mb-2 -rotate-1 font-hand text-[19px] leading-none text-ink-muted">
-          ↓ a sample sponsor. click it if you like — nothing is being sold.
-        </p>
+      {/* Sample sponsor */}
+      <section aria-label="Sample sponsor placement" className="container-page pt-8">
         <div className="mx-auto max-w-4xl">
           <AdSlot format="banner" onInfo={() => setAdsInfoOpen(true)} />
         </div>
       </section>
 
-      {/* How it works — a numbered list, the way you'd explain it at the door */}
+      {/* How it works */}
       <section className="section-space">
-        <div className="container-page grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <div className="container-page grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
           <div>
             <SectionHeading
-              eyebrow="how it actually works"
+              eyebrow="How it works"
               title="Four steps. No forms in triplicate."
               description="Ask, get matched, follow it home, check the books. That's the whole thing."
             />
-            <ol className="mt-8">
+            <ol className="mt-9">
               {steps.map((step, i) => (
-                <li
-                  key={step.title}
-                  className={
-                    "flex gap-4 border-t border-dashed border-ink/25 py-5 sm:gap-6 " +
-                    (i === steps.length - 1 ? "border-b" : "") +
-                    (i % 2 === 1 ? " sm:ml-8" : " sm:mr-8")
-                  }
-                >
-                  <span
-                    className={
-                      "shrink-0 font-hand text-[34px] font-bold leading-none text-ember-600 " +
-                      (i % 2 === 0 ? "-rotate-3" : "rotate-2 pt-1")
-                    }
-                    aria-hidden="true"
-                  >
-                    {i + 1}.
+                <li key={step.title} className="flex gap-5 border-t border-sand py-6">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream font-mono text-[12px] font-semibold text-pine-700">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3 className="font-display text-[19px] font-semibold leading-snug text-ink">
+                    <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink">
                       {step.title}
                     </h3>
-                    <p className="mt-1 max-w-md text-[14px] leading-6 text-ink-600">{step.body}</p>
+                    <p className="mt-1.5 max-w-md text-[14px] leading-6 text-ink-600">{step.body}</p>
                   </div>
                 </li>
               ))}
@@ -246,15 +195,15 @@ export function HomePage() {
           </div>
 
           <aside className="h-fit lg:sticky lg:top-28">
-            <div className="rotate-1 border-[1.5px] border-ink/25 bg-amber-50 p-5 shadow-hard">
-              <p className="font-hand text-[23px] font-semibold leading-none text-ink">
-                not sure where to start?
+            <div className="rounded-2xl border border-sand bg-cream/60 p-6">
+              <p className="text-[16px] font-semibold tracking-[-0.01em] text-ink">
+                Not sure where to start?
               </p>
-              <p className="mt-3 text-[13.5px] leading-6 text-ink-600">
+              <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
                 If you've already made a request, your number is all you need. If you haven't,
                 asking takes about two minutes and you can say no to anything that doesn't fit.
               </p>
-              <div className="mt-4 grid gap-2.5">
+              <div className="mt-5 grid gap-2.5">
                 <ButtonLink
                   to="/track"
                   size="sm"
@@ -272,19 +221,20 @@ export function HomePage() {
                   Ask for something
                 </ButtonLink>
               </div>
-              <p className="mt-4 border-t border-dashed border-ink/25 pt-3 font-hand text-[17px] leading-tight text-ink-muted">
-                (we never share your name or number with anyone else. full stop.)
+              <p className="mt-5 flex items-start gap-2 border-t border-sand pt-4 text-[12px] leading-5 text-ink-muted">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
+                We never share your name or number with anyone else. Full stop.
               </p>
             </div>
           </aside>
         </div>
       </section>
 
-      {/* What people ask for — an index, not a card gallery */}
-      <section className="border-y-2 border-ink/70 bg-cream/60">
+      {/* What people ask for */}
+      <section className="border-y border-sand bg-cream/50">
         <div className="container-page section-space">
           <SectionHeading
-            eyebrow="what people ask for"
+            eyebrow="What people ask for"
             title="The basics, mostly."
             description="Pick one or a few. If it's not on this list, choose “other” and just say it plainly — that's fine too."
             action={
@@ -297,28 +247,28 @@ export function HomePage() {
               </ButtonLink>
             }
           />
-          <ul className="mt-9 grid gap-x-12 sm:grid-cols-2">
+          <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ASSISTANCE_CATEGORIES.map((category) => {
               const Icon = needsIcons[category.value];
               return (
-                <li key={category.value} className="border-b border-dashed border-ink/25">
+                <li key={category.value}>
                   <Link
                     to={`/request-help?category=${category.value}`}
-                    className="group flex items-center gap-3.5 py-3.5"
+                    className="group flex h-full items-start gap-4 rounded-xl2 border border-sand bg-white p-5 transition hover:border-pine-600/30 hover:shadow-soft"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-[1.5px] border-ink/25 bg-paper text-ink shadow-paper transition group-hover:-rotate-3 group-hover:bg-amber-100">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cream text-pine-700">
                       <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold leading-snug text-ink group-hover:underline group-hover:decoration-ember-400 group-hover:decoration-2 group-hover:underline-offset-4">
+                      <span className="block text-[15px] font-semibold leading-snug text-ink">
                         {category.label}
                       </span>
-                      <span className="mt-0.5 block truncate text-[12.5px] leading-5 text-ink-muted">
+                      <span className="mt-1 block text-[12.5px] leading-5 text-ink-muted">
                         {category.description}
                       </span>
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ember-600"
+                      className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-pine-700"
                       aria-hidden="true"
                     />
                   </Link>
@@ -333,7 +283,7 @@ export function HomePage() {
       <section className="section-space">
         <div className="container-page">
           <SectionHeading
-            eyebrow="drives near you"
+            eyebrow="Drives near you"
             title="Neighbours are organising these."
             description="Schools, shelters and a church hall or two, mostly. In this demo they're sample drives — the real ones will look much the same."
             action={
@@ -350,170 +300,161 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Three ways to help — deliberately uneven */}
-      <section className="pb-4">
+      {/* Three ways to help */}
+      <section className="pb-16">
         <div className="container-page">
           <SectionHeading
-            eyebrow="three ways to help"
+            eyebrow="Three ways to help"
             title="Give what you can spare."
             description="Money, an hour of your time, or just letting a sponsor carry the cost. Pick whichever is easiest today."
           />
-          <div className="mt-9 grid items-start gap-5 lg:grid-cols-3">
+          <div className="mt-9 grid items-stretch gap-5 lg:grid-cols-3">
             <Link
               to="/donate"
-              className="group relative block rotate-[-0.4deg] border-2 border-ink bg-pine-700 p-6 text-cream shadow-hard transition hover:-translate-y-0.5 hover:rotate-0 sm:p-7"
+              className="group relative flex flex-col rounded-2xl bg-pine-700 p-6 text-white transition hover:bg-pine-600 sm:p-7"
             >
-              <span className="tape -top-3 left-1/2 w-28 -translate-x-1/2 -rotate-2" aria-hidden="true" />
-              <p className="flex items-center gap-2 font-hand text-[21px] font-semibold leading-none text-amber-200">
-                <Banknote className="h-5 w-5" aria-hidden="true" /> money
+              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-300">
+                <Banknote className="h-4 w-4" aria-hidden="true" /> Money
               </p>
-              <h3 className="mt-3 font-display text-[26px] font-semibold leading-tight">
+              <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
                 Even a tenner buys real warmth.
               </h3>
               <p className="mt-2 text-[13.5px] leading-6 text-white/65">
                 Blankets, boots, heating credit. Choose a drive or the general pot, and you'll see
                 exactly where it lands in the ledger. (Demo checkout — no card is charged.)
               </p>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold underline decoration-amber-200 decoration-2 underline-offset-4">
-                Open the donation page <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold">
+                Open the donation page <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
 
             <Link
               to="/volunteer"
-              className="group relative block border-[1.5px] border-ink/25 bg-amber-50 p-6 shadow-paper transition hover:-translate-y-0.5 hover:rotate-[0.4deg] sm:p-7 lg:mt-8"
+              className="group flex flex-col rounded-2xl border border-sand bg-white p-6 transition hover:border-pine-600/30 hover:shadow-soft sm:p-7"
             >
-              <p className="flex items-center gap-2 font-hand text-[21px] font-semibold leading-none text-ember-700">
-                <Users className="h-5 w-5" aria-hidden="true" /> your time
+              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-600">
+                <Users className="h-4 w-4" aria-hidden="true" /> Your time
               </p>
-              <h3 className="mt-3 font-display text-[24px] font-semibold leading-tight text-ink">
+              <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">
                 A few hours, now and then.
               </h3>
               <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
                 Sorting donations, driving a route, keeping a hall organised. Tell us when you're
                 free and we'll only ring when there's something worth ringing about.
               </p>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-ember-400 decoration-2 underline-offset-4">
-                See what's involved <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold text-pine-700">
+                See what's involved <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
 
             <Link
               to="/ad-support"
-              className="group relative block rotate-[0.5deg] border-[1.5px] border-ink/25 bg-paper p-6 shadow-paper transition hover:-translate-y-0.5 hover:rotate-0 sm:p-7 lg:mt-4"
+              className="group flex flex-col rounded-2xl border border-sand bg-cream/60 p-6 transition hover:border-pine-600/30 hover:bg-cream sm:p-7"
             >
               <div className="flex items-center justify-between">
-                <p className="flex items-center gap-2 font-hand text-[21px] font-semibold leading-none text-ice-600">
-                  <Megaphone className="h-5 w-5" aria-hidden="true" /> a sponsor
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-600">
+                  <Megaphone className="h-4 w-4" aria-hidden="true" /> A sponsor
                 </p>
                 <DemoBadge label="Sample ad" />
               </div>
-              <h3 className="mt-3 font-display text-[24px] font-semibold leading-tight text-ink">
+              <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">
                 Can't give? A sponsor can do it for you.
               </h3>
-              <p className="mt-2 text-[13.5px] leading-6 text-ink-muted">
+              <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
                 There are labelled sponsored spots on this site. Right now it's a sample ad for a
                 made-up coffee company — click it and see how it works. No rewards, no tricks.
               </p>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-ember-400 decoration-2 underline-offset-4">
-                How the sponsor thing works <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold text-pine-700">
+                How the sponsor thing works <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* The ledger — a chalkboard, because people actually read those */}
-      <section className="section-space">
-        <div className="container-page">
-          <div className="relative rotate-[-0.3deg] border-2 border-ink bg-[#26362C] px-6 py-9 text-cream shadow-hard sm:px-10 lg:px-12 lg:py-11">
-            <span className="tape -top-3 left-10 -rotate-6" aria-hidden="true" />
-            <span className="tape -top-3 right-10 rotate-3" aria-hidden="true" />
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-              <div>
-                <p className="font-hand text-[24px] font-semibold leading-none text-amber-200">
-                  the ledger — open to anyone
-                </p>
-                <h2 className="mt-3 max-w-md font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.01em] sm:text-[38px]">
-                  If we say it was bought, the line is in the book.
-                </h2>
-                <p className="mt-4 max-w-md text-[14.5px] leading-7 text-white/65">
-                  Money in, things bought, things handed over — tied together so you can follow a
-                  blanket from donation to doorstep. Demo records are labelled as demo records.
-                  Nothing is rounded up to look better.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ButtonLink to="/transparency" variant="accent" size="md" className="shadow-none">
-                    Read the ledger
-                  </ButtonLink>
-                  <ButtonLink
-                    to="/transparency#verification"
-                    variant="outline"
-                    size="md"
-                    className="border-cream/50 bg-transparent text-cream shadow-none hover:bg-white/10"
-                  >
-                    Who's in charge, anyway?
-                  </ButtonLink>
-                </div>
-                <p className="mt-6 flex items-center gap-2 text-[12.5px] text-white/50">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
-                  Demo organizer. Not verified — and we say so, right on the page it belongs on.
-                </p>
-              </div>
-
-              <div className="border border-dashed border-white/30 bg-white/[0.04] p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-dashed border-white/25 pb-3">
-                  <p className="font-hand text-[20px] font-semibold leading-none text-cream">
-                    so far, in the demo book
-                  </p>
-                  <DemoBadge label="Demo records" className="border-white/30 bg-transparent text-white/60" />
-                </div>
-                <dl className="divide-y divide-dashed divide-white/20">
-                  {[
-                    { label: "put in", value: formatCurrency(totals.contributions), tone: "text-cream" },
-                    { label: "spent (published)", value: `− ${formatCurrency(totals.expenditure)}`, tone: "text-white/70" },
-                    { label: "still in the pot", value: formatCurrency(totals.remaining), tone: "text-amber-200" },
-                    { label: "items handed out", value: totals.itemsDistributed.toLocaleString("en-US"), tone: "text-white/70" },
-                  ].map((row) => (
-                    <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
-                      <dt className="text-[13px] text-white/55">{row.label}</dt>
-                      <dd className={`font-mono text-[17px] font-semibold ${row.tone}`}>{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-1 border-t border-dashed border-white/25 pt-3.5">
-                  <div className="flex items-center justify-between text-[11.5px] font-semibold">
-                    <span className="text-white/60">share of money already turned into supplies</span>
-                    <span className="font-mono text-cream">{allocation}%</span>
-                  </div>
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-sm border border-white/30 bg-transparent">
-                    <div className="hatched h-full bg-ember-400" style={{ width: `${allocation}%` }} />
-                  </div>
-                  <p className="mt-2 text-[10.5px] leading-4 text-white/40">
-                    Worked out from {db.expenditures.filter((record) => record.published).length}{" "}
-                    published spending records. Sample data only.
-                  </p>
-                </div>
-                <Link
-                  to="/transparency"
-                  className="mt-4 flex items-center justify-between border border-cream/40 bg-cream px-4 py-3 text-[13px] font-semibold text-ink transition hover:bg-paper"
+      {/* The ledger */}
+      <section className="bg-pine-700 text-white">
+        <div className="container-page section-space">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <div>
+              <p className="eyebrow !text-ember-300">The ledger — open to anyone</p>
+              <h2 className="mt-3 max-w-md text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
+                If we say it was bought, the line is in the book.
+              </h2>
+              <p className="mt-4 max-w-md text-[14.5px] leading-7 text-white/65">
+                Money in, things bought, things handed over — tied together so you can follow a
+                blanket from donation to doorstep. Demo records are labelled as demo records.
+                Nothing is rounded up to look better.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <ButtonLink to="/transparency" size="md" className="bg-white text-pine-700 hover:bg-cream">
+                  Read the ledger
+                </ButtonLink>
+                <ButtonLink
+                  to="/transparency#verification"
+                  variant="outline"
+                  size="md"
+                  className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10"
                 >
-                  Open the full transparency page
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                  Who's in charge, anyway?
+                </ButtonLink>
               </div>
+              <p className="mt-6 flex items-center gap-2 text-[12.5px] text-white/50">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
+                Demo organizer. Not verified — and we say so, right on the page it belongs on.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <p className="text-[15px] font-semibold text-white">So far, in the demo book</p>
+                <DemoBadge label="Demo records" className="border-white/15 bg-white/5 text-white/60" />
+              </div>
+              <dl className="divide-y divide-white/10">
+                {[
+                  { label: "Put in", value: formatCurrency(totals.contributions), tone: "text-white" },
+                  { label: "Spent (published)", value: `− ${formatCurrency(totals.expenditure)}`, tone: "text-white/70" },
+                  { label: "Still in the pot", value: formatCurrency(totals.remaining), tone: "text-ember-300" },
+                  { label: "Items handed out", value: totals.itemsDistributed.toLocaleString("en-US"), tone: "text-white/70" },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-4 py-3.5">
+                    <dt className="text-[13px] text-white/55">{row.label}</dt>
+                    <dd className={`font-mono text-[16px] font-semibold ${row.tone}`}>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between text-[11.5px] font-semibold">
+                  <span className="text-white/60">Share of money already turned into supplies</span>
+                  <span className="font-mono text-white">{allocation}%</span>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-ember-400" style={{ width: `${allocation}%` }} />
+                </div>
+                <p className="mt-2 text-[10.5px] leading-4 text-white/40">
+                  Worked out from {db.expenditures.filter((record) => record.published).length}{" "}
+                  published spending records. Sample data only.
+                </p>
+              </div>
+              <Link
+                to="/transparency"
+                className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3 text-[13px] font-semibold text-pine-700 transition hover:bg-cream"
+              >
+                Open the full transparency page
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Volunteers — pinned notes on a real noticeboard */}
-      <section className="pb-4">
+      {/* Volunteers */}
+      <section className="section-space">
         <div className="container-page">
-          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
             <div>
-              <p className="eyebrow">the noticeboard</p>
-              <h2 className="mt-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.01em] text-ink sm:text-[38px]">
+              <p className="eyebrow">The noticeboard</p>
+              <h2 className="mt-3 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[40px]">
                 It's mostly people, in the end.
               </h2>
               <p className="mt-4 max-w-lg text-[15px] leading-7 text-ink-600">
@@ -521,7 +462,7 @@ export function HomePage() {
                 of blankets and knowing which door to knock on. Here's the sort of thing volunteers
                 actually do — no experience needed, just turn up and be useful.
               </p>
-              <ul className="mt-6 space-y-3.5">
+              <ul className="mt-7 space-y-4">
                 {[
                   { icon: PackageCheck, title: "Deliveries", body: "Take a kit to an address, knock, done. The satisfying bit." },
                   { icon: ClipboardList, title: "Running a hub", body: "Keep the lists straight and the kettle on at a collection point." },
@@ -531,8 +472,8 @@ export function HomePage() {
                   const Icon = item.icon;
                   return (
                     <li key={item.title} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 -rotate-2 items-center justify-center rounded-md border-[1.5px] border-ink/25 bg-paper text-ember-700 shadow-paper">
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cream text-pine-700">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <p className="text-[14px] leading-6 text-ink-600">
                         <span className="font-semibold text-ink">{item.title}.</span> {item.body}
@@ -551,37 +492,37 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="relative border-[1.5px] border-ink/25 bg-cream/70 p-5 shadow-paper sm:p-6">
-              <span className="tape -top-3 left-1/2 w-32 -translate-x-1/2 -rotate-1" aria-hidden="true" />
-              <p className="font-hand text-[22px] font-semibold leading-none text-ink-600">
-                latest from the board <span className="text-[16px] text-ink-muted">(demo notes)</span>
-              </p>
+            <div className="rounded-2xl border border-sand bg-cream/50 p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <p className="text-[15px] font-semibold text-ink">Latest from the board</p>
+                <DemoBadge label="Demo notes" />
+              </div>
               <div className="mt-4 space-y-3">
                 {db.activity
                   .filter((item) => item.published)
                   .slice(0, 4)
-                  .map((item, i) => (
-                    <div
-                      key={item.id}
-                      className={"border border-ink/20 bg-paper p-3.5 shadow-paper " + noteTilt[i % noteTilt.length]}
-                    >
+                  .map((item) => (
+                    <div key={item.id} className="rounded-xl border border-sand bg-white p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-ember-700">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ember-600">
                           {item.action}
                         </p>
                         <DemoBadge label="Demo" className="py-0 text-[8.5px]" />
                       </div>
-                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-5 text-ink-600">{item.detail}</p>
+                      <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-5 text-ink-600">{item.detail}</p>
                     </div>
                   ))}
               </div>
-              <figure className="mt-4 rotate-[0.6deg] border border-ink/20 bg-amber-50 p-4 shadow-paper">
-                <blockquote className="font-hand text-[20px] leading-snug text-ink">
+              <figure className="mt-4 rounded-xl border border-sand bg-white p-4">
+                <blockquote className="text-[14.5px] leading-7 text-ink">
                   “I only signed up to drive, but the ledger is what kept me coming back. You can
                   literally see the blanket you paid for arrive.”
                 </blockquote>
-                <figcaption className="mt-2 text-[11px] font-semibold text-ink-muted">
-                  — a sample volunteer, in this demo. The real quotes will be messier.
+                <figcaption className="mt-3 flex items-center gap-2 text-[11px] font-semibold text-ink-muted">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-pine-100 text-[9px] font-bold text-pine-700">
+                    SV
+                  </span>
+                  A sample volunteer, in this demo. The real quotes will be messier.
                 </figcaption>
               </figure>
             </div>
@@ -590,28 +531,26 @@ export function HomePage() {
       </section>
 
       {/* Last word */}
-      <section className="container-page pb-16 pt-10 sm:pb-20">
-        <div className="border-t-2 border-dashed border-ink/30 pt-10 text-center">
-          <p className="font-hand text-[24px] font-semibold leading-none text-ember-600">
-            cold tonight?
-          </p>
-          <h2 className="mx-auto mt-2 max-w-xl font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.01em] text-ink sm:text-[40px]">
+      <section className="container-page pb-16 pt-4 sm:pb-20">
+        <div className="rounded-2xl border border-sand bg-cream/60 px-6 py-12 text-center sm:px-10 sm:py-14">
+          <p className="eyebrow justify-center">Cold tonight?</p>
+          <h2 className="mx-auto mt-3 max-w-xl text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[42px]">
             Ask now. Sort the rest tomorrow.
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-[15px] leading-7 text-ink-600">
             If you need help, ask — that's what it's for. If you can give a little, give a little.
             Either way, you'll be able to see what happened to it.
           </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink to="/request-help" variant="accent" size="lg">
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <ButtonLink to="/request-help" size="lg" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
               Request assistance
             </ButtonLink>
-            <ButtonLink to="/donate" variant="primary" size="lg">
+            <ButtonLink to="/donate" variant="outline" size="lg">
               Support a drive
             </ButtonLink>
           </div>
-          <p className="mt-5 font-hand text-[18px] text-ink-muted">
-            (still a demo, by the way — no real help or money moves through this site yet)
+          <p className="mt-5 text-[12px] text-ink-muted">
+            Still a demo, by the way — no real help or money moves through this site yet.
           </p>
         </div>
       </section>
@@ -643,7 +582,7 @@ export function HomePage() {
             support. We never guess at ad earnings, and campaign totals only ever count recorded
             contributions.
           </p>
-          <p className="border border-dashed border-ink/30 bg-amber-50 p-3 text-[12px] leading-5">
+          <p className="rounded-lg border border-sand bg-cream p-3 text-[12px] leading-5">
             Sponsored stuff always sits on its own, says “Sponsored” on the tin, and never affects
             who gets help.
           </p>

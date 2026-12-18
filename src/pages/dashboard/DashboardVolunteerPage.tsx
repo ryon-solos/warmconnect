@@ -15,7 +15,7 @@ import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { AVAILABILITY_OPTIONS, VOLUNTEER_ACTIVITIES, VOLUNTEER_STATUS_META } from "../../lib/constants";
 import type { VolunteerActivity } from "../../types";
-import { formatDate } from "../../lib/utils";
+import { formatDate, isPhone } from "../../lib/utils";
 import {
   Badge,
   Button,
@@ -58,7 +58,7 @@ export function DashboardVolunteerPage() {
     event.preventDefault();
     if (!record) return;
     const next: Record<string, string> = {};
-    if (form.phone.trim().length < 7) next.phone = "Add a phone number a coordinator can use.";
+    if (!isPhone(form.phone)) next.phone = "Add a valid phone number a coordinator can use.";
     if (form.location.trim().length < 3) next.location = "Add your city or neighbourhood.";
     if (!form.availability) next.availability = "Choose your availability.";
     if (!form.activity) next.activity = "Choose an activity.";
@@ -116,7 +116,7 @@ export function DashboardVolunteerPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-md bg-cream/40 p-4">
+                <div key={item.title} className="rounded-xl bg-cream/50 p-4">
                   <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
                   <p className="mt-2 text-[11.5px] font-semibold text-ink">{item.title}</p>
                   <p className="mt-0.5 text-[10px] leading-5 text-ink-muted">{item.body}</p>
@@ -132,7 +132,7 @@ export function DashboardVolunteerPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Application status</p>
-                  <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">{record.name}</h2>
+                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">{record.name}</h2>
                 </div>
                 <VolunteerStatusBadge status={record.status} />
               </div>
@@ -170,7 +170,7 @@ export function DashboardVolunteerPage() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Contact preferences</p>
-                  <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Keep your details fresh</h2>
+                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Keep your details fresh</h2>
                 </div>
                 <Badge tone="info">Editable</Badge>
               </div>
@@ -261,7 +261,7 @@ export function DashboardVolunteerPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Review journey</p>
-                <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">What happens after applying</h2>
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">What happens after applying</h2>
               </div>
               <Badge tone={record.status === "pending" ? "amber" : "success"}>
                 {record.status === "pending" ? "Awaiting review" : "Reviewed"}
@@ -275,11 +275,11 @@ export function DashboardVolunteerPage() {
               ].map((step) => {
                 const Icon = step.icon;
                 return (
-                  <li key={step.title} className="rounded-md border border-sand p-4">
+                  <li key={step.title} className="rounded-xl border border-sand p-4">
                     <span className={
                       step.done
-                        ? "flex h-8 w-8 items-center justify-center rounded-md bg-pine-100 text-pine-600"
-                        : "flex h-8 w-8 items-center justify-center rounded-md bg-cream text-ink-muted"
+                        ? "flex h-8 w-8 items-center justify-center rounded-lg bg-pine-100 text-pine-600"
+                        : "flex h-8 w-8 items-center justify-center rounded-lg bg-cream text-ink-muted"
                     }>
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>

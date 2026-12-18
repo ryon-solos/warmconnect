@@ -6,23 +6,20 @@ import { DemoBadge } from "../ui";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas lg:grid lg:grid-cols-[0.92fr_1.08fr]">
-      <aside className="relative hidden overflow-hidden bg-pine-700 p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div className="pointer-events-none absolute right-16 top-16 rotate-12 text-amber-200/30" aria-hidden="true">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <path d="M24 4v10M24 34v10M4 24h10M34 24h10M9.9 9.9l7 7M31.1 31.1l7 7M38.1 9.9l-7 7M16.9 31.1l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </div>
+    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[0.92fr_1.08fr]">
+      <aside className="relative hidden overflow-hidden bg-pine-700 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10"
+          aria-hidden="true"
+        />
 
         <div className="relative">
           <Link to="/" aria-label="WarmConnect home">
             <BrandMark inverted />
           </Link>
           <div className="mt-16 max-w-md">
-            <p className="-rotate-1 font-hand text-[24px] font-semibold leading-none text-amber-200">
-              together, winters are warmer
-            </p>
-            <h2 className="mt-4 font-display text-[42px] font-semibold leading-[1.05] tracking-[-0.01em] text-cream xl:text-[48px]">
+            <p className="eyebrow !text-ember-300">Together, winters are warmer</p>
+            <h2 className="mt-4 text-[42px] font-semibold leading-[1.05] tracking-[-0.035em] text-white xl:text-[48px]">
               No one should face winter alone.
             </h2>
             <p className="mt-4 text-[14px] leading-7 text-white/55">
@@ -31,7 +28,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="relative mt-12 max-w-md rotate-[0.4deg] rounded-lg border border-dashed border-white/35 bg-white/[0.04] p-5">
+        <div className="relative mt-12 max-w-md rounded-xl border border-white/10 bg-white/[0.05] p-5">
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80">
               <Sparkles className="h-3.5 w-3.5 text-ember-300" aria-hidden="true" />
@@ -74,7 +71,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </Link>
           <Link
             to="/"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[12px] font-semibold text-ink-muted transition hover:bg-white hover:text-ink"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-semibold text-ink-muted transition hover:bg-cream hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to public site
@@ -85,7 +82,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </main>
         <footer className="px-4 pb-6 text-center text-[10px] text-ink-muted sm:px-8">
           WarmConnect demo workspace · sample accounts and data ·{" "}
-          <Link to="/transparency#verification" className="underline decoration-sand underline-offset-2 hover:text-ink">
+          <Link to="/transparency#verification" className="underline underline-offset-2 hover:text-ink">
             how this demo works
           </Link>
         </footer>

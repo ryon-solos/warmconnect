@@ -1,11 +1,11 @@
 import { initials, cn } from "../../lib/utils";
 
 const palettes = [
-  "bg-[#E8DED0] text-[#6B5132]",
-  "bg-[#DDE8EF] text-[#335C72]",
-  "bg-[#F3DDD3] text-[#8C4A2E]",
-  "bg-[#DCE8DF] text-[#35604A]",
-  "bg-[#E6DFEE] text-[#594872]",
+  "bg-[#EEF1EC] text-[#3F5A48]",
+  "bg-[#E9EFF3] text-[#3B5B6E]",
+  "bg-[#F5EDE4] text-[#7A5738]",
+  "bg-[#E7F1EA] text-[#2F6349]",
+  "bg-[#EEEAF3] text-[#5A4C6E]",
 ];
 
 export function Avatar({

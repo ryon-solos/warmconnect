@@ -132,7 +132,7 @@ export function DashboardSettingsPage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Profile</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Personal details</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Personal details</h2>
             </div>
             <Avatar name={currentUser.name} size="md" />
           </div>
@@ -259,11 +259,11 @@ export function DashboardSettingsPage() {
               accounts to sign back in afterwards.
             </p>
           </div>
-          <ResetDemo className="shrink-0 rounded-md border border-sand bg-white px-4 py-2.5 text-[11.5px] font-semibold text-ink shadow-soft transition hover:border-ink/20" />
+          <ResetDemo className="shrink-0 rounded-full border border-sand bg-white px-4 py-2.5 text-[11.5px] font-semibold text-ink shadow-soft transition hover:border-ink/20" />
         </div>
       </Card>
 
-      <div className="rounded-md border border-sand bg-white/50 p-4 text-[10px] leading-5 text-ink-muted">
+      <div className="rounded-xl border border-sand bg-cream/50 p-4 text-[10px] leading-5 text-ink-muted">
         Need to reach a person? In a live service you could contact the relief team at{" "}
         <span className="inline-flex items-center gap-1 font-medium text-ink-600">
           <Phone className="h-3 w-3" aria-hidden="true" /> +1 (503) 555-0142

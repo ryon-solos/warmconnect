@@ -81,7 +81,7 @@ export function LoginPage() {
         <DemoBadge label="Demo sign-in" />
         <span className="text-[10.5px] text-ink-muted">Use one of the sample accounts below.</span>
       </div>
-      <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+      <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
         Welcome back.
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
@@ -141,7 +141,7 @@ export function LoginPage() {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-ink-muted">Demo passwords are intentionally public.</span>
-          <Link to="/register" className="text-[11.5px] font-semibold text-ember-600 hover:text-ember-700">
+          <Link to="/register" className="text-[11.5px] font-semibold text-pine-700 hover:text-pine-600">
             Need an account?
           </Link>
         </div>
@@ -169,9 +169,9 @@ export function LoginPage() {
               key={account.email}
               type="button"
               onClick={() => fillDemo(account.email)}
-              className={`w-full rounded-md border p-3 text-left transition ${
+              className={`w-full rounded-xl border p-3 text-left transition ${
                 quickFilled === account.email
-                  ? "border-ember-300 bg-ember-50/60 ring-1 ring-ember-200"
+                  ? "border-pine-600 bg-pine-100/40 ring-1 ring-pine-600/20"
                   : "border-sand bg-white hover:border-ink/20 hover:bg-cream/30"
               }`}
             >
@@ -183,8 +183,8 @@ export function LoginPage() {
                   <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{account.email}</p>
                   <p className="mt-1 text-[10px] leading-4 text-ink-muted/80">{account.description}</p>
                 </div>
-                <span className={`mt-0.5 shrink-0 rounded-md px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
-                  quickFilled === account.email ? "bg-ember-500 text-white" : "bg-cream text-ink-muted"
+                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
+                  quickFilled === account.email ? "bg-pine-700 text-white" : "bg-cream text-ink-muted"
                 }`}>
                   {quickFilled === account.email ? "Filled" : "Use"}
                 </span>
@@ -207,7 +207,7 @@ export function LoginPage() {
 
       <p className="mt-6 text-center text-[11px] text-ink-muted">
         New here?{" "}
-        <Link to="/register" className="font-semibold text-ember-600 hover:text-ember-700">
+        <Link to="/register" className="font-semibold text-pine-700 hover:text-pine-600">
           Create a community account
         </Link>
       </p>

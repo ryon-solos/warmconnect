@@ -70,7 +70,10 @@ export function isEmail(value: string): boolean {
 }
 
 export function isPhone(value: string): boolean {
-  return /^[+()\d\s-]{7,22}$/.test(value.trim());
+  const trimmed = value.trim();
+  // Basic validation: allow +, digits, spaces, hyphens, parentheses. Must have at least 7 digits.
+  const digitCount = (trimmed.match(/\d/g) || []).length;
+  return /^[+\d\s()-]{7,25}$/.test(trimmed) && digitCount >= 7 && digitCount <= 15;
 }
 
 export function normalizeEmail(value: string): string {

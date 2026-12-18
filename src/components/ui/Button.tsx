@@ -6,16 +6,13 @@ import { cn } from "../../lib/utils";
 export type ButtonVariant = "primary" | "accent" | "outline" | "ghost" | "subtle" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
-const pressable =
-  "border-[1.5px] shadow-hard-sm transition-transform duration-100 hover:-translate-y-px hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none";
-
 const variants: Record<ButtonVariant, string> = {
-  primary: `${pressable} border-ink bg-ink text-paper hover:bg-ink-700`,
-  accent: `${pressable} border-ink bg-ember-500 text-white hover:bg-ember-600`,
-  outline: `${pressable} border-ink bg-paper text-ink hover:bg-amber-50`,
-  ghost: "border-[1.5px] border-transparent text-ink underline decoration-dotted decoration-ink/40 underline-offset-4 hover:decoration-ink",
-  subtle: `${pressable} border-ink/30 bg-cream text-ink hover:bg-sand`,
-  danger: `${pressable} border-ink bg-[#B23A26] text-white hover:bg-[#992F1E]`,
+  primary: "border border-transparent bg-pine-700 text-white hover:bg-pine-600",
+  accent: "border border-transparent bg-pine-700 text-white hover:bg-pine-600",
+  outline: "border border-sand bg-white text-ink hover:border-ink/25 hover:bg-cream",
+  ghost: "border border-transparent text-ink hover:bg-cream",
+  subtle: "border border-transparent bg-cream text-ink hover:bg-sand/60",
+  danger: "border border-transparent bg-[#B42318] text-white hover:bg-[#99201A]",
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -36,7 +33,7 @@ export function buttonStyles({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none",
+    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     fullWidth && "w-full",

@@ -62,7 +62,7 @@ export function RegisterPage() {
         <DemoBadge label="Demo registration" />
         <span className="text-[10.5px] text-ink-muted">Stored only in this browser.</span>
       </div>
-      <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+      <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
         Make an account — takes a minute.
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
@@ -132,7 +132,7 @@ export function RegisterPage() {
               {[1, 2, 3].map((level) => (
                 <span
                   key={level}
-                  className={`h-1 flex-1 rounded-md ${strength >= level ? (strength === 3 ? "bg-pine-500" : "bg-ember-400") : "bg-sand"}`}
+                  className={`h-1 flex-1 rounded-full ${strength >= level ? (strength === 3 ? "bg-pine-600" : "bg-ember-400") : "bg-sand"}`}
                 />
               ))}
               <span className="ml-1 text-[9.5px] font-medium text-ink-muted">
@@ -182,7 +182,7 @@ export function RegisterPage() {
 
       <p className="mt-6 text-center text-[11px] text-ink-muted">
         Already have an account?{" "}
-        <Link to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-ember-600 hover:text-ember-700">
+        <Link to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-pine-700 hover:text-pine-600">
           Sign in
         </Link>
       </p>

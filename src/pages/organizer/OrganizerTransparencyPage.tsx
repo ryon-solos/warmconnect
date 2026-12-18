@@ -140,12 +140,12 @@ export function OrganizerTransparencyPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Organization verification</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">{db.organization.name}</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">{db.organization.name}</h2>
             </div>
             <Badge tone={verification.tone}>{verification.label}</Badge>
           </div>
           <p className="mt-3 text-[11px] leading-5 text-ink-muted">{verification.description}</p>
-          <div className="mt-4 grid gap-3 rounded-md border border-sand bg-cream/30 p-4 text-[10.5px] sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 rounded-xl border border-sand bg-cream/40 p-4 text-[10.5px] sm:grid-cols-2">
             <div>
               <p className="text-[9px] uppercase tracking-wide text-ink-muted">Location</p>
               <p className="mt-0.5 font-medium text-ink">{db.organization.location}</p>
@@ -176,7 +176,7 @@ export function OrganizerTransparencyPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Publication checklist</p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Before you go public</h2>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Before you go public</h2>
             </div>
             <FileCheck2 className="h-5 w-5 text-ember-500" aria-hidden="true" />
           </div>
@@ -226,7 +226,7 @@ export function OrganizerTransparencyPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand px-5 py-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Records awaiting review</p>
-            <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Publication queue</h2>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Publication queue</h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -234,7 +234,7 @@ export function OrganizerTransparencyPage() {
               onClick={() => setTab("expenditure")}
               className={
                 tab === "expenditure"
-                  ? "rounded-md bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
+                  ? "rounded-full bg-pine-700 px-3 py-1.5 text-[10.5px] font-semibold text-white"
                   : "rounded-md border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
               }
             >
@@ -245,7 +245,7 @@ export function OrganizerTransparencyPage() {
               onClick={() => setTab("distributions")}
               className={
                 tab === "distributions"
-                  ? "rounded-md bg-ink px-3 py-1.5 text-[10.5px] font-semibold text-cream"
+                  ? "rounded-full bg-pine-700 px-3 py-1.5 text-[10.5px] font-semibold text-white"
                   : "rounded-md border border-sand px-3 py-1.5 text-[10.5px] font-semibold text-ink"
               }
             >
@@ -334,7 +334,7 @@ export function OrganizerTransparencyPage() {
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sand px-5 py-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Full trace</p>
-            <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">Audit trail</h2>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Audit trail</h2>
             <p className="mt-1 text-[10px] text-ink-muted">Every organizer action is recorded. Public entries also appear on the transparency page.</p>
           </div>
           <Button variant="outline" size="sm" onClick={exportPublishedLedger} leadingIcon={<Download className="h-3.5 w-3.5" />}>
@@ -385,7 +385,7 @@ export function OrganizerTransparencyPage() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.to} to={item.to} className="group rounded-md border border-sand bg-white p-4 shadow-soft transition hover:border-ink/20">
+            <Link key={item.to} to={item.to} className="group rounded-xl2 border border-sand bg-white p-4 transition hover:border-ink/20">
               <Icon className="h-4 w-4 text-ember-500" aria-hidden="true" />
               <p className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-ink group-hover:text-ember-600">
                 {item.title} <ArrowRight className="h-3 w-3" aria-hidden="true" />

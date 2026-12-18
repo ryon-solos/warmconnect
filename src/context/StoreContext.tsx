@@ -29,6 +29,7 @@ import type {
 import { hashPassword } from "../lib/hash";
 import { createDemoDatabase } from "../lib/seed";
 import { loadDatabase, saveDatabase } from "../lib/storage";
+import { clearCheckoutDraft } from "../lib/checkoutDraft";
 import {
   generateId,
   generateReference,
@@ -402,8 +403,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const email = normalizeEmail(input.donorEmail);
     if (name.length < 2) return { ok: false, error: "Please enter a donor name." };
     if (!isEmail(email)) return { ok: false, error: "Please enter a valid email address." };
-    if (input.type === "monetary" && (!Number.isFinite(input.amount) || input.amount < 1)) {
-      return { ok: false, error: "Enter a contribution amount of at least $1." };
+    if (input.type === "monetary" && (!Number.isFinite(input.amount) || input.amount < 5)) {
+      return { ok: false, error: "Enter a contribution amount of at least $5." };
     }
     const items = (input.items ?? []).filter((item) => item.name.trim() && item.quantity > 0);
     if (input.type === "items" && items.length === 0) {
@@ -830,6 +831,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   function resetDemoData() {
+    clearCheckoutDraft();
     setDb(createDemoDatabase());
   }
 

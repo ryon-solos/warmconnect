@@ -145,7 +145,7 @@ export function OrganizerVolunteersPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name, city or skill"
               aria-label="Search volunteers"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <Select label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | VolunteerStatus)}>
@@ -171,7 +171,7 @@ export function OrganizerVolunteersPage() {
           description="Clear the filters, or share the public volunteer page to invite more help."
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-2xl border border-sand bg-white">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[940px]">
               <thead>
@@ -241,7 +241,7 @@ export function OrganizerVolunteersPage() {
               <Badge>{selected.availability}</Badge>
             </div>
 
-            <div className="grid gap-3 rounded-md border border-sand bg-cream/40 p-4 text-[11px] sm:grid-cols-2">
+            <div className="grid gap-3 rounded-xl border border-sand bg-cream/50 p-4 text-[11px] sm:grid-cols-2">
               <p className="flex items-center gap-1.5 text-ink-600"><Mail className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.email}</p>
               <p className="flex items-center gap-1.5 text-ink-600"><Phone className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.phone}</p>
               <p className="flex items-center gap-1.5 text-ink-600"><MapPin className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> {selected.location}</p>
@@ -266,7 +266,7 @@ export function OrganizerVolunteersPage() {
                     disabled={selected.status === status}
                     className={
                       selected.status === status
-                        ? "cursor-default rounded-xl border border-ink bg-ink px-3 py-2 text-[10.5px] font-semibold text-cream"
+                        ? "cursor-default rounded-xl border border-pine-700 bg-pine-700 px-3 py-2 text-[10.5px] font-semibold text-white"
                         : "rounded-xl border border-sand bg-white px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:border-ink/20"
                     }
                   >

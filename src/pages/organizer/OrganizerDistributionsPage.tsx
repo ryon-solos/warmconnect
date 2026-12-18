@@ -253,7 +253,7 @@ export function OrganizerDistributionsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search reference, location, item or person"
               aria-label="Search distributions"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <Select label="Verification" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Distribution["status"])}>
@@ -278,7 +278,7 @@ export function OrganizerDistributionsPage() {
           action={<Button onClick={openRecord}>Record distribution</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-2xl border border-sand bg-white">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[980px]">
               <thead>

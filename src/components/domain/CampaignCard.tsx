@@ -14,7 +14,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   const status = CAMPAIGN_STATUS_META[campaign.status];
 
   return (
-    <article className="group flex h-full -rotate-[0.25deg] flex-col overflow-hidden rounded-lg border-[1.5px] border-ink/25 bg-paper shadow-paper transition duration-200 hover:-translate-y-0.5 hover:rotate-0 hover:shadow-hard">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl2 border border-sand bg-white transition duration-200 hover:border-pine-600/25 hover:shadow-soft">
       <div className="relative">
         <CampaignArt campaign={campaign} />
         <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
@@ -22,23 +22,23 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
             {status.label}
           </Badge>
         </div>
-        <div className="absolute right-3.5 top-3.5">
+        <div className="absolute right-4 top-4">
           <DemoBadge label="Demo" />
         </div>
-        <span className="absolute bottom-2.5 right-3 rounded-sm border border-ink/30 bg-paper px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-ink">
+        <span className="absolute bottom-3 left-4 rounded-full border border-sand bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-ink-600 backdrop-blur">
           {CAMPAIGN_CATEGORY_LABELS[campaign.category]}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-1.5 font-hand text-[17px] font-semibold leading-none text-ember-700">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
           <MapPin className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
           {campaign.location}
         </div>
-        <h3 className="mt-1.5 font-display text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink">
+        <h3 className="mt-2 text-[19px] font-semibold leading-[1.3] tracking-[-0.02em] text-ink">
           <Link
             to={`/campaigns/${campaign.id}`}
-            className="transition hover:text-ember-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400 focus-visible:ring-offset-2"
+            className="transition hover:text-pine-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 focus-visible:ring-offset-2"
           >
             {campaign.title}
           </Link>
@@ -47,15 +47,15 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
           {truncate(campaign.description, 132)}
         </p>
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-5">
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
             <p className="text-[13px] font-semibold text-ink">
               {formatCurrency(stats.raised)}
               <span className="ml-1 font-normal text-ink-muted">of {formatCurrency(campaign.targetAmount)}</span>
             </p>
-            <span className="font-mono text-[11px] font-semibold text-ink-muted">{stats.progress}%</span>
+            <span className="text-[11px] font-semibold text-ink-muted">{stats.progress}%</span>
           </div>
-          <Progress value={stats.progress} tone="ember" />
+          <Progress value={stats.progress} tone="pine" />
           <div className="mt-2 flex items-center justify-between text-[11px] text-ink-muted">
             <span className="inline-flex items-center gap-1">
               <Users className="h-3 w-3" aria-hidden="true" />

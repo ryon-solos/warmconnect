@@ -105,8 +105,8 @@ export function DashboardRequestsPage() {
           ["Fulfilled", countByStatus("fulfilled")],
           ["Total submitted", myRequests.length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-md border border-sand bg-white px-4 py-3 shadow-soft">
-            <p className="font-display text-[22px] font-semibold leading-none text-ink">{value}</p>
+          <div key={label} className="rounded-xl2 border border-sand bg-white px-4 py-3">
+            <p className="text-[22px] font-semibold leading-none text-ink">{value}</p>
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{label}</p>
           </div>
         ))}
@@ -122,7 +122,7 @@ export function DashboardRequestsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by request ID, city or description"
               aria-label="Search requests"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <div className="sm:w-56">
@@ -214,7 +214,7 @@ export function DashboardRequestsPage() {
                 <div className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
                   <p className="text-[11px] leading-5 text-ink-600">
-                    {request.timeline[request.timeline.length - 1]?.note}
+                    {request.timeline.filter((entry) => entry.status !== "note").slice(-1)[0]?.note ?? "No updates yet"}
                   </p>
                 </div>
               </div>
@@ -271,7 +271,7 @@ function RequestDetail({ request }: { request: AssistanceRequest }) {
         <span className="text-[10.5px] text-ink-muted">Submitted {formatDateTime(request.createdAt)}</span>
       </div>
 
-      <div className="rounded-md border border-sand bg-cream/40 p-4">
+      <div className="rounded-xl border border-sand bg-cream/50 p-4">
         <RequestProgress request={request} />
         <p className="mt-3 border-t border-sand pt-3 text-[11px] leading-5 text-ink-muted">
           {REQUEST_STATUS_META[request.status].description}

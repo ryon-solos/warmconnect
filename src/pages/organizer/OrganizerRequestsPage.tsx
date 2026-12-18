@@ -210,8 +210,8 @@ export function OrganizerRequestsPage() {
           ["Fulfilled", db.requests.filter((request) => request.status === "fulfilled").length],
           ["Declined", db.requests.filter((request) => request.status === "declined").length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-md border border-sand bg-white px-4 py-3 shadow-soft">
-            <p className="font-display text-[22px] font-semibold leading-none text-ink">{value}</p>
+          <div key={label} className="rounded-xl2 border border-sand bg-white px-4 py-3">
+            <p className="text-[22px] font-semibold leading-none text-ink">{value}</p>
             <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.07em] text-ink-muted">{label}</p>
           </div>
         ))}
@@ -227,7 +227,7 @@ export function OrganizerRequestsPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search ID, name, city or category"
               aria-label="Search requests"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ember-400 focus:ring-4 focus:ring-ember-500/10"
+              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
             />
           </div>
           <Select label="Status" value={status} onChange={(event) => setStatus(event.target.value as "all" | RequestStatus)}>
@@ -268,7 +268,7 @@ export function OrganizerRequestsPage() {
           action={<Button variant="outline" onClick={() => { setQuery(""); setStatus("all"); setUrgency("all"); }}>Clear filters</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+        <div className="overflow-hidden rounded-xl2 border border-sand bg-white">
           <div className="overflow-x-auto">
             <table className="table-shell min-w-[900px]">
               <thead>
@@ -365,11 +365,11 @@ export function OrganizerRequestsPage() {
                 {selected.assignedVolunteerId ? <Badge tone="info">Volunteer assigned</Badge> : null}
               </div>
 
-              <div className="rounded-md border border-sand bg-cream/30 p-4">
+              <div className="rounded-xl border border-sand bg-cream/40 p-4">
                 <RequestProgress request={selected} />
               </div>
 
-              <div className="rounded-md border border-sand p-4">
+              <div className="rounded-xl border border-sand p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Resident</p>
@@ -384,7 +384,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-3 rounded-md border border-sand p-4">
+              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-sand p-4">
                 <RequestMetaItem
                   label="Requested"
                   value={ASSISTANCE_CATEGORIES.filter((category) => selected.categories.includes(category.value))
@@ -415,7 +415,7 @@ export function OrganizerRequestsPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Internal notes ({selected.internalNotes.length})</p>
                 <div className="mt-2 space-y-2">
                   {selected.internalNotes.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sand p-3 text-[10.5px] text-ink-muted">No internal notes yet.</p>
+                    <p className="rounded-xl border border-sand bg-cream/60 p-3 text-[10.5px] text-ink-muted">No internal notes yet.</p>
                   ) : (
                     selected.internalNotes.map((note) => (
                       <div key={note.at + note.by} className="rounded-xl border border-sand bg-cream/30 p-3">
@@ -429,7 +429,7 @@ export function OrganizerRequestsPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="rounded-md border border-sand bg-white p-4">
+              <div className="rounded-xl border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <UserCheck className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Update status
                 </p>
@@ -455,7 +455,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <div className="rounded-md border border-sand bg-white p-4">
+              <div className="rounded-xl border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <Users className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Assign a volunteer
                 </p>
@@ -482,7 +482,7 @@ export function OrganizerRequestsPage() {
                 </div>
               </div>
 
-              <div className="rounded-md border border-sand bg-white p-4">
+              <div className="rounded-xl border border-sand bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink">
                   <MessageSquare className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" /> Add internal note
                 </p>
@@ -503,7 +503,7 @@ export function OrganizerRequestsPage() {
                 </Button>
               </div>
 
-              <div className="rounded-md border border-ice-100 bg-ice-50/40 p-3.5">
+              <div className="rounded-xl border border-sand bg-cream/60 p-3.5">
                 <p className="flex items-start gap-1.5 text-[9.5px] leading-4 text-ink-muted">
                   <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                   Status and assignment changes append to the request timeline. Internal notes do not.

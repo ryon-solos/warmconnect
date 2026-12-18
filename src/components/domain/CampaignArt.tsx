@@ -2,16 +2,16 @@ import { Flame, Footprints, Gift, Layers, Shirt, Snowflake } from "lucide-react"
 import type { Campaign, CampaignCategory } from "../../types";
 import { cn } from "../../lib/utils";
 
-// Muted, print-like cover colours (no glows, no glass tiles).
+// Calm, modern cover colours.
 const covers: Record<
   Campaign["cover"],
   { bg: string; stripe: string; ink: string; icon: typeof Layers }
 > = {
-  blanket: { bg: "#E3E7DC", stripe: "#C9D2B8", ink: "#3C4A3A", icon: Layers },
-  coat: { bg: "#EFE3D3", stripe: "#DEC7A8", ink: "#6B4635", icon: Shirt },
-  heating: { bg: "#F3E2CF", stripe: "#E8C49C", ink: "#7A4528", icon: Flame },
-  boots: { bg: "#E0E7DD", stripe: "#BFD0B6", ink: "#38584A", icon: Footprints },
-  kits: { bg: "#EAE4DA", stripe: "#D5C6AC", ink: "#5A4A32", icon: Gift },
+  blanket: { bg: "#EDF2EC", stripe: "#D8E4D6", ink: "#3F5A48", icon: Layers },
+  coat: { bg: "#F4EEE5", stripe: "#E6D8C4", ink: "#6B4E38", icon: Shirt },
+  heating: { bg: "#F7EDE1", stripe: "#EBD5BB", ink: "#8A5A2E", icon: Flame },
+  boots: { bg: "#EAF1EE", stripe: "#CFE0D8", ink: "#35604C", icon: Footprints },
+  kits: { bg: "#F2F0EA", stripe: "#E0DCCF", ink: "#5C5643", icon: Gift },
 };
 
 const categoryIcons: Record<CampaignCategory, typeof Layers> = {
@@ -37,42 +37,31 @@ export function CampaignArt({
 
   return (
     <div
-      className={cn("relative overflow-hidden border-b-[1.5px] border-ink/20", compact ? "h-full w-full border-b-0" : "h-36", className)}
+      className={cn("relative overflow-hidden", compact ? "h-full w-full" : "h-40", className)}
       style={{ backgroundColor: cover.bg }}
       aria-hidden="true"
     >
-      {/* Diagonal print stripes along the top, like an old handbill. */}
       <div
-        className="absolute inset-x-0 top-0 h-3.5 opacity-70"
-        style={{
-          backgroundImage: `repeating-linear-gradient(-45deg, ${cover.stripe} 0 8px, transparent 8px 16px)`,
-        }}
+        className="absolute -right-10 -top-12 h-44 w-44 rounded-full opacity-70"
+        style={{ backgroundColor: cover.stripe }}
       />
-      {/* A big sketchy icon, printed off-centre. */}
-      <Icon
-        className={cn(
-          "absolute bottom-4 right-6 -rotate-3 opacity-60",
-          compact ? "h-16 w-16" : "h-24 w-24",
-        )}
-        style={{ color: cover.ink }}
-        strokeWidth={1.1}
+      <div
+        className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full border opacity-40"
+        style={{ borderColor: cover.ink }}
       />
-      <svg viewBox="0 0 400 180" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <g stroke={cover.ink} strokeOpacity="0.35" strokeWidth="1.6" fill="none" strokeLinecap="round">
-          <path d="M-10 158c50-26 104-24 152 0s100 24 148 2 84-18 120-8" strokeDasharray="1 7" />
-        </g>
-        <g fill="#FFFFFF" fillOpacity="0.75">
-          <circle cx="46" cy="52" r="2.4" />
-          <circle cx="96" cy="80" r="1.8" />
-          <circle cx="182" cy="44" r="2.2" />
-          <circle cx="238" cy="84" r="1.6" />
-        </g>
-      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span
+          className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/60 backdrop-blur-sm"
+          style={{ color: cover.ink }}
+        >
+          <Icon className={compact ? "h-7 w-7" : "h-8 w-8"} strokeWidth={1.5} />
+        </span>
+      </div>
       <span
-        className="absolute bottom-2.5 left-3.5 font-mono text-[9px] font-semibold uppercase tracking-[0.18em]"
+        className="absolute left-4 top-4 text-[9.5px] font-semibold uppercase tracking-[0.16em]"
         style={{ color: cover.ink, opacity: 0.65 }}
       >
-        winter appeal · demo flyer
+        Warmth drive
       </span>
     </div>
   );

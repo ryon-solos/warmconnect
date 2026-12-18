@@ -25,8 +25,8 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
-        <h2 className="text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.01em] text-ink sm:text-[38px]">
+        {eyebrow ? <p className="eyebrow mb-2.5">{eyebrow}</p> : null}
+        <h2 className="text-balance text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[38px]">
           {title}
         </h2>
         {description ? (

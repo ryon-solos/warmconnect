@@ -1,9 +1,6 @@
 import { cn } from "../../lib/utils";
 
-/**
- * Hand-drawn-feeling mark: a little house with a warm sun for a door,
- * stamped onto a slightly askew square. Deliberately not a perfect logo grid.
- */
+/** Flat, modern mark: rounded forest tile with a simple house glyph. */
 export function BrandMark({
   className,
   showWordmark = true,
@@ -17,12 +14,12 @@ export function BrandMark({
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         className={cn(
-          "flex h-9 w-9 -rotate-3 items-center justify-center rounded-[5px] border-2 shadow-hard-sm",
-          inverted ? "border-cream bg-cream text-ink" : "border-ink bg-ember-500 text-paper",
+          "flex h-9 w-9 items-center justify-center rounded-lg",
+          inverted ? "bg-white text-pine-700" : "bg-pine-700 text-white",
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 32 32" className="h-[24px] w-[24px]" fill="none">
+        <svg viewBox="0 0 32 32" className="h-[21px] w-[21px]" fill="none">
           <path
             d="M7 15.5 16 7l9 8.5"
             stroke="currentColor"
@@ -43,12 +40,12 @@ export function BrandMark({
       {showWordmark ? (
         <span
           className={cn(
-            "font-display text-[22px] font-bold tracking-[-0.01em]",
-            inverted ? "text-cream" : "text-ink",
+            "text-[21px] font-bold tracking-[-0.035em]",
+            inverted ? "text-white" : "text-ink",
           )}
         >
           Warm
-          <span className={cn("italic", inverted ? "text-amber-200" : "text-ember-600")}>Connect</span>
+          <span className={inverted ? "text-white/80" : "text-pine-700"}>Connect</span>
         </span>
       ) : null}
     </span>

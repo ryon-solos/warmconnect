@@ -91,7 +91,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
           type="button"
           onClick={() => setMobileOpen(false)}
           className={cn(
-            "rounded-md p-2 lg:hidden",
+            "rounded-lg p-2 lg:hidden",
             organizer ? "text-white/60 hover:bg-white/10" : "text-ink-muted hover:bg-cream",
           )}
           aria-label="Close dashboard menu"
@@ -100,11 +100,11 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         </button>
       </div>
 
-      <div className={cn("mx-4 mt-5 rounded-md p-3.5", organizer ? "border border-dashed border-white/30" : "border border-dashed border-ink/30 bg-amber-50")}>
+      <div className={cn("mx-4 mt-5 rounded-xl p-3.5", organizer ? "border border-white/10 bg-white/5" : "border border-sand bg-cream")}>
         <div className="flex items-center gap-2.5">
           <Avatar name={currentUser?.name ?? "Guest"} size="sm" />
           <div className="min-w-0">
-            <p className={cn("truncate text-[13px] font-semibold", organizer ? "text-cream" : "text-ink")}>
+            <p className={cn("truncate text-[13px] font-semibold", organizer ? "text-white" : "text-ink")}>
               {currentUser?.name}
             </p>
             <p className={cn("truncate text-[10.5px]", organizer ? "text-white/45" : "text-ink-muted")}>
@@ -136,15 +136,15 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium transition",
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition",
                   organizer
                     ? isActive
-                      ? "bg-paper font-semibold text-ink shadow-[inset_4px_0_0_#BC4E26]"
-                      : "text-white/65 hover:bg-white/[0.06] hover:text-white"
+                      ? "bg-white font-semibold text-pine-700"
+                      : "text-white/65 hover:bg-white/[0.07] hover:text-white"
                     : isActive
-                      ? "bg-amber-100 font-semibold text-ink shadow-[inset_4px_0_0_#BC4E26]"
-                      : "text-ink-600 hover:bg-white/60 hover:text-ink",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400",
+                      ? "bg-cream font-semibold text-pine-700"
+                      : "text-ink-600 hover:bg-cream/70 hover:text-ink",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30",
                 )
               }
             >
@@ -153,7 +153,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               {badge > 0 ? (
                 <span
                   className={cn(
-                    "rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                     organizer ? "bg-ember-500 text-white" : "bg-ember-100 text-ember-700",
                   )}
                 >
@@ -169,10 +169,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         {isOrganizer && !organizer ? (
           <Link
             to="/organizer"
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] font-medium transition",
-              "text-ember-600 hover:bg-ember-50",
-            )}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-pine-700 transition hover:bg-cream"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Organizer workspace
@@ -181,7 +178,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         {isOrganizer && organizer ? (
           <Link
             to="/dashboard"
-            className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-white/65 transition hover:bg-white/[0.07] hover:text-white"
           >
             <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
             My personal dashboard
@@ -190,8 +187,8 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         <Link
           to="/"
           className={cn(
-            "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] font-medium transition",
-            organizer ? "text-white/65 hover:bg-white/[0.06] hover:text-white" : "text-ink-600 hover:bg-cream",
+            "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
+            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
           )}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -201,8 +198,8 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
           type="button"
           onClick={handleLogout}
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] font-medium transition",
-            organizer ? "text-white/65 hover:bg-white/[0.06] hover:text-white" : "text-ink-600 hover:bg-cream",
+            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
+            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
           )}
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -222,7 +219,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         <aside
           className={cn(
             "sticky top-0 hidden h-[calc(100vh-36px)] w-[258px] shrink-0 flex-col border-r lg:flex",
-            organizer ? "border-ink bg-pine-700" : "border-r-2 border-ink/70 bg-paper",
+            organizer ? "border-white/10 bg-pine-700" : "border-sand bg-white",
           )}
         >
           {SidebarContent}
@@ -232,14 +229,14 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
           <div className="fixed inset-0 z-[60] lg:hidden">
             <button
               type="button"
-              className="absolute inset-0 bg-ink/45"
+              className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
             />
             <aside
               className={cn(
-                "relative flex h-full w-[286px] flex-col overflow-y-auto rounded-r-xl border-r-2 border-ink shadow-lift animate-fade-in",
-                organizer ? "bg-pine-700" : "bg-paper",
+                "relative flex h-full w-[286px] flex-col overflow-y-auto rounded-r-2xl border-r border-sand shadow-lift animate-fade-in",
+                organizer ? "border-white/10 bg-pine-700" : "bg-white",
               )}
             >
               {SidebarContent}
@@ -248,12 +245,12 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         ) : null}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b-2 border-ink/70 bg-paper px-4 sm:px-6 lg:px-8 lg:hidden">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-sand bg-white px-4 sm:px-6 lg:hidden">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-md border-[1.5px] border-ink bg-paper text-ink shadow-hard-sm"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-sand bg-white text-ink transition hover:bg-cream"
                 aria-label="Open dashboard menu"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
@@ -267,7 +264,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
             <Outlet />
           </main>
 
-          <footer className="border-t border-sand/60 px-4 py-4 text-center text-[10.5px] text-ink-muted sm:px-6">
+          <footer className="border-t border-sand px-4 py-4 text-center text-[10.5px] text-ink-muted sm:px-6">
             WarmConnect demo workspace · You are signed in as{" "}
             <span className="font-semibold text-ink-600">{currentUser?.role}</span> · All data is local
             and fictional.

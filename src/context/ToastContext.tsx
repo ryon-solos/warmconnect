@@ -29,15 +29,15 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const toneStyles: Record<ToastTone, string> = {
-  success: "border-ink bg-paper text-ink",
-  error: "border-ink bg-[#FDF3EC] text-ink",
-  info: "border-ink bg-amber-50 text-ink",
+  success: "border-sand bg-white text-ink",
+  error: "border-[#F3CBC5] bg-[#FDF6F5] text-ink",
+  info: "border-sand bg-cream text-ink",
 };
 
 const iconStyles: Record<ToastTone, string> = {
-  success: "bg-pine-100 text-pine-600",
-  error: "bg-[#FBE9E7] text-[#B42318]",
-  info: "bg-ice-100 text-ice-600",
+  success: "bg-[#E7F3EC] text-[#1F7A4D]",
+  error: "bg-[#FBEDEA] text-[#A32A1C]",
+  info: "bg-white text-ink-600",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -91,12 +91,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                "pointer-events-auto flex w-full max-w-sm -rotate-[0.4deg] items-start gap-3 rounded-lg border-2 p-4 pr-3 shadow-lift animate-fade-up",
+                "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border p-4 pr-3 shadow-lift animate-fade-up",
                 toneStyles[item.tone],
               )}
               role={item.tone === "error" ? "alert" : "status"}
             >
-              <span className={cn("mt-0.5 rounded-md border border-ink/20 p-1.5", iconStyles[item.tone])}>
+              <span className={cn("mt-0.5 rounded-lg p-1.5", iconStyles[item.tone])}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="rounded-md p-1 text-ink-muted transition hover:bg-cream hover:text-ink"
+                className="rounded-full p-1 text-ink-muted transition hover:bg-cream hover:text-ink"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" aria-hidden="true" />

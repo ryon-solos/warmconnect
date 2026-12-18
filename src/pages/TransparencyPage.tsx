@@ -67,7 +67,7 @@ const tabLabels: Record<Tab, string> = {
   audit: "Audit trail",
 };
 
-const pieColors = ["#14213D", "#E8632F", "#8AA8B8", "#5C7A66", "#C9A227"];
+const pieColors = ["#14382B", "#C4712A", "#5C8A73", "#E7AE77", "#8AA8B8"];
 
 function maskName(name: string): string {
   const [first, ...rest] = name.trim().split(/\s+/);
@@ -208,14 +208,14 @@ export function TransparencyPage() {
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand/80 bg-cream/40">
+      <section className="border-b border-sand">
         <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="eyebrow">Public transparency</p>
               <DemoBadge label="All figures are sample data" />
             </div>
-            <h1 className="mt-4 max-w-2xl font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[50px]">
+            <h1 className="mt-4 max-w-2xl text-[40px] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[52px]">
               The book is open. Have a look.
             </h1>
             <p className="mt-4 max-w-xl text-[14.5px] leading-7 text-ink-600">
@@ -245,7 +245,7 @@ export function TransparencyPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-sand bg-white p-5 shadow-soft sm:p-6">
+          <div id="verification-card" className="rounded-2xl border border-sand bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 border-b border-sand pb-3">
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
                 Organizer verification
@@ -255,7 +255,7 @@ export function TransparencyPage() {
               </Badge>
             </div>
             <div className="mt-4 flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-ice-50 text-ice-600">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#1F7A4D]">
                 <Globe2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -284,9 +284,9 @@ export function TransparencyPage() {
       </section>
 
       <div className="container-page -mt-px">
-        <div className="mt-8 rounded-md border border-amber-200 bg-[#FFFBF3] p-4">
+        <div className="mt-8 rounded-xl2 border border-sand bg-cream/70 p-4">
           <div className="flex items-start gap-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
             <div>
               <p className="text-[11.5px] font-semibold text-ink">This is a demonstration ledger.</p>
               <p className="mt-0.5 text-[11px] leading-5 text-ink-600">
@@ -296,7 +296,7 @@ export function TransparencyPage() {
                 charitable accounts.
               </p>
             </div>
-            <Link to="#verification" className="ml-auto hidden shrink-0 text-[10.5px] font-semibold text-ember-600 hover:underline sm:block">
+            <Link to="#verification" className="ml-auto hidden shrink-0 text-[10.5px] font-semibold text-pine-700 hover:underline sm:block">
               Verification policy
             </Link>
           </div>
@@ -306,17 +306,17 @@ export function TransparencyPage() {
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
-              <div key={stat.label} className="rounded-md border border-sand bg-white p-4 shadow-soft">
+              <div key={stat.label} className="rounded-xl2 border border-sand bg-white p-4">
                 <div className="flex items-center justify-between">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cream text-ink-muted">
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <DemoBadge label="Demo" className="border-transparent bg-transparent px-0 text-[8px]" />
                 </div>
-                <p className={`mt-3 font-display text-[24px] font-semibold leading-none tracking-tight ${stat.tone}`}>
+                <p className={`mt-3 text-[25px] font-semibold leading-none tracking-[-0.03em] ${stat.tone}`}>
                   {stat.value}
                 </p>
-                <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-ink-muted">
+                <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.07em] text-ink-muted">
                   {stat.label}
                 </p>
               </div>
@@ -324,14 +324,14 @@ export function TransparencyPage() {
           })}
         </section>
 
-        <div className="mt-3 flex flex-col items-start justify-between gap-2 rounded-xl border border-sand/80 bg-white/60 px-4 py-2.5 text-[10.5px] text-ink-muted sm:flex-row sm:items-center">
+        <div className="mt-3 flex flex-col items-start justify-between gap-2 rounded-xl2 border border-sand bg-cream/50 px-4 py-2.5 text-[10.5px] text-ink-muted sm:flex-row sm:items-center">
           <p>
             Remaining funds = contributions recorded − published expenditure. Active campaigns:{" "}
             <span className="font-semibold text-ink">{totals.activeCampaigns}</span> · Supporters:{" "}
             <span className="font-semibold text-ink">{totals.donors}</span> · Pending requests:{" "}
             <span className="font-semibold text-ink">{totals.pendingRequests}</span>
           </p>
-          <button type="button" onClick={downloadBudget} className="inline-flex shrink-0 items-center gap-1 font-semibold text-ember-600 hover:underline">
+          <button type="button" onClick={downloadBudget} className="inline-flex shrink-0 items-center gap-1 font-semibold text-pine-700 hover:underline">
             <Download className="h-3 w-3" aria-hidden="true" />
             Export ledger
           </button>
@@ -356,23 +356,23 @@ export function TransparencyPage() {
                   <p className="text-[10px] text-ink-muted">USD · published demo records</p>
                 </div>
                 <div className="flex items-center gap-3 text-[9.5px] text-ink-muted">
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-ember-500" /> Contributions</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-ink/25" /> Expenditure</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-pine-700" /> Contributions</span>
+                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-ink/20" /> Expenditure</span>
                 </div>
               </div>
               <div className="mt-4 h-[250px] w-full" role="img" aria-label="Bar chart of monthly contributions and expenditure">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={series} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barGap={2}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EAE3D6" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#6B7280" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 9, fill: "#6B7280" }} axisLine={false} tickLine={false} tickFormatter={(value) => `$${Math.round(Number(value) / 1000)}k`} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEEEA" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#6B756F" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 9, fill: "#6B756F" }} axisLine={false} tickLine={false} tickFormatter={(value) => `$${Math.round(Number(value) / 1000)}k`} />
                     <Tooltip
-                      cursor={{ fill: "rgba(20,33,61,0.03)" }}
-                      contentStyle={{ borderRadius: 12, border: "1px solid #EAE3D6", fontSize: 11, boxShadow: "0 8px 24px rgba(20,33,61,0.08)" }}
+                      cursor={{ fill: "rgba(20,32,27,0.03)" }}
+                      contentStyle={{ borderRadius: 12, border: "1px solid #E4E6E2", fontSize: 11, boxShadow: "0 8px 24px rgba(20,32,27,0.08)" }}
                       formatter={(value) => formatCurrency(Number(value))}
                     />
-                    <Bar dataKey="contributions" name="Contributions" fill="#E8632F" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="expenditure" name="Expenditure" fill="#C8CDD6" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="contributions" name="Contributions" fill="#14382B" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="expenditure" name="Expenditure" fill="#D4DAD6" radius={[4, 4, 0, 0]} maxBarSize={26} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -396,7 +396,7 @@ export function TransparencyPage() {
                         ))}
                       </Pie>
                       <Tooltip
-                        contentStyle={{ borderRadius: 12, border: "1px solid #EAE3D6", fontSize: 11 }}
+                        contentStyle={{ borderRadius: 12, border: "1px solid #E4E6E2", fontSize: 11 }}
                         formatter={(value) => formatCurrency(Number(value))}
                       />
                     </PieChart>
@@ -432,7 +432,7 @@ export function TransparencyPage() {
               </ButtonLink>
             }
           />
-          <div className="mt-5 overflow-hidden rounded-md border border-sand bg-white shadow-soft">
+          <div className="mt-5 overflow-hidden rounded-xl2 border border-sand bg-white">
             <div className="overflow-x-auto">
               <table className="table-shell min-w-[760px]">
                 <thead>
@@ -495,8 +495,8 @@ export function TransparencyPage() {
             </Button>
           </div>
 
-          <div className="mt-5 overflow-hidden rounded-md border border-sand bg-white shadow-soft">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand px-3 pt-3 sm:px-4">
+          <div className="mt-5 overflow-hidden rounded-xl2 border border-sand bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand px-3 pt-2 sm:px-4">
               <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ledger categories">
                 {(Object.keys(tabLabels) as Tab[]).map((item) => (
                   <button
@@ -505,7 +505,7 @@ export function TransparencyPage() {
                     aria-selected={tab === item}
                     onClick={() => changeTab(item)}
                     className={`rounded-t-lg px-3 py-2.5 text-[11.5px] font-semibold transition ${
-                      tab === item ? "border-b-2 border-ember-500 text-ink" : "border-b-2 border-transparent text-ink-muted hover:text-ink"
+                      tab === item ? "border-b-2 border-pine-700 text-ink" : "border-b-2 border-transparent text-ink-muted hover:text-ink"
                     }`}
                   >
                     {tabLabels[item]}
@@ -689,7 +689,7 @@ export function TransparencyPage() {
               <button
                 type="button"
                 onClick={() => setShowAll((value) => !value)}
-                className="text-[11px] font-semibold text-ember-600 transition hover:text-ember-700"
+                className="text-[11px] font-semibold text-pine-700 transition hover:text-pine-600"
               >
                 {showAll ? "Show fewer" : "Show all"}
               </button>
@@ -744,8 +744,8 @@ export function TransparencyPage() {
               return (
                 <div
                   key={key}
-                  className={`rounded-md border bg-white p-5 shadow-soft ${
-                    current ? "border-ice-300 ring-1 ring-ice-100" : "border-sand"
+                  className={`rounded-xl2 border bg-white p-5 ${
+                    current ? "border-pine-600/40 ring-1 ring-pine-100" : "border-sand"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -777,10 +777,10 @@ export function TransparencyPage() {
               );
             })}
           </div>
-          <div className="mt-4 rounded-md border border-sand bg-cream/50 p-5">
+          <div className="mt-4 rounded-xl2 border border-sand bg-cream/50 p-5">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-soft">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink ring-1 ring-sand">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>

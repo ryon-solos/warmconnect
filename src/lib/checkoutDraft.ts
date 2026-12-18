@@ -19,7 +19,7 @@ export function isCheckoutDraft(value: unknown): value is CheckoutDraft {
     draft.donorEmail.includes("@") &&
     typeof draft.amount === "number" &&
     Number.isFinite(draft.amount) &&
-    draft.amount >= 1 &&
+    draft.amount >= 5 &&
     (draft.frequency === "one-time" || draft.frequency === "monthly") &&
     (typeof draft.campaignId === "string" || draft.campaignId === "general") &&
     typeof draft.purpose === "string"

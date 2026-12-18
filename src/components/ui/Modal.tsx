@@ -67,7 +67,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-ink/50 p-0 sm:items-start sm:p-6 sm:pt-[8vh]">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-ink/40 p-0 backdrop-blur-[2px] sm:items-start sm:p-6 sm:pt-[8vh]">
       <button
         type="button"
         className="absolute inset-0 h-full w-full cursor-default"
@@ -82,17 +82,17 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-xl border-2 border-ink bg-paper shadow-lift animate-fade-up sm:rounded-xl",
+          "relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-sand bg-white shadow-lift animate-fade-up sm:rounded-2xl",
           widths[size],
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink/70 bg-paper px-5 py-4 sm:px-6">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-sand bg-white px-5 py-4 sm:px-6">
           <div>
-            <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight text-ink">
+            <h2 id={titleId} className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-0.5 text-[13px] leading-5 text-ink-muted">
+              <p id={descriptionId} className="mt-1 text-[13px] leading-5 text-ink-muted">
                 {description}
               </p>
             ) : null}
@@ -100,7 +100,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border-[1.5px] border-ink bg-paper p-1.5 text-ink shadow-hard-sm transition hover:bg-amber-50 active:translate-x-px active:translate-y-px active:shadow-none"
+            className="rounded-full border border-sand bg-white p-1.5 text-ink-muted transition hover:bg-cream hover:text-ink"
             aria-label="Close"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -108,7 +108,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         </div>
         <div className="px-5 py-5 sm:px-6">{children}</div>
         {footer ? (
-          <div className="sticky bottom-0 border-t border-dashed border-ink/25 bg-paper px-5 py-4 sm:px-6">
+          <div className="sticky bottom-0 border-t border-sand bg-white px-5 py-4 sm:px-6">
             {footer}
           </div>
         ) : null}

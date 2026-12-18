@@ -7,10 +7,8 @@ import { ArrowUpRight, Check, Sparkles } from "lucide-react";
 export function HeroIllustration() {
   return (
     <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-      <span className="tape -top-3 left-8 z-20 -rotate-6" aria-hidden="true" />
-      <span className="tape -top-3 right-8 z-20 rotate-3" aria-hidden="true" />
-      <div className="relative rotate-[1.1deg] border-[1.5px] border-ink/25 bg-white p-3 pb-4 shadow-lift">
-        <div className="relative overflow-hidden rounded-[4px] border border-ink/10 bg-[#E9F0F3] sepia-[0.12] saturate-[0.92]">
+      <div className="relative rounded-2xl border border-sand bg-cream p-2.5 sm:p-3">
+        <div className="relative overflow-hidden rounded-xl border border-sand bg-[#E9F0F3] saturate-[0.94]">
         <svg
           viewBox="0 0 560 600"
           className="block h-auto w-full"
@@ -150,20 +148,20 @@ export function HeroIllustration() {
               d="M238 486c-3-30 3-66 12-76 8-9 25-9 34 0 10 10 16 46 13 76l-10 50h-14l-5-46-5 46h-16z"
               fill="url(#wc-coat)"
             />
-            <path d="M248 416c0-12 8-20 19-20s19 8 19 20v10h-38z" fill="#E8632F" />
+            <path d="M248 416c0-12 8-20 19-20s19 8 19 20v10h-38z" fill="#C4712A" />
             <circle cx="267" cy="390" r="23" fill="#B97A5B" />
             <path d="M246 385c0-18 10-28 23-28s23 10 23 28v4c-6-8-15-12-24-12s-17 4-23 12z" fill="#1B2A44" />
             <path d="M247 372c8-8 30-10 40-2" stroke="#FFF7ED" strokeWidth="5" strokeLinecap="round" fill="none" />
             <path d="M250 411c8 5 25 5 33 0" stroke="#F4C9A9" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
             {/* scarf */}
-            <path d="M252 416h32v9c0 5-32 5-32 0z" fill="#E8632F" />
+            <path d="M252 416h32v9c0 5-32 5-32 0z" fill="#C4712A" />
             <path d="M276 424l-4 26 9 3 4-27z" fill="#F4804F" />
             {/* arm and box */}
             <path d="M243 445c-8 9-14 20-12 27l13 4c4-8 10-15 16-19z" fill="#243651" />
             <path d="M293 445c8 9 14 20 12 27l-13 4c-4-8-10-15-16-19z" fill="#243651" />
             <rect x="251" y="471" width="62" height="44" rx="5" fill="#F4E4D2" />
             <rect x="251" y="471" width="62" height="10" rx="4" fill="#EBCFB4" />
-            <path d="M277 471h10v44h-10z" fill="#E8632F" opacity="0.9" />
+            <path d="M277 471h10v44h-10z" fill="#C4712A" opacity="0.9" />
             <path d="M268 465h28v6h-28z" fill="#D9B892" />
             <path d="M260 491h44" stroke="#C9A887" strokeWidth="2" opacity="0.6" />
             {/* boots */}
@@ -174,7 +172,7 @@ export function HeroIllustration() {
           <g>
             {/* child */}
             <ellipse cx="337" cy="544" rx="34" ry="8" fill="#D9D0C2" opacity="0.7" />
-            <path d="M317 506c-1-20 2-42 8-48 6-6 18-6 24 0 6 7 9 28 8 48l-6 28h-9l-3-24-3 24h-12z" fill="#E8632F" />
+            <path d="M317 506c-1-20 2-42 8-48 6-6 18-6 24 0 6 7 9 28 8 48l-6 28h-9l-3-24-3 24h-12z" fill="#C4712A" />
             <path d="M321 476c0-10 5-15 14-15s14 5 14 15v5h-28z" fill="#F4C9A9" opacity="0.7" />
             <circle cx="335" cy="445" r="17" fill="#C88A68" />
             <path d="M318 442c0-13 7-20 17-20s17 7 17 20v3c-5-6-11-9-17-9s-12 3-17 9z" fill="#1B2A44" />
@@ -198,7 +196,7 @@ export function HeroIllustration() {
         </svg>
 
         {/* floating real UI cards */}
-        <div className="absolute left-4 top-4 -rotate-2 border-[1.5px] border-ink/25 bg-amber-50 px-3.5 py-2.5 shadow-hard-sm sm:left-5 sm:top-5">
+        <div className="absolute left-4 top-4 rounded-xl border border-sand bg-white/95 px-3.5 py-2.5 shadow-soft backdrop-blur sm:left-5 sm:top-5">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             <Sparkles className="h-3 w-3 text-ember-500" aria-hidden="true" />
             Riverside · this week
@@ -207,9 +205,9 @@ export function HeroIllustration() {
           <p className="mt-0.5 text-[10px] font-medium text-ink-muted">Sample neighbourhood data</p>
         </div>
 
-        <div className="absolute bottom-5 right-4 w-[190px] rotate-1 border-[1.5px] border-ink/25 bg-paper p-3.5 shadow-hard sm:right-5">
+        <div className="absolute bottom-5 right-4 w-[190px] rounded-xl border border-sand bg-white p-3.5 shadow-soft sm:right-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-ink/20 bg-pine-100 text-pine-600">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7F3EC] text-[#1F7A4D]">
               <Check className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
@@ -217,19 +215,15 @@ export function HeroIllustration() {
               <p className="text-[10px] text-ink-muted">Family of 4 · 2 hrs ago</p>
             </div>
           </div>
-          <div className="mt-2.5 flex items-center justify-between border-t border-sand/70 pt-2">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ice-600">Demo record</span>
+          <div className="mt-2.5 flex items-center justify-between border-t border-sand pt-2">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-pine-600">✓ Verified demo record</span>
             <ArrowUpRight className="h-3 w-3 text-ink-muted" aria-hidden="true" />
           </div>
         </div>
         </div>
-        <p className="pt-3 text-center font-hand text-[21px] leading-none text-ink-600">
-          saturday drop-off at riverside hall <span className="text-ink-muted">(not a photo)</span>
+        <p className="pt-3 text-center text-[11.5px] font-medium text-ink-muted">
+          Illustration: Saturday drop-off at Riverside Hall
         </p>
-      </div>
-
-      <div className="pointer-events-none absolute -bottom-4 left-6 hidden -rotate-1 items-center gap-2 border-[1.5px] border-ink/25 bg-amber-50 px-3 py-1.5 font-hand text-[18px] font-semibold leading-none text-ink shadow-hard-sm sm:flex">
-        run by neighbours, not a call centre
       </div>
     </div>
   );

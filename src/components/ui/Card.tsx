@@ -8,7 +8,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
     <div
-      className={cn("rounded-lg border-[1.5px] border-ink/20 bg-paper shadow-paper", className)}
+      className={cn("rounded-xl2 border border-sand bg-white", className)}
       {...props}
     >
       {children}
@@ -30,8 +30,8 @@ export function CardHeader({
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6", className)}>
       <div className="min-w-0">
-        <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
-        {description ? <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p> : null}
+        <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
+        {description ? <p className="mt-1 text-[13px] leading-5 text-ink-muted">{description}</p> : null}
       </div>
       {action}
     </div>

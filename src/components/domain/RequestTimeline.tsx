@@ -6,8 +6,8 @@ import { cn, formatDate, formatDateTime } from "../../lib/utils";
 export function RequestProgress({ request }: { request: AssistanceRequest }) {
   if (request.status === "declined") {
     return (
-      <div className="flex items-center gap-3 rounded-md border border-[#F2CFC9] bg-[#FDF5F3] px-4 py-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FBE9E7] text-[#B42318]">
+      <div className="flex items-center gap-3 rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-4 py-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FBE9E7] text-[#B42318]">
           <X className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
@@ -29,8 +29,8 @@ export function RequestProgress({ request }: { request: AssistanceRequest }) {
           <li key={status} className="min-w-0">
             <div
               className={cn(
-                "h-1.5 rounded-md transition-colors",
-                complete ? "bg-pine-500" : current ? "bg-ember-500" : "bg-sand",
+                "h-1.5 rounded-full transition-colors",
+                complete ? "bg-pine-600" : current ? "bg-pine-700" : "bg-sand",
               )}
               aria-hidden="true"
             />
@@ -38,7 +38,7 @@ export function RequestProgress({ request }: { request: AssistanceRequest }) {
               {complete ? (
                 <Check className="mt-0.5 h-3 w-3 shrink-0 text-pine-600" aria-hidden="true" />
               ) : current ? (
-                <Clock className="mt-0.5 h-3 w-3 shrink-0 text-ember-500" aria-hidden="true" />
+                <Clock className="mt-0.5 h-3 w-3 shrink-0 text-pine-700" aria-hidden="true" />
               ) : null}
               <span
                 className={cn(
@@ -75,9 +75,9 @@ export function RequestTimeline({
           ) : null}
           <span
             className={cn(
-              "relative z-10 mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-md ring-4 ring-white",
+              "relative z-10 mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ring-4 ring-white",
               entry.status === "fulfilled"
-                ? "bg-pine-500"
+                ? "bg-pine-600"
                 : entry.status === "declined"
                   ? "bg-[#B42318]"
                   : isLast

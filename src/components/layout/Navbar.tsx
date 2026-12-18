@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
+  ArrowRight,
   ChevronDown,
   HeartHandshake,
   LayoutDashboard,
@@ -90,18 +91,18 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 border-b-2 border-ink bg-paper"
+      className="sticky top-0 z-50 border-b border-sand bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85"
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto grid h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400 focus-visible:ring-offset-2"
+          className="shrink-0 justify-self-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 focus-visible:ring-offset-2"
           aria-label="WarmConnect home"
         >
           <BrandMark />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -109,25 +110,32 @@ export function Navbar() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  "px-2.5 py-1.5 text-[14.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400",
+                  "relative flex h-[72px] items-center px-3 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30",
                   isActive
-                    ? "font-bold text-ink underline decoration-ember-500 decoration-[3px] underline-offset-[6px]"
-                    : "font-medium text-ink-600 hover:text-ink hover:underline hover:decoration-sand hover:decoration-2 hover:underline-offset-[6px]",
+                    ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:bg-pine-700"
+                    : "font-medium text-ink-600 hover:text-ink",
                 )
               }
             >
-              {link.label}
+              {({ isActive }) => (
+                <span className="inline-flex items-center gap-1.5">
+                  {isActive ? (
+                    <span className="h-1 w-1 rounded-full bg-ember-500" aria-hidden="true" />
+                  ) : null}
+                  {link.label}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center justify-end gap-2 lg:flex">
           {currentUser ? (
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-2 rounded-md border-[1.5px] border-ink bg-paper py-1 pl-1 pr-3 text-left shadow-hard-sm transition hover:bg-amber-50 active:translate-x-px active:translate-y-px active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400"
+                className="flex items-center gap-2 rounded-full border border-sand bg-white py-1 pl-1 pr-3 text-left transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
               >
@@ -140,12 +148,12 @@ export function Navbar() {
               {menuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 -rotate-[0.4deg] overflow-hidden rounded-lg border-2 border-ink bg-paper p-1.5 shadow-lift animate-fade-in"
+                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-sand bg-white p-1.5 shadow-lift animate-fade-in"
                 >
-                  <div className="border-b border-sand/70 px-3 py-2.5">
+                  <div className="border-b border-sand px-3 py-2.5">
                     <p className="truncate text-[13px] font-semibold text-ink">{currentUser.name}</p>
                     <p className="truncate text-[11px] text-ink-muted">{currentUser.email}</p>
-                    <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ember-600">
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-pine-600">
                       {isOrganizer ? (
                         <>
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Organizer
@@ -160,7 +168,7 @@ export function Navbar() {
                   <Link
                     role="menuitem"
                     to={dashboardHref}
-                    className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                   >
                     <LayoutDashboard className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                     {isOrganizer ? "Organizer workspace" : "Your dashboard"}
@@ -169,7 +177,7 @@ export function Navbar() {
                     <Link
                       role="menuitem"
                       to="/dashboard"
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                     >
                       <UserRound className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                       My personal dashboard
@@ -178,7 +186,7 @@ export function Navbar() {
                   <Link
                     role="menuitem"
                     to="/volunteer"
-                    className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                   >
                     <HeartHandshake className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                     Volunteer with us
@@ -187,7 +195,7 @@ export function Navbar() {
                     role="menuitem"
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                   >
                     <LogOut className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                     Sign out
@@ -198,23 +206,23 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="rounded-md px-3 py-2 text-[14px] font-semibold text-ink underline decoration-dotted decoration-ink/40 underline-offset-4 transition hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400"
+              className="rounded-lg px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
             >
               Log in
             </Link>
           )}
-          <ButtonLink to="/donate" size="md" trailingIcon={<span aria-hidden="true">→</span>}>
+          <ButtonLink to="/donate" size="md" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
             Donate
           </ButtonLink>
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="col-start-3 flex items-center justify-end gap-2 lg:hidden">
           {!currentUser ? (
             <Link to="/login" className="text-[13px] font-semibold text-ink">
               Log in
             </Link>
           ) : (
-            <Link to={dashboardHref} aria-label="Dashboard" className="rounded-md">
+            <Link to={dashboardHref} aria-label="Dashboard" className="rounded-full">
               <Avatar name={currentUser.name} size="sm" />
             </Link>
           )}
@@ -224,7 +232,7 @@ export function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
-            className="flex h-10 w-10 items-center justify-center rounded-md border-[1.5px] border-ink bg-paper text-ink shadow-hard-sm transition active:translate-x-px active:translate-y-px active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-sand bg-white text-ink transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
           >
             {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -236,9 +244,9 @@ export function Navbar() {
             <div
               id="mobile-menu"
               style={{ top: mobileTop }}
-              className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto border-t-2 border-ink bg-paper px-4 pb-8 pt-4 animate-fade-in lg:hidden"
+              className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto border-t border-sand bg-white px-4 pb-8 pt-4 animate-fade-in lg:hidden"
             >
-          <nav aria-label="Mobile navigation" className="space-y-1">
+          <nav aria-label="Mobile navigation" className="space-y-0.5">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -246,8 +254,8 @@ export function Navbar() {
                 end={link.end}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center justify-between border-b border-dashed border-ink/20 px-2 py-3.5 text-[17px] transition",
-                    isActive ? "font-bold text-ink underline decoration-ember-500 decoration-[3px] underline-offset-4" : "font-medium text-ink-600 hover:text-ink",
+                    "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
+                    isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
                   )
                 }
               >
@@ -259,8 +267,8 @@ export function Navbar() {
               to="/ad-support"
               className={({ isActive }) =>
                 cn(
-                  "flex items-center justify-between border-b border-dashed border-ink/20 px-2 py-3.5 text-[17px] transition",
-                  isActive ? "font-bold text-ink underline decoration-ember-500 decoration-[3px] underline-offset-4" : "font-medium text-ink-600 hover:text-ink",
+                  "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
+                  isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
                 )
               }
             >
@@ -270,7 +278,7 @@ export function Navbar() {
             {currentUser ? (
               <NavLink
                 to={dashboardHref}
-                className="flex items-center justify-between border-b border-dashed border-ink/20 px-2 py-3.5 text-[17px] font-medium text-ink-600 transition hover:text-ink"
+                className="flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] font-medium text-ink-600 transition hover:text-ink"
               >
                 {isOrganizer ? "Organizer workspace" : "Your dashboard"}
                 <span className="text-ink-muted" aria-hidden="true">→</span>
@@ -278,14 +286,14 @@ export function Navbar() {
             ) : null}
           </nav>
           <div className="mt-6 grid gap-2.5">
-            <ButtonLink to="/donate" size="lg" fullWidth>
+            <ButtonLink to="/donate" size="lg" fullWidth trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
               Make a difference
             </ButtonLink>
             {currentUser ? (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-ink bg-paper text-sm font-semibold text-ink shadow-hard-sm"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-sand bg-white text-sm font-semibold text-ink transition hover:bg-cream"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign out
