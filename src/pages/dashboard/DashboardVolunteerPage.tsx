@@ -130,13 +130,13 @@ export function DashboardVolunteerPage() {
                 />
                 <CardBody className="pt-4">
                   <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                       <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                         Availability
                       </dt>
                       <dd className="mt-1 text-[12px] font-medium text-ink">{app.availability}</dd>
                     </div>
-                    <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                       <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                         Location
                       </dt>
@@ -145,7 +145,7 @@ export function DashboardVolunteerPage() {
                         {app.location}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                       <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                         Contact
                       </dt>
@@ -154,7 +154,7 @@ export function DashboardVolunteerPage() {
                         {app.phone}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                       <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                         Campaign status
                       </dt>

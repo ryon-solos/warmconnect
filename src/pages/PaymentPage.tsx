@@ -72,8 +72,8 @@ function actionLabel(method: PaymentMethodId, live: boolean): string {
 function EmptyCheckout() {
   return (
     <div className="container-page py-14 sm:py-20">
-      <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-7 text-center sm:p-10">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-ink-muted">
+      <div className="surface-color mx-auto max-w-xl rounded-2xl border border-ink/10 bg-white p-7 text-center shadow-soft sm:p-10">
+        <span className="icon-tile mx-auto h-14 w-14 rounded-full bg-gradient-to-br from-cream to-ember-50 text-ember-600 ring-ember-100">
           <ReceiptText className="h-7 w-7" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-3xl font-semibold tracking-[-0.02em] text-ink">
@@ -99,16 +99,16 @@ function EmptyCheckout() {
 function StepRail() {
   return (
     <ol className="flex flex-wrap items-center gap-2 text-[10px] font-semibold" aria-label="Checkout progress">
-      <li className="flex items-center gap-1.5 rounded-full bg-pine-100 px-2.5 py-1 text-pine-700">
+      <li className="flex items-center gap-1.5 rounded-full border border-pine-200 bg-gradient-to-b from-pine-50 to-pine-100 px-2.5 py-1 text-pine-700 shadow-paper">
         <Check className="h-3 w-3" aria-hidden="true" />
         1. Details
       </li>
       <li className="h-px w-4 bg-sand" aria-hidden="true" />
-      <li className="flex items-center gap-1.5 rounded-full bg-pine-700 px-2.5 py-1 text-white" aria-current="step">
+      <li className="flex items-center gap-1.5 rounded-full border border-pine-800/60 bg-gradient-to-b from-pine-600 to-pine-800 px-2.5 py-1 text-white shadow-button" aria-current="step">
         2. Payment
       </li>
       <li className="h-px w-4 bg-sand" aria-hidden="true" />
-      <li className="rounded-full border border-sand bg-white px-2.5 py-1 text-ink-muted">3. Receipt</li>
+      <li className="rounded-full border border-sand bg-white px-2.5 py-1 text-ink-muted shadow-paper">3. Receipt</li>
     </ol>
   );
 }
@@ -216,13 +216,13 @@ export function PaymentPage() {
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page animate-fade-up py-10 sm:py-14">
       <button
         type="button"
         onClick={() => navigate("/donate", { state: { draft } })}
-        className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-muted transition hover:text-ink"
+        className="group inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-[11.5px] font-semibold text-ink-600 transition duration-200 hover:border-sand hover:bg-white hover:text-pine-700 hover:shadow-paper active:translate-y-px"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
         Edit contribution details
       </button>
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -236,7 +236,7 @@ export function PaymentPage() {
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[44px]">
-            Nearly done — check this over.
+            Nearly done — <span className="text-gradient-warm">check this over.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-6 text-ink-muted">
             Choose a payment method and review the amount. Nothing is charged until you authorize it
@@ -247,7 +247,8 @@ export function PaymentPage() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="overflow-hidden rounded-2xl border border-sand bg-white">
+        <section className="surface-color overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft">
+          <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
           <div className="border-b border-sand px-5 py-4 sm:px-6">
             <h2 className="text-xl font-semibold text-ink">How would you like to pay?</h2>
             <p className="mt-1 text-[11.5px] leading-5 text-ink-muted">
@@ -274,16 +275,18 @@ export function PaymentPage() {
                     }}
                     disabled={!option.available}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pine-700/20 disabled:cursor-not-allowed disabled:opacity-50",
+                      "interactive-tile flex w-full items-start gap-3 rounded-xl border p-3.5 text-left shadow-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pine-700/20 disabled:pointer-events-none disabled:opacity-50",
                       checked
-                        ? "border-pine-600 bg-pine-100/50 ring-1 ring-pine-600/20"
-                        : "border-sand bg-white hover:border-ink/20 hover:bg-cream/40",
+                        ? "border-pine-600 bg-gradient-to-br from-pine-50 to-white ring-2 ring-pine-600/20 shadow-soft"
+                        : "border-sand bg-gradient-to-b from-white to-cream/30 hover:border-pine-300 hover:shadow-soft",
                     )}
                   >
                     <span
                       className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                        checked ? "bg-pine-700 text-white" : "bg-cream text-ink-600",
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm ring-1 transition-all duration-200",
+                        checked
+                          ? "border border-pine-800/50 bg-gradient-to-b from-pine-600 to-pine-800 text-white ring-pine-800/40 shadow-button"
+                          : "bg-gradient-to-br from-cream to-white text-ink-600 ring-sand",
                       )}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
@@ -293,8 +296,8 @@ export function PaymentPage() {
                         <span className="text-[12px] font-semibold text-ink">{option.label}</span>
                         <span
                           className={cn(
-                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-md border",
-                            checked ? "border-pine-700 bg-pine-700 text-white" : "border-sand",
+                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-md border transition-all duration-200",
+                            checked ? "animate-pop border-pine-700 bg-gradient-to-b from-pine-500 to-pine-700 text-white shadow-sm" : "border-ink/20 bg-white",
                           )}
                         >
                           {checked ? <Check className="h-2.5 w-2.5" aria-hidden="true" /> : null}
@@ -309,9 +312,11 @@ export function PaymentPage() {
               })}
             </div>
 
-            <div className="rounded-xl border border-sand bg-cream/70 p-4">
+            <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/70 to-white p-4 shadow-paper">
               <div className="flex items-start gap-2.5">
-                <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-pine-700" aria-hidden="true" />
+                <span className="icon-tile h-7 w-7 rounded-lg bg-white text-sky-700 ring-sky-200">
+                  <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
                 <div>
                   <p className="text-[11.5px] font-semibold text-ink">
                     {live ? "Handled by " + providerLabel : "Test checkout — no card details"}
@@ -325,8 +330,8 @@ export function PaymentPage() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-sand bg-cream/60 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+            <div className="space-y-2 rounded-xl border border-ember-200/70 bg-gradient-to-br from-ember-50/60 to-white p-4 shadow-paper">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ember-700">
                 Selected method
               </p>
               <p className="text-[12.5px] font-semibold text-ink">
@@ -364,7 +369,7 @@ export function PaymentPage() {
             {error ? (
               <p
                 role="alert"
-                className="rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A]"
+                className="animate-fade-up rounded-xl border border-[#F2CFC9] bg-gradient-to-br from-[#FDF5F3] to-white px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A] shadow-paper"
               >
                 {error}
               </p>
@@ -391,14 +396,17 @@ export function PaymentPage() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-2xl border border-sand bg-white p-5">
+          <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-semibold text-ink">Your contribution</h2>
-              <ReceiptText className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+              <span className="icon-tile h-8 w-8 rounded-lg bg-gradient-to-br from-ember-100 to-ember-200/70 text-ember-700 ring-ember-200">
+                <ReceiptText className="h-4 w-4" aria-hidden="true" />
+              </span>
             </div>
-            <div className="mt-4 rounded-xl bg-cream/70 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">Amount</p>
-              <p className="mt-1 text-[34px] font-semibold leading-none tracking-tight text-ink">
+            <div className="relative mt-4 overflow-hidden rounded-xl border border-ember-200/70 bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/60 p-4 shadow-paper">
+              <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-ember-400 to-ember-600" aria-hidden="true" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ember-700">Amount</p>
+              <p className="mt-1 text-[34px] font-semibold leading-none tracking-tight text-ink tabular-nums">
                 {formatCurrency(amount)}
               </p>
               <p className="mt-1.5 text-[11px] text-ink-muted">
@@ -447,9 +455,9 @@ export function PaymentPage() {
             <button
               type="button"
               onClick={() => navigate("/donate", { state: { draft } })}
-              className="mt-4 inline-flex w-full items-center justify-center gap-1 rounded-full border border-sand px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:border-ink/30 hover:bg-cream/50"
+              className="group mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3 py-2.5 text-[11px] font-semibold text-ink shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/35 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px"
             >
-              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              <ArrowLeft className="h-3 w-3 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
               Edit details
             </button>
             <div className="mt-4 flex items-start gap-2 border-t border-sand pt-3.5 text-[10px] leading-4 text-ink-muted">
@@ -461,9 +469,9 @@ export function PaymentPage() {
               </p>
             </div>
           </div>
-          <div className="rounded-xl border border-sand bg-cream/60 p-4">
-            <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-ink">
-              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white p-4 shadow-paper">
+            <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-pine-700">
+              <BadgeCheck className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
               Every gift is receipted
             </p>
             <p className="mt-1 text-[10.5px] leading-5 text-ink-muted">
@@ -507,20 +515,28 @@ function PaymentReceipt({
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page animate-fade-up py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
-        <div className="overflow-hidden rounded-2xl border border-sand bg-white">
-          <div className="relative overflow-hidden border-b border-sand bg-cream/60 px-6 py-9 text-center sm:px-10">
+        <div className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft">
+          <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
+          <div className="relative overflow-hidden border-b border-sand bg-gradient-to-br from-cream/80 via-ember-50/50 to-pine-50/60 px-6 py-9 text-center sm:px-10">
+            <div className="pointer-events-none absolute -left-12 -top-12 h-40 w-40 animate-float rounded-full bg-pine-200/30 blur-2xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-16 -right-10 h-40 w-40 rounded-full bg-ember-200/35 blur-2xl" aria-hidden="true" />
             <span
               className={cn(
-                "relative mx-auto flex h-14 w-14 items-center justify-center rounded-full",
-                pending ? "bg-[#FDF1DE] text-[#9A5B17]" : "bg-[#E7F3EC] text-[#1F7A4D]",
+                "relative mx-auto flex h-14 w-14 items-center justify-center rounded-full shadow-sm ring-1",
+                pending
+                  ? "bg-gradient-to-br from-[#FDF1DE] to-white text-[#9A5B17] ring-[#F3E2C8]"
+                  : "bg-gradient-to-br from-[#E7F3EC] to-white text-[#1F7A4D] ring-[#BFDDCB]",
               )}
             >
+              {!pending ? (
+                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-pine-300/50" aria-hidden="true" />
+              ) : null}
               {pending ? (
-                <Clock3 className="h-7 w-7" aria-hidden="true" />
+                <Clock3 className="relative h-7 w-7 animate-pulse-soft" aria-hidden="true" />
               ) : (
-                <Check className="h-7 w-7" aria-hidden="true" />
+                <Check className="relative h-7 w-7 animate-check-pop" aria-hidden="true" />
               )}
             </span>
             <h1 className="relative mt-4 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[36px]">
@@ -533,7 +549,7 @@ function PaymentReceipt({
                   ? "The receipt is ready and 85% of your gift is now available for Direct Fund grants."
                   : "The receipt is ready and 95% of your gift is now in the campaign's private pool."}
             </p>
-            <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5">
+            <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 shadow-paper">
               <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                 Reference
               </span>
@@ -543,11 +559,11 @@ function PaymentReceipt({
               <button
                 type="button"
                 onClick={copyReference}
-                className="text-ink-muted transition hover:text-ink"
+                className="rounded-md border border-transparent p-1 text-ink-muted transition duration-200 hover:border-ink/10 hover:bg-cream hover:text-pine-700 active:scale-90"
                 aria-label="Copy payment reference"
               >
                 {copied ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 animate-pop text-pine-700" aria-hidden="true" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -608,8 +624,8 @@ function PaymentReceipt({
               ) : null}
             </dl>
 
-            <div className="rounded-xl border border-sand bg-cream/60 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+            <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/80 via-white to-pine-50/50 p-4 shadow-paper">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ember-700">
                 Where this contribution goes
               </p>
               <dl className="mt-3 space-y-2 text-[12px]">
@@ -637,13 +653,15 @@ function PaymentReceipt({
             <div
               className={cn(
                 "mt-4 rounded-xl border p-4",
-                pending ? "border-[#F3E2C8] bg-[#FDF8EF]" : "border-ice-200 bg-ice-50/60",
+                pending
+                  ? "border-[#F3E2C8] bg-gradient-to-br from-[#FDF8EF] to-white"
+                  : "border-sky-200 bg-gradient-to-br from-sky-50/70 to-white",
               )}
             >
               <p
                 className={cn(
                   "flex items-center gap-1.5 text-[11px] font-semibold",
-                  pending ? "text-[#8A5A1E]" : "text-ice-600",
+                  pending ? "text-[#8A5A1E]" : "text-sky-700",
                 )}
               >
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -669,11 +687,11 @@ function PaymentReceipt({
                 Make another contribution
               </ButtonLink>
               {signedIn ? (
-                <ButtonLink to="/dashboard/donations" variant="ghost">
+                <ButtonLink to="/dashboard/donations" variant="subtle">
                   My contributions
                 </ButtonLink>
               ) : (
-                <ButtonLink to="/campaigns" variant="ghost">
+                <ButtonLink to="/campaigns" variant="subtle">
                   Explore campaigns
                 </ButtonLink>
               )}
@@ -685,7 +703,7 @@ function PaymentReceipt({
           </div>
         </div>
         <p className="mt-4 text-center text-[10px] text-ink-muted">
-          <Link to="/" className="font-semibold hover:text-ink">
+          <Link to="/" className="font-semibold underline decoration-sand underline-offset-2 transition hover:text-pine-700 hover:decoration-ember-400">
             Return to WarmConnect
           </Link>
         </p>

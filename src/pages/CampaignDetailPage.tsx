@@ -176,25 +176,25 @@ export function CampaignDetailPage() {
         <div className="container-page flex items-center justify-between gap-3 py-4">
           <Link
             to="/campaigns"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-ink"
+            className="group inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-semibold text-ink-600 transition duration-200 hover:bg-cream hover:text-pine-700"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
             All campaigns
           </Link>
           <div className="flex items-center gap-2">
             <DemoBadge label="Sample campaign" />
-            <Button variant="ghost" size="sm" onClick={copyLink} leadingIcon={<Link2 className="h-3.5 w-3.5" />}>
+            <Button variant="subtle" size="sm" onClick={copyLink} leadingIcon={<Link2 className="h-3.5 w-3.5" />}>
               {copied ? "Copied" : "Share"}
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="container-page pt-6 sm:pt-8">
+      <div className="container-page animate-fade-up pt-6 sm:pt-8">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12">
           <div>
-            <div className="overflow-hidden rounded-2xl border border-sand">
-              <CampaignArt campaign={campaign} className="h-56 sm:h-72" />
+            <div className="group overflow-hidden rounded-2xl border border-ink/10 shadow-soft">
+              <CampaignArt campaign={campaign} className="h-56 transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:h-72" />
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -208,6 +208,7 @@ export function CampaignDetailPage() {
             <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[42px]">
               {campaign.title}
             </h1>
+            <span className="mt-3 block h-1 w-14 rounded-full bg-gradient-to-r from-ember-500 via-ember-400 to-pine-600" aria-hidden="true" />
             <p className="mt-2 text-[15px] leading-7 text-ink-600">{campaign.tagline}</p>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-muted">
               <span>
@@ -226,7 +227,7 @@ export function CampaignDetailPage() {
               ))}
             </div>
 
-            <div className="mt-8 rounded-2xl border border-sand bg-white p-5">
+            <div className="surface-color mt-8 rounded-2xl border border-ink/10 bg-white p-5 shadow-paper">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[13px] font-semibold text-ink">What this campaign provides</h2>
                 <DemoBadge label="Sample essentials" />
@@ -251,7 +252,7 @@ export function CampaignDetailPage() {
               {campaign.updates.length ? (
                 <ol className="mt-4 space-y-3">
                   {[...campaign.updates].reverse().map((update) => (
-                    <li key={update.id} className="rounded-xl2 border border-sand bg-white p-4 sm:p-5">
+                    <li key={update.id} className="card-interactive group rounded-xl2 border border-sand bg-gradient-to-br from-white to-cream/30 p-4 shadow-paper sm:p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-[13.5px] font-semibold text-ink">{update.title}</h3>
                         <time className="text-[10.5px] text-ink-muted" dateTime={update.at}>
@@ -270,7 +271,7 @@ export function CampaignDetailPage() {
             </div>
 
             {/* Volunteer application scoped to this campaign */}
-            <section id="volunteer" className="mt-8 scroll-mt-28 rounded-2xl border border-sand bg-white p-5 sm:p-6">
+            <section id="volunteer" className="surface-color mt-8 scroll-mt-28 rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow">Campaign volunteers</p>
@@ -287,9 +288,9 @@ export function CampaignDetailPage() {
               </div>
 
               {submittedId ? (
-                <div className="mt-5 rounded-xl border border-[#CDE4D6] bg-[#F3FAF6] p-4">
+                <div className="mt-5 animate-scale-in rounded-xl border border-[#BFDDCB] bg-gradient-to-br from-[#F3FAF6] to-white p-4 shadow-paper">
                   <p className="flex items-center gap-2 text-[13px] font-semibold text-pine-700">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 animate-check-pop text-pine-600" aria-hidden="true" />
                     Application sent to the head organizer
                   </p>
                   <p className="mt-1.5 text-[12px] leading-5 text-ink-600">
@@ -415,7 +416,7 @@ export function CampaignDetailPage() {
               )}
             </section>
 
-            <div className="mt-8 rounded-2xl border border-sand bg-cream/60 p-5">
+            <div className="mt-8 rounded-2xl border border-sand bg-gradient-to-br from-cream/70 via-white to-pine-50/50 p-5 shadow-paper">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-semibold text-ink">Published campaign spending</h2>
                 <DemoBadge label="Public records only" />
@@ -469,7 +470,8 @@ export function CampaignDetailPage() {
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-2xl border border-sand bg-white p-5 sm:p-6">
+            <div className="surface-color relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
               <div className="flex items-end justify-between gap-2">
                 <div>
                   <p className="text-[30px] font-semibold leading-none tracking-tight text-ink">
@@ -482,17 +484,17 @@ export function CampaignDetailPage() {
                 <Badge tone={stats.progress >= 100 ? "success" : "ember"}>{stats.progress}%</Badge>
               </div>
               <Progress value={stats.progress} className="mt-4" label="Campaign funding progress" />
-              <div className="mt-4 grid grid-cols-3 divide-x divide-sand rounded-xl bg-cream/60 py-2.5 text-center">
+              <div className="mt-4 grid grid-cols-3 divide-x divide-sand rounded-xl border border-sand/80 bg-gradient-to-b from-cream/80 to-white py-2.5 text-center shadow-paper">
                 <div>
-                  <p className="text-[13px] font-semibold text-ink">{stats.donorCount}</p>
+                  <p className="text-[13px] font-semibold text-ember-700">{stats.donorCount}</p>
                   <p className="text-[9px] uppercase tracking-[0.06em] text-ink-muted">Donors</p>
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-ink">{stats.views}</p>
+                  <p className="text-[13px] font-semibold text-sky-700">{stats.views}</p>
                   <p className="text-[9px] uppercase tracking-[0.06em] text-ink-muted">Ad views</p>
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-ink">
+                  <p className="text-[13px] font-semibold text-pine-700">
                     {closed ? "Closed" : stats.daysLeft > 0 ? stats.daysLeft : 0}
                   </p>
                   <p className="text-[9px] uppercase tracking-[0.06em] text-ink-muted">
@@ -533,7 +535,7 @@ export function CampaignDetailPage() {
                 )}
                 <ButtonLink
                   to={`/campaigns/${campaign.id}#volunteer`}
-                  variant="ghost"
+                  variant="subtle"
                   size="md"
                   fullWidth
                   leadingIcon={<Users className="h-4 w-4" aria-hidden="true" />}
@@ -557,8 +559,8 @@ export function CampaignDetailPage() {
                 </p>
               </div>
 
-              <div className="mt-4 rounded-xl border border-ice-200 bg-ice-50/70 p-3.5">
-                <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-ice-600">
+              <div className="mt-4 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-3.5 shadow-paper">
+                <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-sky-700">
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   {DONATION_FEE_HINTS.campaign}
                 </p>
@@ -594,7 +596,7 @@ export function CampaignDetailPage() {
               title="Other active campaigns"
               action={<ButtonLink to="/campaigns" variant="outline" size="sm">View all</ButtonLink>}
             />
-            <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="stagger-in mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {related.map((item) => (
                 <CampaignCard key={item.id} campaign={item} />
               ))}

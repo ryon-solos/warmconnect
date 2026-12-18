@@ -46,15 +46,15 @@ export function DirectFundPage() {
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand bg-white">
+      <section className="bg-hero-mesh border-b border-sand">
         <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
+          <div className="animate-fade-up">
             <div className="flex flex-wrap items-center gap-2">
               <p className="eyebrow">WarmConnect Direct Fund</p>
               <DemoBadge label="Sample fund data" />
             </div>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[52px]">
-              Give where vetted local groups know the need best.
+              Give where vetted local groups <span className="text-gradient-warm">know the need best.</span>
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-7 text-ink-600">
               The Direct Fund pools unrestricted gifts and ad revenue from homepage placements.
@@ -84,7 +84,8 @@ export function DirectFundPage() {
             </p>
           </div>
 
-          <Card className="p-6 sm:p-7">
+          <Card className="surface-color relative overflow-hidden p-6 shadow-soft hover:shadow-lift sm:p-7">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow">Fund position right now</p>
               <Badge tone="success" dot>
@@ -129,7 +130,7 @@ export function DirectFundPage() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-4 rounded-xl border border-ice-200 bg-ice-50/70 px-3.5 py-2.5 text-[10.5px] leading-5 text-ink-600">
+            <p className="mt-4 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white px-3.5 py-2.5 text-[10.5px] leading-5 text-ink-600 shadow-paper">
               {offer
                 ? "A Direct Fund sponsor pool is active on homepage placements right now. Each qualified view adds 97% of the view cost to this fund."
                 : "No Direct Fund sponsor pool is serving homepage placements right now. You can still donate directly."}
@@ -139,7 +140,7 @@ export function DirectFundPage() {
       </section>
 
       <section className="container-page pt-12">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="stagger-in grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Supporters giving"
             value={summary.donorCount}
@@ -170,15 +171,15 @@ export function DirectFundPage() {
           title="Vetted organizations in this demo."
           description="These fictional organizations are pre-vetted in the sample data. Only active organizations can receive grants, and every grant is recorded in the public ledger."
         />
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="stagger-in mt-8 grid gap-5 md:grid-cols-3">
           {organizations.map((org) => {
             const received = grants
               .filter((grant) => grant.organizationId === org.id)
               .reduce((sum, grant) => sum + grant.amount, 0);
             return (
-              <Card key={org.id} className="flex flex-col p-5 sm:p-6">
+              <Card key={org.id} className="card-interactive group flex flex-col bg-gradient-to-br from-white to-cream/30 p-5 hover:border-pine-300 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-pine-700">
+                  <span className="icon-tile h-10 w-10 bg-gradient-to-br from-pine-100 to-pine-200/80 text-pine-700 ring-pine-200">
                     <Building2 className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <Badge tone={org.status === "active" ? "success" : "neutral"} dot>
@@ -229,7 +230,7 @@ export function DirectFundPage() {
               <ButtonLink to="/transparency" variant="outline" leadingIcon={<Sparkles className="h-4 w-4" aria-hidden="true" />}>
                 Read the public ledger
               </ButtonLink>
-              <ButtonLink to="/advertise" variant="ghost" leadingIcon={<BadgeCheck className="h-4 w-4" aria-hidden="true" />}>
+              <ButtonLink to="/advertise" variant="subtle" leadingIcon={<BadgeCheck className="h-4 w-4" aria-hidden="true" />}>
                 Advertise with purpose
               </ButtonLink>
             </div>

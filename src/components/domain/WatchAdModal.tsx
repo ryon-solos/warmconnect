@@ -210,8 +210,8 @@ export function AdWatchModal({
       size="md"
     >
       {!activeAd || !activePool ? (
-        <div className="rounded-xl border border-sand bg-cream/60 p-5 text-center">
-          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-muted ring-1 ring-sand">
+        <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white p-5 text-center shadow-paper">
+          <span className="icon-tile mx-auto h-11 w-11 rounded-full bg-white text-ink-muted ring-sand">
             <Megaphone className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className="mt-3 text-[14px] font-semibold text-ink">No active sponsor pool right now</p>
@@ -226,8 +226,8 @@ export function AdWatchModal({
       ) : phase === "done" && result ? (
         <ViewDone result={result} target={target} campaignId={campaignId} offer={offer} onWatchAnother={watchAnother} onClose={onClose} />
       ) : phase === "error" ? (
-        <div>
-          <p className="rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-4 py-3 text-[12.5px] font-medium text-[#8C231A]">
+        <div className="animate-fade-up">
+          <p className="flex items-start gap-2 rounded-xl border border-[#F2CFC9] bg-gradient-to-br from-[#FDF5F3] to-white px-4 py-3 text-[12.5px] font-medium text-[#8C231A] shadow-paper">
             {error || "This view could not be recorded."}
           </p>
           <div className="mt-4 flex gap-2">
@@ -240,21 +240,21 @@ export function AdWatchModal({
           </div>
         </div>
       ) : (
-        <div>
+        <div key={phase} className="animate-fade-up">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ember-700">
               <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
               Sponsored · {target === "campaign" ? "campaign placement" : "homepage placement"}
             </span>
             <DemoBadge label="Simulated ad" />
           </div>
 
-          <div className="mt-3 overflow-hidden rounded-xl2 border border-sand bg-white">
+          <div className="group mt-3 overflow-hidden rounded-xl2 border border-ink/10 bg-white shadow-soft">
             <div className="aspect-[16/7] w-full overflow-hidden">
-              <DemoAdArt className="h-full w-full" />
+              <DemoAdArt className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
             </div>
             <div className="p-4 sm:p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-pine-600">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ember-700">
                 {sponsorName} · fictional sponsor
               </p>
               <h3 className="mt-1.5 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-ink">
@@ -265,15 +265,15 @@ export function AdWatchModal({
                 <span className="text-[11px] text-ink-muted">
                   Destination: <span className="font-medium text-ink-600">example.com (demo link)</span>
                 </span>
-                <span className="text-[11px] font-semibold text-pine-700">{activeAd.cta} →</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-pine-700 transition-transform duration-200 group-hover:translate-x-0.5">{activeAd.cta} →</span>
               </div>
             </div>
           </div>
 
           {phase === "intro" ? (
             <div className="mt-4 space-y-3">
-              <dl className="grid gap-2 sm:grid-cols-3">
-                <div className="rounded-xl border border-sand bg-cream/60 px-3 py-2.5">
+              <dl className="stagger-in grid gap-2 sm:grid-cols-3">
+                <div className="interactive-tile rounded-xl border border-ink/10 bg-gradient-to-br from-cream/80 to-white px-3 py-2.5 shadow-paper">
                   <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                     View cost (CPV)
                   </dt>
@@ -281,8 +281,8 @@ export function AdWatchModal({
                     {formatCurrency(activePool.cpv)}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-sand bg-cream/60 px-3 py-2.5">
-                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                <div className="interactive-tile rounded-xl border border-pine-200/80 bg-gradient-to-br from-pine-50 to-white px-3 py-2.5 shadow-paper">
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-pine-600">
                     To {target === "campaign" ? "campaign" : "Direct Fund"}
                   </dt>
                   <dd className="mt-0.5 text-[15px] font-semibold text-pine-700">
@@ -290,8 +290,8 @@ export function AdWatchModal({
                     <span className="ml-1 text-[10px] font-medium text-ink-muted">97%</span>
                   </dd>
                 </div>
-                <div className="rounded-xl border border-sand bg-cream/60 px-3 py-2.5">
-                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                <div className="interactive-tile rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 to-white px-3 py-2.5 shadow-paper">
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-sky-700">
                     Platform share
                   </dt>
                   <dd className="mt-0.5 text-[15px] font-semibold text-ink">
@@ -303,8 +303,11 @@ export function AdWatchModal({
               <ul className="space-y-1.5 text-[12px] leading-5 text-ink-600">
                 <li className="flex items-start gap-2">
                   <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
-                  This creative runs for about <span className="font-semibold text-ink">{runtime} simulated seconds</span>.
-                  The demo player runs at {DEMO_PLAYBACK_SPEED}× speed so you do not have to wait.
+                  <span>
+                    This creative runs for about{" "}
+                    <span className="font-semibold text-ink">{runtime} simulated seconds</span>. The
+                    demo player runs at {DEMO_PLAYBACK_SPEED}× speed so you do not have to wait.
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
@@ -338,7 +341,7 @@ export function AdWatchModal({
             <div className="mt-4 space-y-3">
               <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink">
                 <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
+                  <Sparkles className={phase === "finishing" ? "h-3.5 w-3.5 animate-spin text-ember-500" : "h-3.5 w-3.5 animate-pulse-soft text-ember-500"} aria-hidden="true" />
                   {phase === "finishing"
                     ? "Recording qualified view…"
                     : `Watching · ${simulatedElapsed.toFixed(0)}s / ${runtime}s simulated`}
@@ -388,11 +391,13 @@ function ViewDone({
   const remaining = Math.max(0, pool.budget - pool.spent);
 
   return (
-    <div>
-      <div className="rounded-xl2 border border-[#CDE4D6] bg-[#F3FAF6] p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1F7A4D] ring-1 ring-[#CDE4D6]">
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+    <div className="animate-fade-up">
+      <div className="relative overflow-hidden rounded-xl2 border border-[#BFDDCB] bg-gradient-to-br from-[#F3FAF6] via-white to-ember-50/60 p-4 shadow-soft sm:p-5">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-pine-200/30 blur-2xl" aria-hidden="true" />
+        <div className="relative flex items-start gap-3">
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-white to-pine-50 text-[#1F7A4D] shadow-sm ring-1 ring-[#BFDDCB]">
+            <span className="absolute inset-0 animate-pulse-ring rounded-full bg-pine-300/50" aria-hidden="true" />
+            <CheckCircle2 className="relative h-5 w-5 animate-check-pop" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="text-[15px] font-semibold text-ink">

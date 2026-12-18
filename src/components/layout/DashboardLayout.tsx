@@ -197,24 +197,31 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition",
+                  "group relative flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition duration-200",
                   dark
                     ? isActive
-                      ? "bg-white font-semibold text-pine-700"
-                      : "text-white/65 hover:bg-white/[0.07] hover:text-white"
+                      ? "bg-white font-semibold text-pine-700 shadow-sm before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ember-500"
+                      : "text-white/65 hover:translate-x-0.5 hover:bg-white/[0.08] hover:text-white"
                     : isActive
-                      ? "bg-cream font-semibold text-pine-700"
-                      : "text-ink-600 hover:bg-cream/70 hover:text-ink",
+                      ? "bg-gradient-to-r from-pine-50 to-cream/70 font-semibold text-pine-700 shadow-[inset_0_0_0_1px_rgba(27,70,52,0.08)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ember-500"
+                      : "text-ink-600 hover:translate-x-0.5 hover:bg-cream/70 hover:text-ink",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30",
                 )
               }
             >
-              <Icon className={cn("h-4 w-4", dark ? "opacity-80" : "text-ink-muted")} aria-hidden="true" />
+              <span
+            className={cn(
+              "flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110",
+              dark ? "bg-white/10 text-ember-300" : "bg-cream text-pine-700 ring-1 ring-sand",
+            )}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
               <span className="flex-1">{item.label}</span>
               {badge > 0 ? (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-semibold shadow-[0_0_0_2px_rgba(196,113,42,0.18)]",
                     dark ? "bg-ember-500 text-white" : "bg-ember-100 text-ember-700",
                   )}
                 >
@@ -230,40 +237,42 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
         {variant === "organizer" ? (
           <Link
             to="/companion"
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-white/65 transition hover:bg-white/[0.07] hover:text-white"
+            className="group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-white/70 transition hover:bg-white/[0.08] hover:text-white"
           >
-            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            <Smartphone className="h-4 w-4 transition-transform duration-200 group-hover:-rotate-6" aria-hidden="true" />
             Field companion app
           </Link>
         ) : null}
         {variant === "advertiser" ? (
           <Link
             to="/advertise"
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-ink-600 transition hover:bg-cream"
+            className="group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-ink-600 transition hover:bg-cream hover:text-pine-700"
           >
-            <Megaphone className="h-4 w-4" aria-hidden="true" />
+            <Megaphone className="h-4 w-4 transition-transform duration-200 group-hover:-rotate-6" aria-hidden="true" />
             Advertiser guide & pacing
           </Link>
         ) : null}
         <Link
           to="/"
           className={cn(
-            "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
-            dark ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
+            "group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
+            dark ? "text-white/70 hover:bg-white/[0.08] hover:text-white" : "text-ink-600 hover:bg-cream hover:text-pine-700",
           )}
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
           Back to public site
         </Link>
         <button
           type="button"
           onClick={handleLogout}
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12.5px] font-medium transition",
-            dark ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
+            "group flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12.5px] font-medium transition",
+            dark
+              ? "text-white/70 hover:bg-white/[0.08] hover:text-white"
+              : "text-ink-600 hover:bg-ember-50 hover:text-ember-700",
           )}
         >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <LogOut className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           Sign out
         </button>
         <p
@@ -285,7 +294,7 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
         <aside
           className={cn(
             "sticky top-0 hidden h-[calc(100vh-36px)] w-[258px] shrink-0 flex-col border-r lg:flex",
-            dark ? "border-white/10 bg-pine-700" : "border-sand bg-white",
+            dark ? "border-white/10 bg-pine-glow" : "border-sand bg-gradient-to-b from-white to-cream/40",
           )}
         >
           {SidebarContent}
@@ -301,8 +310,8 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
             />
             <aside
               className={cn(
-                "relative flex h-full w-[286px] flex-col overflow-y-auto rounded-r-2xl border-r border-sand shadow-lift animate-fade-in",
-                dark ? "border-white/10 bg-pine-700" : "bg-white",
+                "relative flex h-full w-[286px] flex-col overflow-y-auto rounded-r-2xl border-r border-sand shadow-lift animate-slide-in-left",
+                dark ? "border-white/10 bg-pine-glow" : "bg-gradient-to-b from-white to-cream/40",
               )}
             >
               {SidebarContent}
@@ -311,12 +320,12 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
         ) : null}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-sand bg-white px-4 sm:px-6 lg:hidden">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-sand bg-white/90 px-4 shadow-[0_1px_0_rgba(20,32,27,0.04)] backdrop-blur-md sm:px-6 lg:hidden">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-sand bg-white text-ink transition hover:bg-cream"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-white text-ink shadow-paper transition hover:border-pine-600/30 hover:bg-cream hover:text-pine-700 active:translate-y-px"
                 aria-label="Open dashboard menu"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
@@ -332,7 +341,7 @@ export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
             <UniversalSearch scope={variant} />
           </div>
 
-          <div className="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-sand bg-white/95 px-8 backdrop-blur lg:flex">
+          <div className="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-sand bg-white/90 px-8 shadow-[0_1px_0_rgba(20,32,27,0.04)] backdrop-blur-md lg:flex">
             <div className="max-w-xl flex-1">
               <UniversalSearch scope={variant} />
             </div>

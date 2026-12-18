@@ -164,7 +164,7 @@ export function AdminDirectFundPage() {
                       </option>
                     ))}
                   </Select>
-                  <div className="rounded-xl border border-sand bg-cream/60 px-4 py-3">
+                  <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper px-4 py-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                       Available Direct Fund balance
                     </p>
@@ -199,8 +199,8 @@ export function AdminDirectFundPage() {
                         onClick={() => setAmount(String(value))}
                         className={
                           Number(amount) === value
-                            ? "rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
-                            : "rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                            ? "rounded-full border border-pine-800/60 bg-gradient-to-b from-pine-600 to-pine-800 px-3.5 py-1.5 text-[11.5px] font-semibold text-white shadow-button"
+                            : "rounded-full border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-700 shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
                         }
                       >
                         {formatCurrency(value)}
@@ -209,7 +209,7 @@ export function AdminDirectFundPage() {
                     <button
                       type="button"
                       onClick={() => setAmount(summary.available.toFixed(2))}
-                      className="rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
+                      className="rounded-full border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-700 shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px"
                     >
                       Use full balance
                     </button>
@@ -265,25 +265,25 @@ export function AdminDirectFundPage() {
             />
             <CardBody className="pt-4">
               <dl className="space-y-2.5 text-[12px]">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">Direct donations (gross)</dt>
                   <dd className="font-semibold text-ink">
                     {formatCurrency(summary.grossDonations)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">15% platform fee on Direct gifts</dt>
                   <dd className="font-semibold text-ink">
                     − {formatCurrency(summary.grossDonations - summary.netDonations)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">Direct ad funding (97% of direct views)</dt>
                   <dd className="font-semibold text-pine-700">
                     + {formatCurrency(summary.adRevenue)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">Grants disbursed</dt>
                   <dd className="font-semibold text-ink">− {formatCurrency(summary.grantsTotal)}</dd>
                 </div>
@@ -312,7 +312,7 @@ export function AdminDirectFundPage() {
               {organizations.length ? (
                 <ul className="space-y-3">
                   {organizations.map((org) => (
-                    <li key={org.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                    <li key={org.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">

@@ -29,6 +29,13 @@ export function SectionHeading({
         <h2 className="text-balance text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[38px]">
           {title}
         </h2>
+        <span
+          className={cn(
+            "mt-4 block h-1 w-14 rounded-full bg-gradient-to-r from-ember-500 via-ember-400 to-pine-600",
+            align === "center" && "mx-auto",
+          )}
+          aria-hidden="true"
+        />
         {description ? (
           <p className="mt-3 max-w-xl text-[15px] leading-7 text-ink-600">{description}</p>
         ) : null}

@@ -14,14 +14,26 @@ export function DemoAdArt({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="ad-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1B4634" />
-          <stop offset="100%" stopColor="#14382B" />
+          <stop offset="0%" stopColor="#23503D" />
+          <stop offset="52%" stopColor="#1B4634" />
+          <stop offset="100%" stopColor="#0D2A20" />
         </linearGradient>
+        <radialGradient id="ad-glow" cx="82%" cy="18%" r="55%">
+          <stop offset="0%" stopColor="#E7AE77" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#E7AE77" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="ad-glow-cool" cx="12%" cy="92%" r="55%">
+          <stop offset="0%" stopColor="#8AC4DC" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#8AC4DC" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="300" height="200" fill="url(#ad-bg)" />
-      <circle cx="236" cy="44" r="64" fill="#FFFFFF" opacity="0.06" />
+      <rect width="300" height="200" fill="url(#ad-glow)" />
+      <rect width="300" height="200" fill="url(#ad-glow-cool)" />
+      <circle cx="236" cy="44" r="64" fill="#FFFFFF" opacity="0.07" />
       <circle cx="52" cy="170" r="80" fill="#FFFFFF" opacity="0.05" />
-      <circle cx="236" cy="44" r="24" fill="#E7AE77" opacity="0.85" />
+      <circle cx="236" cy="44" r="24" fill="#E7AE77" opacity="0.92" />
+      <circle cx="236" cy="44" r="34" fill="none" stroke="#E7AE77" strokeWidth="2" opacity="0.45" />
       <g transform="translate(128 78)">
         <ellipse cx="22" cy="76" rx="34" ry="7" fill="#0B1F17" opacity="0.35" />
         <rect x="2" y="28" width="40" height="42" rx="12" fill="#F6F4EE" />

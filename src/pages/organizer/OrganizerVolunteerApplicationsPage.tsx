@@ -94,14 +94,14 @@ function ReviewApplicationModal({
         </div>
 
         <dl className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-sand bg-cream/40 p-3">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
             <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
               Applicant
             </dt>
             <dd className="mt-1 text-[12.5px] font-semibold text-ink">{application.name}</dd>
             <dd className="text-[11px] text-ink-muted">{application.email}</dd>
           </div>
-          <div className="rounded-xl border border-sand bg-cream/40 p-3">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
             <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
               Contact
             </dt>
@@ -114,7 +114,7 @@ function ReviewApplicationModal({
               {application.location}
             </dd>
           </div>
-          <div className="rounded-xl border border-sand bg-cream/40 p-3">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
             <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
               Campaign
             </dt>
@@ -123,7 +123,7 @@ function ReviewApplicationModal({
               Campaign status: {application.campaignStatus}
             </dd>
           </div>
-          <div className="rounded-xl border border-sand bg-cream/40 p-3">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
             <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
               Availability
             </dt>
@@ -298,8 +298,8 @@ export function OrganizerVolunteerApplicationsPage() {
                 onClick={() => setStatusFilter(option.value)}
                 className={
                   statusFilter === option.value
-                    ? "rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
-                    : "rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
+                    ? "rounded-full border border-pine-800/60 bg-gradient-to-b from-pine-600 to-pine-800 px-3.5 py-1.5 text-[11.5px] font-semibold text-white shadow-button"
+                    : "rounded-full border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-700 shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px"
                 }
                 aria-pressed={statusFilter === option.value}
               >
@@ -319,7 +319,7 @@ export function OrganizerVolunteerApplicationsPage() {
                 id="volunteer-campaign-filter"
                 value={campaignFilter}
                 onChange={(event) => setCampaignFilter(event.target.value)}
-                className="h-10 rounded-lg border border-sand bg-white px-3 text-[13px] text-ink outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
+                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15"
               >
                 <option value="all">All campaigns</option>
                 {campaignOptions.map(([id, title]) => (
@@ -347,7 +347,7 @@ export function OrganizerVolunteerApplicationsPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Name, email, skill"
-                  className="h-10 w-full rounded-lg border border-sand bg-white pl-9 pr-3 text-[13px] text-ink outline-none placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10 sm:w-56"
+                  className="h-10 w-full rounded-xl border border-ink/15 bg-white pl-9 pr-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15 placeholder:text-ink-muted/70 sm:w-56"
                 />
               </div>
             </div>

@@ -6,12 +6,12 @@ import { ArrowUpRight, Check, Sparkles } from "lucide-react";
  */
 export function HeroIllustration() {
   return (
-    <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-      <div className="relative rounded-2xl border border-sand bg-cream p-2.5 sm:p-3">
-        <div className="relative overflow-hidden rounded-xl border border-sand bg-[#E9F0F3] saturate-[0.94]">
+    <div className="group relative mx-auto w-full max-w-[560px] lg:max-w-none">
+      <div className="relative rounded-2xl border border-ink/10 bg-gradient-to-br from-white via-cream to-ember-50 p-2.5 shadow-soft transition-shadow duration-500 hover:shadow-lift sm:p-3">
+        <div className="relative overflow-hidden rounded-xl border border-sand bg-[#E9F0F3]">
         <svg
           viewBox="0 0 560 600"
-          className="block h-auto w-full"
+          className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.012]"
           role="img"
           aria-label="Illustration of a winter neighbourhood at sunset with two people carrying a box of warm essentials"
         >
@@ -196,28 +196,35 @@ export function HeroIllustration() {
         </svg>
 
         {/* floating real UI cards */}
-        <div className="absolute left-4 top-4 rounded-xl border border-sand bg-white/95 px-3.5 py-2.5 shadow-soft backdrop-blur sm:left-5 sm:top-5">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-            <Sparkles className="h-3 w-3 text-ember-500" aria-hidden="true" />
-            Riverside · this week
-          </p>
-          <p className="mt-1 text-[13px] font-semibold text-ink">34 warm kits delivered</p>
-          <p className="mt-0.5 text-[10px] font-medium text-ink-muted">Sample neighbourhood data</p>
+        <div className="absolute left-4 top-4 animate-fade-down sm:left-5 sm:top-5">
+          <div className="animate-float rounded-xl border border-white/80 bg-white/95 px-3.5 py-2.5 shadow-soft backdrop-blur transition-colors duration-300 hover:border-ember-200">
+            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+              <Sparkles className="h-3 w-3 text-ember-500" aria-hidden="true" />
+              Riverside · this week
+            </p>
+            <p className="mt-1 text-[13px] font-semibold text-ink">34 warm kits delivered</p>
+            <p className="mt-0.5 text-[10px] font-medium text-ink-muted">Sample neighbourhood data</p>
+          </div>
         </div>
 
-        <div className="absolute bottom-5 right-4 w-[190px] rounded-xl border border-sand bg-white p-3.5 shadow-soft sm:right-5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7F3EC] text-[#1F7A4D]">
-              <Check className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[11px] font-semibold text-ink">Warm kit delivered</p>
-              <p className="text-[10px] text-ink-muted">Family of 4 · 2 hrs ago</p>
+        <div className="absolute bottom-5 right-4 w-[190px] animate-fade-up [animation-delay:180ms] sm:right-5">
+          <div className="animate-float rounded-xl border border-white/80 bg-white p-3.5 shadow-soft [animation-delay:1.4s] transition-colors duration-300 hover:border-pine-200">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-pine-100 to-pine-200 text-pine-700 ring-1 ring-pine-200">
+                <Check className="h-4 w-4 animate-check-pop" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[11px] font-semibold text-ink">Warm kit delivered</p>
+                <p className="text-[10px] text-ink-muted">Family of 4 · 2 hrs ago</p>
+              </div>
             </div>
-          </div>
-          <div className="mt-2.5 flex items-center justify-between border-t border-sand pt-2">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-pine-600">✓ Verified demo record</span>
-            <ArrowUpRight className="h-3 w-3 text-ink-muted" aria-hidden="true" />
+            <div className="mt-2.5 flex items-center justify-between border-t border-sand pt-2">
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-pine-700">
+                <span className="live-dot h-1.5 w-1.5 rounded-full bg-pine-500 text-pine-500" aria-hidden="true" />
+                Verified demo record
+              </span>
+              <ArrowUpRight className="h-3 w-3 text-ink-muted transition-transform duration-200 hover:-translate-y-0.5 hover:translate-x-0.5" aria-hidden="true" />
+            </div>
           </div>
         </div>
         </div>

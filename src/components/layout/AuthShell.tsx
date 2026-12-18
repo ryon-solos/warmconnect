@@ -7,9 +7,25 @@ import { DemoBadge } from "../ui";
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-[0.92fr_1.08fr]">
-      <aside className="relative hidden overflow-hidden bg-pine-700 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <aside className="relative hidden overflow-hidden bg-pine-glow p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 animate-float rounded-full border border-white/10"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -left-20 top-1/3 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-ember-400/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute right-12 top-24 h-2.5 w-2.5 rounded-full bg-ember-300 shadow-[0_0_0_6px_rgba(231,174,119,0.16)]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute right-28 top-44 h-1.5 w-1.5 rounded-full bg-sky-300"
           aria-hidden="true"
         />
 
@@ -30,13 +46,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="relative mt-12 max-w-md rounded-xl border border-white/10 bg-white/[0.05] p-5">
+        <div className="relative mt-12 max-w-md rounded-xl border border-white/15 bg-white/[0.07] p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.6)] backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/85">
               <Sparkles className="h-3.5 w-3.5 text-ember-300" aria-hidden="true" />
               v3 fee rules
             </p>
-            <DemoBadge label="Demo data" className="border-white/15 bg-white/5 text-white/55" />
+            <DemoBadge label="Demo data" className="border-white/15 bg-white/5 text-white/60" />
           </div>
           <dl className="mt-4 space-y-2.5">
             {[
@@ -47,14 +63,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-2.5 last:border-0 last:pb-0"
+                className="flex items-center justify-between gap-3 rounded-lg border-b border-white/[0.07] pb-2.5 transition-colors last:border-0 last:pb-0 hover:text-white"
               >
-                <dt className="text-[11px] text-white/45">{label}</dt>
-                <dd className="font-mono text-[14px] font-semibold text-white/90">{value}</dd>
+                <dt className="text-[11px] text-white/50">{label}</dt>
+                <dd className="font-mono text-[14px] font-semibold text-ember-200">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-[9.5px] leading-4 text-white/30">
+          <p className="mt-4 text-[9.5px] leading-4 text-white/40">
             Illustrative rules from the demo workspace. All accounts, campaigns and figures are
             sample data stored in this browser.
           </p>
@@ -62,7 +78,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
         <div className="relative mt-10 flex items-start gap-2.5 border-t border-white/10 pt-5">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ice-300" aria-hidden="true" />
-          <p className="max-w-sm text-[10.5px] leading-5 text-white/35">
+          <p className="max-w-sm text-[10.5px] leading-5 text-white/45">
             This is a demonstration product. Data is stored locally in your browser, and no real
             payments, advertising or communications are processed.
           </p>
@@ -76,14 +92,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </Link>
           <Link
             to="/"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-semibold text-ink-muted transition hover:bg-cream hover:text-ink"
+            className="group ml-auto inline-flex items-center gap-1.5 rounded-xl border border-ink/10 bg-white px-3.5 py-2 text-[12px] font-semibold text-ink-muted shadow-paper transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/30 hover:text-pine-700 hover:shadow-soft active:translate-y-px"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
             Back to public site
           </Link>
         </header>
         <main className="flex flex-1 items-center justify-center px-4 pb-16 pt-6 sm:px-8">
-          <div className="w-full max-w-[420px]">{children}</div>
+          <div className="w-full max-w-[420px] animate-fade-up">{children}</div>
         </main>
         <footer className="px-4 pb-6 text-center text-[10px] text-ink-muted sm:px-8">
           WarmConnect demo workspace · sample accounts and data ·{" "}

@@ -263,19 +263,19 @@ export function AdvertiserOverviewPage() {
             />
             <CardBody className="pt-4">
               <dl className="space-y-3 text-[12px]">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">To campaign private pools</dt>
                   <dd className="font-semibold text-pine-700">
                     {formatCurrency(summary.campaignContribution)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">To WarmConnect Direct Fund</dt>
                   <dd className="font-semibold text-pine-700">
                     {formatCurrency(summary.directContribution)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <dt className="text-ink-muted">Platform share (3%)</dt>
                   <dd className="font-semibold text-ink">{formatCurrency(summary.platformShare)}</dd>
                 </div>

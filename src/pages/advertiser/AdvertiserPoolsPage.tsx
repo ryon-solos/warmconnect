@@ -467,7 +467,7 @@ export function AdvertiserPoolsPage() {
               {formError}
             </p>
           ) : null}
-          <div className="rounded-xl border border-sand bg-cream/60 px-4 py-3 text-[11.5px]">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper px-4 py-3 text-[11.5px]">
             <span className="text-ink-muted">Prepaid wallet available: </span>
             <span className="font-semibold text-pine-700">
               {formatCurrency(advertiser.walletBalance)}
@@ -597,7 +597,7 @@ export function AdvertiserPoolsPage() {
             </p>
           ) : null}
           {topUpTarget ? (
-            <div className="rounded-xl border border-sand bg-cream/60 px-4 py-3 text-[11.5px] leading-5">
+            <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper px-4 py-3 text-[11.5px] leading-5">
               <p>
                 <span className="text-ink-muted">Wallet available: </span>
                 <span className="font-semibold text-pine-700">
@@ -629,7 +629,7 @@ export function AdvertiserPoolsPage() {
                 key={amount}
                 type="button"
                 onClick={() => setTopUpAmount(String(amount))}
-                className="rounded-full border border-sand px-3 py-1 text-[11px] font-semibold text-ink-600 transition hover:bg-cream"
+                className="rounded-full border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3 py-1 text-[11px] font-semibold text-ink-700 shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px"
               >
                 ${amount}
               </button>

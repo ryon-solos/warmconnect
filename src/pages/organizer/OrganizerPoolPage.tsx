@@ -245,7 +245,7 @@ export function OrganizerPoolPage() {
                       </option>
                     ))}
                   </Select>
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand bg-cream/60 px-3.5 py-2.5 text-[11.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper px-3.5 py-2.5 text-[11.5px]">
                     <span className="text-ink-muted">Available in this campaign's pool</span>
                     <span className="font-semibold text-pine-700">{formatCurrency(selectedBalance)}</span>
                   </div>

@@ -5,7 +5,7 @@ import { ButtonLink, DemoBadge } from "../components/ui";
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="bg-hero-mesh flex min-h-screen flex-col">
       <header className="container-page flex h-20 items-center justify-between">
         <Link to="/" aria-label="WarmConnect home">
           <BrandMark />
@@ -14,7 +14,8 @@ export function NotFoundPage() {
       </header>
       <main className="container-page flex flex-1 items-center justify-center py-16">
         <div className="w-full max-w-lg text-center">
-          <div className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-cream">
+          <div className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-br from-cream via-white to-ember-50 shadow-soft ring-1 ring-sand">
+            <div className="absolute inset-0 animate-pulse-ring rounded-full bg-ember-200/40" aria-hidden="true" />
             <div className="absolute inset-3 rounded-full border border-sand" aria-hidden="true" />
             <div className="relative text-center">
               <p className="text-[52px] font-semibold leading-none tracking-[-0.04em] text-ink">404</p>
@@ -22,7 +23,7 @@ export function NotFoundPage() {
             </div>
           </div>
           <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
-            This page has wandered off.
+            This page has <span className="text-gradient-warm">wandered off.</span>
           </h1>
           <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-7 text-ink-muted">
             The page you're looking for doesn't exist in this demo workspace. Let's get you back
@@ -38,7 +39,7 @@ export function NotFoundPage() {
           </div>
           <Link
             to="/organizers/apply"
-            className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-pine-700"
+            className="group mt-6 inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition duration-200 hover:border-sand hover:bg-white hover:text-pine-700 hover:shadow-paper"
           >
             <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
             Run a winter drive? Apply as an organizer.

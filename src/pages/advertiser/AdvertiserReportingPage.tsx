@@ -204,7 +204,7 @@ export function AdvertiserReportingPage() {
                 id="report-pool-filter"
                 value={poolFilter}
                 onChange={(event) => setPoolFilter(event.target.value)}
-                className="h-10 rounded-lg border border-sand bg-white px-3 text-[13px] text-ink outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
+                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15"
               >
                 <option value="all">All pools</option>
                 {pools.map((pool) => (
@@ -225,7 +225,7 @@ export function AdvertiserReportingPage() {
                 id="report-days"
                 value={days}
                 onChange={(event) => setDays(Number(event.target.value))}
-                className="h-10 rounded-lg border border-sand bg-white px-3 text-[13px] text-ink outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
+                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15"
               >
                 <option value={7}>Last 7 days</option>
                 <option value={14}>Last 14 days</option>
@@ -310,7 +310,7 @@ export function AdvertiserReportingPage() {
           </div>
 
           <div className="grid gap-4">
-            <div className="rounded-xl border border-sand bg-cream/40 p-4">
+            <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                 {poolFilter === "all" ? "All pools" : "Selected pool"}
               </p>

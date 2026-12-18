@@ -154,14 +154,14 @@ export function DonatePage() {
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page animate-fade-up py-10 sm:py-14">
       <div className="max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
           <p className="eyebrow">Give directly</p>
           <DemoBadge label="Demo checkout · no charge" />
         </div>
         <h1 className="mt-4 text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[48px]">
-          Back a campaign — or the Direct Fund.
+          Back a campaign — <span className="text-gradient-warm">or the Direct Fund.</span>
         </h1>
         <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
           Pick one specific campaign and 95% of your gift goes into its private pool for the head
@@ -175,7 +175,7 @@ export function DonatePage() {
         noValidate
         className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-start"
       >
-        <div className="rounded-2xl border border-sand bg-white p-5 sm:p-7">
+        <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7">
           <FormSection step="1" title="Where should it go?">
             <div className="grid gap-3 sm:grid-cols-2">
               <button
@@ -185,10 +185,10 @@ export function DonatePage() {
                   clearError("campaignId");
                 }}
                 aria-pressed={destination === "campaign"}
-                className={`rounded-xl border p-4 text-left transition ${
+                className={`interactive-tile rounded-xl border p-4 text-left shadow-paper ${
                   destination === "campaign"
-                    ? "border-pine-600 bg-pine-100/40 ring-1 ring-pine-600/20"
-                    : "border-sand bg-white hover:border-ink/20 hover:bg-cream/40"
+                    ? "border-pine-600 bg-gradient-to-br from-pine-50 to-white ring-2 ring-pine-600/20 shadow-soft"
+                    : "border-sand bg-white hover:border-pine-300 hover:shadow-soft"
                 }`}
               >
                 <span className="flex items-center justify-between gap-2">
@@ -196,7 +196,7 @@ export function DonatePage() {
                     <Sparkles className="h-4 w-4 text-pine-700" aria-hidden="true" />
                     A specific campaign
                   </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-pine-700 ring-1 ring-sand">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-pine-700 shadow-paper ring-1 ring-pine-200">
                     95% to pool
                   </span>
                 </span>
@@ -212,10 +212,10 @@ export function DonatePage() {
                   clearError("campaignId");
                 }}
                 aria-pressed={destination === "direct"}
-                className={`rounded-xl border p-4 text-left transition ${
+                className={`interactive-tile rounded-xl border p-4 text-left shadow-paper ${
                   destination === "direct"
-                    ? "border-pine-600 bg-pine-100/40 ring-1 ring-pine-600/20"
-                    : "border-sand bg-white hover:border-ink/20 hover:bg-cream/40"
+                    ? "border-ember-500 bg-gradient-to-br from-ember-50 to-white ring-2 ring-ember-500/20 shadow-soft"
+                    : "border-sand bg-white hover:border-ember-300 hover:shadow-soft"
                 }`}
               >
                 <span className="flex items-center justify-between gap-2">
@@ -223,7 +223,7 @@ export function DonatePage() {
                     <HeartHandshake className="h-4 w-4 text-ember-600" aria-hidden="true" />
                     WarmConnect Direct Fund
                   </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ember-700 ring-1 ring-sand">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ember-700 shadow-paper ring-1 ring-ember-200">
                     85% to vetted orgs
                   </span>
                 </span>
@@ -254,8 +254,8 @@ export function DonatePage() {
                   ))}
                 </Select>
                 {selectedCampaign ? (
-                  <div className="flex items-center gap-3 rounded-xl border border-sand bg-cream/40 p-3">
-                    <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl">
+                  <div className="flex items-center gap-3 rounded-xl border border-sand bg-gradient-to-r from-cream/60 to-white p-3 shadow-paper">
+                    <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl shadow-sm ring-1 ring-ink/5">
                       <CampaignArt campaign={selectedCampaign} compact />
                     </div>
                     <div className="min-w-0">
@@ -270,7 +270,7 @@ export function DonatePage() {
                       </p>
                       <Link
                         to={`/campaigns/${selectedCampaign.id}`}
-                        className="mt-0.5 inline-block text-[10.5px] font-semibold text-pine-700 hover:underline"
+                        className="mt-0.5 inline-block text-[10.5px] font-semibold text-pine-700 underline decoration-ember-300 underline-offset-2 transition hover:text-ember-700 hover:decoration-ember-500"
                       >
                         View campaign details
                       </Link>
@@ -279,7 +279,7 @@ export function DonatePage() {
                 ) : null}
               </>
             ) : (
-              <div className="flex items-start gap-2.5 rounded-xl border border-sand bg-cream/60 p-3.5">
+              <div className="flex items-start gap-2.5 rounded-xl border border-ember-200/70 bg-gradient-to-br from-ember-50/80 to-white p-3.5 shadow-paper">
                 <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-ember-600" aria-hidden="true" />
                 <p className="text-[11.5px] leading-5 text-ink-600">
                   The WarmConnect team allocates Direct Fund money as grants to vetted
@@ -311,10 +311,10 @@ export function DonatePage() {
                         clearError("amount");
                       }}
                       aria-pressed={active}
-                      className={`rounded-xl border px-2 py-2.5 text-[13px] font-semibold transition ${
+                      className={`interactive-tile rounded-xl border px-2 py-2.5 text-[13px] font-semibold shadow-paper ${
                         active
-                          ? "border-pine-700 bg-pine-700 text-white"
-                          : "border-sand bg-white text-ink-600 hover:border-ink/25"
+                          ? "border-pine-800/60 bg-gradient-to-b from-pine-600 to-pine-800 text-white shadow-button"
+                          : "border-ink/15 bg-gradient-to-b from-white to-cream/50 text-ink-700 hover:border-pine-400/60 hover:text-pine-700 hover:shadow-soft"
                       }`}
                     >
                       ${value}
@@ -349,7 +349,7 @@ export function DonatePage() {
 
             <div>
               <p className="text-[13px] font-semibold text-ink">Frequency</p>
-              <div className="mt-2 flex gap-1.5 rounded-xl bg-cream p-1">
+              <div className="segmented mt-2 flex gap-1.5">
                 {(
                   [
                     ["one-time", "One-time"],
@@ -361,8 +361,8 @@ export function DonatePage() {
                     type="button"
                     onClick={() => setFrequency(value)}
                     aria-pressed={frequency === value}
-                    className={`flex-1 rounded-lg px-3 py-2 text-[11.5px] font-semibold transition ${
-                      frequency === value ? "bg-white text-ink shadow-sm" : "text-ink-muted"
+                    className={`segmented-btn flex-1 ${
+                      frequency === value ? "segmented-btn-active" : ""
                     }`}
                   >
                     {label}
@@ -441,18 +441,19 @@ export function DonatePage() {
         </div>
 
         <aside className="lg:sticky lg:top-28">
-          <div className="rounded-2xl border border-sand bg-white p-5 sm:p-6">
+          <div className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
                 Your contribution
               </h2>
               <DemoBadge label="Demo" />
             </div>
-            <div className="mt-4 rounded-xl bg-cream/70 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+            <div className="relative mt-4 overflow-hidden rounded-xl border border-ember-200/70 bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/60 p-4 shadow-paper">
+              <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-ember-400 to-ember-600" aria-hidden="true" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ember-700">
                 You give
               </p>
-              <p className="mt-1 text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink">
+              <p className="mt-1 text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {formatCurrency(Number.isFinite(amount) ? Math.max(0, amount) : 0)}
               </p>
               <p className="mt-1.5 text-[11px] text-ink-muted">
@@ -482,8 +483,8 @@ export function DonatePage() {
               </div>
             </dl>
 
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-ice-200 bg-ice-50/70 p-3.5">
-              <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ice-600" aria-hidden="true" />
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-3.5 shadow-paper">
+              <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden="true" />
               <p className="text-[10.5px] leading-5 text-ink-600">
                 {destination === "direct"
                   ? "Direct Fund gifts are tracked separately and can only be disbursed as grants to vetted organizations by the WarmConnect team."
@@ -518,7 +519,7 @@ export function DonatePage() {
             </div>
           </div>
 
-          <div className="mt-3 rounded-xl border border-sand bg-cream/60 p-4">
+          <div className="mt-3 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white p-4 shadow-paper">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-pine-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               No money changes hands here

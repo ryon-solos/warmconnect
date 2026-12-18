@@ -34,7 +34,7 @@ function FieldShell({
       <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-semibold text-ink">
         <span>
           {label}
-          {required ? <span className="ml-0.5 text-ember-500" aria-hidden="true">*</span> : null}
+          {required ? <span className="ml-0.5 text-ember-600" aria-hidden="true">*</span> : null}
         </span>
         {optional ? <span className="text-[11px] font-normal text-ink-muted">Optional</span> : null}
       </label>
@@ -54,7 +54,7 @@ function FieldShell({
 }
 
 const controlClass =
-  "w-full rounded-lg border bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/60 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10 disabled:cursor-not-allowed disabled:bg-cream disabled:opacity-70";
+  "w-full rounded-xl border bg-white px-3.5 text-[15px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-ink-muted/60 hover:border-ink/25 focus:border-pine-600 focus:bg-white focus:shadow-none focus:ring-4 focus:ring-pine-700/10 disabled:cursor-not-allowed disabled:bg-cream disabled:opacity-70";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -82,7 +82,7 @@ export function Input({
         className={cn(
           controlClass,
           "h-11",
-          error ? "border-[#B42318]" : "border-sand",
+          error ? "border-[#B42318]" : "border-ink/15",
           className,
         )}
         aria-invalid={Boolean(error)}
@@ -120,7 +120,7 @@ export function Textarea({
         className={cn(
           controlClass,
           "min-h-[116px] resize-y py-3 leading-6",
-          error ? "border-[#B42318]" : "border-sand",
+          error ? "border-[#B42318]" : "border-ink/15",
           className,
         )}
         aria-invalid={Boolean(error)}
@@ -155,13 +155,13 @@ export function Select({
   const id = providedId ?? generatedId;
   return (
     <FieldShell id={id} label={label} required={required} optional={optional} error={error} hint={hint}>
-      <div className="relative">
+      <div className="group relative">
         <select
           id={id}
           className={cn(
             controlClass,
             "h-11 appearance-none pr-10",
-            error ? "border-[#B42318]" : "border-sand",
+            error ? "border-[#B42318]" : "border-ink/15",
             className,
           )}
           aria-invalid={Boolean(error)}
@@ -172,7 +172,7 @@ export function Select({
           {children}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted transition-transform duration-200 group-focus-within:scale-110 group-focus-within:text-pine-700"
           aria-hidden="true"
         />
       </div>
@@ -199,13 +199,13 @@ export function Checkbox({
         <input
           type="checkbox"
           id={id}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border-ink/30 accent-pine-700 focus:ring-pine-700/30"
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-[4px] border-ink/30 accent-pine-700 shadow-sm focus:ring-2 focus:ring-pine-700/30"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           {...props}
         />
         <div className="min-w-0">
-          <label htmlFor={id} className="text-[13px] leading-5 text-ink-600">
+          <label htmlFor={id} className="cursor-pointer text-[13px] leading-5 text-ink-700">
             {label}
           </label>
           {description ? <p className="mt-0.5 text-[12px] leading-5 text-ink-muted">{description}</p> : null}
@@ -236,7 +236,7 @@ export function FormSection({
     <section className="border-t border-sand py-6 first:border-t-0 first:pt-0">
       <div className="mb-4 flex items-start gap-3">
         {step ? (
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-sand bg-cream font-mono text-[11px] font-semibold leading-none text-ink-700">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-pine-800/50 bg-gradient-to-br from-pine-600 to-pine-800 font-mono text-[11px] font-semibold leading-none text-white shadow-button">
             {step.padStart(2, "0")}
           </span>
         ) : null}

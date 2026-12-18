@@ -116,24 +116,27 @@ export function OrganizerApplyPage() {
 
   if (submitted) {
     return (
-      <div className="container-page py-10 sm:py-14">
+      <div className="container-page animate-fade-up py-10 sm:py-14">
         <div className="mx-auto max-w-2xl">
-          <Card className="overflow-hidden">
-            <div className="border-b border-sand bg-cream/60 px-6 py-8 text-center sm:px-10">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E7F3EC] text-[#1F7A4D]">
-                <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+          <Card className="overflow-hidden shadow-soft">
+            <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
+            <div className="relative overflow-hidden border-b border-sand bg-gradient-to-br from-cream/80 via-ember-50/50 to-pine-50/60 px-6 py-8 text-center sm:px-10">
+              <div className="pointer-events-none absolute -left-10 -top-10 h-36 w-36 animate-float rounded-full bg-pine-200/30 blur-2xl" aria-hidden="true" />
+              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#E7F3EC] to-white text-[#1F7A4D] shadow-sm ring-1 ring-[#BFDDCB]">
+                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-pine-300/50" aria-hidden="true" />
+                <CheckCircle2 className="relative h-7 w-7 animate-check-pop" aria-hidden="true" />
               </span>
-              <h1 className="mt-4 text-3xl font-semibold tracking-[-0.025em] text-ink">
+              <h1 className="relative mt-4 text-3xl font-semibold tracking-[-0.025em] text-ink">
                 Application received.
               </h1>
-              <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-ink-muted">
+              <p className="relative mx-auto mt-2 max-w-md text-[13px] leading-6 text-ink-muted">
                 {submitted.organizationName} is now in the WarmConnect review queue. Reference{" "}
                 <span className="font-mono font-semibold text-ink">{submitted.reference}</span>.
               </p>
             </div>
             <div className="px-6 py-7 sm:px-10">
               <h2 className="text-[16px] font-semibold text-ink">What happens next</h2>
-              <ol className="mt-4 space-y-3">
+              <ol className="stagger-in mt-4 space-y-3">
                 {[
                   {
                     icon: ClipboardCheck,
@@ -153,8 +156,8 @@ export function OrganizerApplyPage() {
                 ].map((step) => {
                   const Icon = step.icon;
                   return (
-                    <li key={step.title} className="flex items-start gap-3 rounded-xl border border-sand bg-cream/40 p-3.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
+                    <li key={step.title} className="interactive-tile flex items-start gap-3 rounded-xl border border-sand bg-gradient-to-r from-cream/60 to-white p-3.5 shadow-paper hover:border-pine-200">
+                      <span className="icon-tile h-8 w-8 rounded-lg bg-white text-pine-700 ring-sand">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
@@ -197,15 +200,15 @@ export function OrganizerApplyPage() {
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand bg-white">
+      <section className="bg-hero-mesh border-b border-sand">
         <div className="container-page grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
+          <div className="animate-fade-up">
             <div className="flex flex-wrap items-center gap-2">
               <p className="eyebrow">Organizer portal</p>
               <DemoBadge label="Application demo" />
             </div>
             <h1 className="mt-4 text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[48px]">
-              Run a winter campaign in your own community.
+              Run a winter campaign <span className="text-gradient-warm">in your own community.</span>
             </h1>
             <p className="mt-3 max-w-xl text-[14px] leading-7 text-ink-600">
               Organizations, community groups and mutual aid collectives can apply to become
@@ -213,7 +216,7 @@ export function OrganizerApplyPage() {
               campaigns, manage their own private pool, post updates and review campaign-scoped
               volunteer applications.
             </p>
-            <ul className="mt-6 space-y-2.5 text-[12.5px] leading-6 text-ink-600">
+            <ul className="stagger-in mt-6 space-y-2.5 text-[12.5px] leading-6 text-ink-600">
               {[
                 "Every campaign has its own head organizer and its own private money pool.",
                 "Campaign donations carry a 5% platform fee; 95% is credited to that campaign's pool.",
@@ -227,7 +230,7 @@ export function OrganizerApplyPage() {
               ))}
             </ul>
             {isOrganizer ? (
-              <div className="mt-6 rounded-xl border border-pine-200 bg-pine-50 p-4">
+              <div className="mt-6 rounded-xl border border-pine-200 bg-gradient-to-br from-pine-50 to-white p-4 shadow-paper">
                 <p className="text-[12px] font-semibold text-pine-700">
                   You're already signed in as an organizer, {currentUser?.name}.
                 </p>
@@ -240,7 +243,8 @@ export function OrganizerApplyPage() {
             ) : null}
           </div>
 
-          <Card className="p-6 sm:p-7">
+          <Card className="surface-color relative animate-fade-up overflow-hidden p-6 shadow-soft [animation-delay:140ms] hover:shadow-lift sm:p-7">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
             <p className="eyebrow">Review process</p>
             <ol className="mt-4 space-y-4">
               {[
@@ -251,8 +255,8 @@ export function OrganizerApplyPage() {
               ].map((step) => {
                 const Icon = step.icon;
                 return (
-                  <li key={step.title} className="flex items-start gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cream text-pine-700">
+                  <li key={step.title} className="group flex items-start gap-3">
+                    <span className="icon-tile h-8 w-8 rounded-lg bg-gradient-to-br from-pine-100 to-pine-200/70 text-pine-700 ring-pine-200">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -281,14 +285,14 @@ export function OrganizerApplyPage() {
                 Tell us about your group.
               </h2>
             </div>
-            <Link to="/login" className="text-[11.5px] font-semibold text-pine-700 hover:underline">
+            <Link to="/login" className="text-[11.5px] font-semibold text-pine-700 underline decoration-ember-300 underline-offset-2 transition hover:text-ember-700 hover:decoration-ember-500">
               Already approved? Sign in
             </Link>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="rounded-2xl border border-sand bg-white p-5 sm:p-7">
+          <form onSubmit={handleSubmit} noValidate className="surface-color rounded-2xl border border-ink/10 bg-white p-5 shadow-soft sm:p-7">
             {errors.form ? (
-              <div role="alert" className="mb-4 rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A]">
+              <div role="alert" className="mb-4 animate-fade-up rounded-xl border border-[#F2CFC9] bg-gradient-to-br from-[#FDF5F3] to-white px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A] shadow-paper">
                 {errors.form}
               </div>
             ) : null}
@@ -394,9 +398,11 @@ export function OrganizerApplyPage() {
                   error={errors.targetAmount}
                   hint={`You entered ${formatCurrency(Number(form.targetAmount) || 0)}.`}
                 />
-                <div className="rounded-xl border border-sand bg-cream/60 p-3.5">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
-                    <Building2 className="h-3.5 w-3.5 text-pine-700" aria-hidden="true" />
+                <div className="rounded-xl border border-pine-200/70 bg-gradient-to-br from-pine-50/70 to-white p-3.5 shadow-paper">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold text-pine-700">
+                    <span className="icon-tile h-6 w-6 rounded-md bg-white ring-pine-200">
+                      <Building2 className="h-3 w-3" aria-hidden="true" />
+                    </span>
                     Approved organizers can
                   </p>
                   <p className="mt-1 text-[10.5px] leading-5 text-ink-muted">

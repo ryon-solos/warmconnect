@@ -16,7 +16,7 @@ import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { ROLE_LABELS } from "../../lib/constants";
 import { cn, roleHomePath } from "../../lib/utils";
-import { Avatar, ButtonLink } from "../ui";
+import { Avatar, Button, ButtonLink } from "../ui";
 import { BrandMark } from "./BrandMark";
 
 const links = [
@@ -93,7 +93,7 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 border-b border-sand bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85"
+      className="sticky top-0 z-50 border-b border-sand/90 bg-white/90 shadow-[0_1px_0_rgba(20,32,27,0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-white/80"
     >
       <div className="mx-auto grid h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link
@@ -111,17 +111,17 @@ export function Navbar() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  "relative flex h-[72px] items-center px-2.5 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 xl:px-3 xl:text-[14px]",
+                  "relative flex h-[72px] items-center rounded-lg px-2.5 text-[13.5px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 xl:px-3 xl:text-[14px]",
                   isActive
-                    ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:bg-pine-700"
-                    : "font-medium text-ink-600 hover:text-ink",
+                    ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-gradient-to-r after:from-ember-500 after:to-pine-600 after:shadow-[0_0_10px_rgba(196,113,42,0.4)]"
+                    : "font-medium text-ink-600 hover:bg-pine-50/70 hover:text-pine-700",
                 )
               }
             >
               {({ isActive }) => (
                 <span className="inline-flex items-center gap-1.5">
                   {isActive ? (
-                    <span className="h-1 w-1 rounded-full bg-ember-500" aria-hidden="true" />
+                    <span className="live-dot h-1.5 w-1.5 rounded-full bg-ember-500" aria-hidden="true" />
                   ) : null}
                   {link.label}
                 </span>
@@ -136,7 +136,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-2 rounded-full border border-sand bg-white py-1 pl-1 pr-3 text-left transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
+                className="group flex items-center gap-2 rounded-full border border-ink/10 bg-gradient-to-b from-white to-cream/60 py-1 pl-1 pr-3 text-left shadow-paper transition duration-200 hover:border-pine-600/30 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
               >
@@ -152,7 +152,7 @@ export function Navbar() {
               {menuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-sand bg-white p-1.5 shadow-lift animate-fade-in"
+                  className="absolute right-0 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-ink/10 bg-white p-1.5 shadow-lift animate-scale-in"
                 >
                   <div className="border-b border-sand px-3 py-2.5">
                     <p className="truncate text-[13px] font-semibold text-ink">{currentUser.name}</p>
@@ -164,9 +164,9 @@ export function Navbar() {
                   <Link
                     role="menuitem"
                     to={dashboardHref}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="group/item flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-pine-700"
                   >
-                    <LayoutDashboard className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                    <LayoutDashboard className="h-4 w-4 text-ink-muted transition group-hover/item:text-pine-700" aria-hidden="true" />
                     {currentUser.role === "organizer"
                       ? "Organizer workspace"
                       : currentUser.role === "advertiser"
@@ -178,18 +178,18 @@ export function Navbar() {
                   <Link
                     role="menuitem"
                     to="/companion"
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="group/item flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-pine-700"
                   >
-                    <ShieldCheck className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                    <ShieldCheck className="h-4 w-4 text-ink-muted transition group-hover/item:text-pine-700" aria-hidden="true" />
                     Organizer field companion
                   </Link>
                   <button
                     role="menuitem"
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
+                    className="group/item flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium text-ink-600 transition hover:bg-ember-50 hover:text-ember-700"
                   >
-                    <LogOut className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                    <LogOut className="h-4 w-4 text-ink-muted transition group-hover/item:text-ember-700" aria-hidden="true" />
                     Sign out
                   </button>
                 </div>
@@ -198,7 +198,7 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="rounded-lg px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
+              className="inline-flex h-10 items-center rounded-xl border border-ink/15 bg-gradient-to-b from-white to-cream/50 px-4 text-[13.5px] font-semibold text-ink shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/40 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
             >
               Log in
             </Link>
@@ -214,7 +214,10 @@ export function Navbar() {
 
         <div className="col-start-3 flex items-center justify-end gap-2 lg:hidden">
           {!currentUser ? (
-            <Link to="/login" className="text-[13px] font-semibold text-ink">
+            <Link
+              to="/login"
+              className="inline-flex h-9 items-center rounded-lg border border-ink/15 bg-white px-3 text-[12.5px] font-semibold text-ink shadow-paper transition active:translate-y-px"
+            >
               Log in
             </Link>
           ) : (
@@ -228,9 +231,13 @@ export function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-sand bg-white text-ink transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
+            className="group flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 bg-white text-ink shadow-paper transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/30 hover:bg-cream hover:text-pine-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
           >
-            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -240,7 +247,7 @@ export function Navbar() {
             <div
               id="mobile-menu"
               style={{ top: mobileTop }}
-              className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto border-t border-sand bg-white px-4 pb-8 pt-4 animate-fade-in lg:hidden"
+              className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto border-t border-sand bg-gradient-to-b from-white to-canvas px-4 pb-8 pt-4 animate-fade-in lg:hidden"
             >
               <nav aria-label="Mobile navigation" className="space-y-0.5">
                 <NavLink
@@ -262,13 +269,20 @@ export function Navbar() {
                     to={link.to}
                     className={({ isActive }) =>
                       cn(
-                        "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
-                        isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
+                        "group flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
+                        isActive
+                          ? "font-semibold text-pine-700"
+                          : "font-medium text-ink-600 hover:text-ink",
                       )
                     }
                   >
                     {link.label}
-                    <span className="text-ink-muted" aria-hidden="true">→</span>
+                    <span
+                      className="text-ink-muted transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
                   </NavLink>
                 ))}
                 {currentUser ? (
@@ -291,14 +305,16 @@ export function Navbar() {
                   Donate to a campaign
                 </ButtonLink>
                 {currentUser ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="lg"
+                    fullWidth
                     onClick={handleLogout}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-sand bg-white text-sm font-semibold text-ink transition hover:bg-cream"
+                    leadingIcon={<LogOut className="h-4 w-4" aria-hidden="true" />}
                   >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
                     Sign out
-                  </button>
+                  </Button>
                 ) : (
                   <ButtonLink to="/login" variant="outline" size="lg" fullWidth>
                     Log in to your account

@@ -266,19 +266,19 @@ export function OrganizerCampaignDetailPage() {
             />
             <CardBody className="space-y-4 pt-4">
               <div className="grid gap-3 text-[12px] sm:grid-cols-2">
-                <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Led by</p>
                   <p className="mt-1 font-medium text-ink">{campaign.organizationName}</p>
                 </div>
-                <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Closing date</p>
                   <p className="mt-1 font-medium text-ink">{formatDate(campaign.closesAt)}</p>
                 </div>
-                <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Target</p>
                   <p className="mt-1 font-medium text-ink">{formatCurrency(campaign.targetAmount)}</p>
                 </div>
-                <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Last updated</p>
                   <p className="mt-1 font-medium text-ink">{formatDateTime(campaign.updatedAt)}</p>
                 </div>
@@ -364,7 +364,7 @@ export function OrganizerCampaignDetailPage() {
                 {updates.length ? (
                   <ul className="mt-3 space-y-3">
                     {updates.map((update) => (
-                      <li key={update.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                      <li key={update.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <p className="text-[12.5px] font-semibold text-ink">{update.title}</p>
                           <span className="text-[10.5px] text-ink-muted">{formatDateTime(update.at)}</span>
@@ -467,7 +467,7 @@ export function OrganizerCampaignDetailPage() {
               {apps.length ? (
                 <ul className="space-y-3">
                   {apps.slice(0, 5).map((app) => (
-                    <li key={app.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                    <li key={app.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-[12.5px] font-semibold text-ink">{app.name}</p>

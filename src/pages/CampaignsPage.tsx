@@ -46,7 +46,7 @@ export function CampaignsPage() {
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page animate-fade-up py-10 sm:py-14">
       <div className="flex flex-col gap-6 border-b border-sand pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -54,7 +54,7 @@ export function CampaignsPage() {
             <DemoBadge label="Sample campaigns" />
           </div>
           <h1 className="mt-4 max-w-2xl text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[48px]">
-            Campaigns led by local organizers.
+            Campaigns led by <span className="text-gradient-warm">local organizers.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
             Each campaign covers one need in one place — blankets in Riverside, boots in Southbank.
@@ -72,7 +72,7 @@ export function CampaignsPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-sand bg-white p-4 sm:p-5">
+      <div className="surface-color mt-6 rounded-2xl border border-ink/10 bg-white p-4 shadow-soft sm:p-5">
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_0.9fr_0.9fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-[38px] h-4 w-4 -translate-y-0 text-ink-muted" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function CampaignsPage() {
           </Select>
           <div>
             <p className="text-[13px] font-semibold text-ink">Status</p>
-            <div className="mt-1.5 flex rounded-xl bg-cream p-1" role="group" aria-label="Filter by campaign status">
+            <div className="segmented mt-1.5 flex" role="group" aria-label="Filter by campaign status">
               {(
                 [
                   ["all", "All"],
@@ -120,8 +120,8 @@ export function CampaignsPage() {
                   type="button"
                   onClick={() => setStatus(value)}
                   aria-pressed={status === value}
-                  className={`flex-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
-                    status === value ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                  className={`segmented-btn flex-1 px-2 ${
+                    status === value ? "segmented-btn-active" : ""
                   }`}
                 >
                   {label}
@@ -140,9 +140,9 @@ export function CampaignsPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-pine-700 hover:text-pine-600"
+              className="group inline-flex items-center gap-1 rounded-full border border-sand bg-white px-2.5 py-1 text-[11px] font-semibold text-pine-700 shadow-paper transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/30 hover:bg-pine-50 hover:shadow-soft active:translate-y-0"
             >
-              <X className="h-3 w-3" aria-hidden="true" />
+              <X className="h-3 w-3 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
               Clear filters
             </button>
           ) : null}
@@ -150,7 +150,7 @@ export function CampaignsPage() {
       </div>
 
       {campaigns.length > 0 ? (
-        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger-in mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {campaigns.map((campaign) => (
             <CampaignCard key={campaign.id} campaign={campaign} />
           ))}
@@ -165,7 +165,7 @@ export function CampaignsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-full border border-sand bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:border-ink/20"
+                className="rounded-full border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-4 py-2 text-[12px] font-semibold text-ink shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/40 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px"
               >
                 Clear all filters
               </button>
@@ -174,9 +174,9 @@ export function CampaignsPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-cream/60 p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-gradient-to-r from-cream via-ember-50/70 to-pine-50/70 p-5 shadow-paper sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pine-700 ring-1 ring-sand">
+          <span className="icon-tile h-10 w-10 rounded-full bg-gradient-to-br from-white to-ember-50 text-ember-600 ring-ember-200">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>

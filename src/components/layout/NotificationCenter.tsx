@@ -84,23 +84,25 @@ export function NotificationCenter({ role }: { role: Role }) {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-sand bg-white text-ink transition hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/25"
+        className="group relative flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 bg-gradient-to-b from-white to-cream/60 text-ink shadow-button-outline transition-[transform,box-shadow,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-pine-600/35 hover:text-pine-700 hover:shadow-button-outline-hover active:translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
         aria-expanded={open}
       >
-        <Bell className="h-4 w-4" aria-hidden="true" />
+        <Bell className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" aria-hidden="true" />
         {unreadCount > 0 ? (
-          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ember-500 px-1 text-[9.5px] font-bold text-white ring-2 ring-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
+          <span className="absolute -right-1.5 -top-1.5 flex h-[19px] min-w-[19px] animate-pop items-center justify-center rounded-full border border-white/60 bg-gradient-to-b from-ember-500 to-ember-700 px-1 text-[9.5px] font-bold text-white shadow-[0_2px_0_rgba(110,58,19,0.6),0_4px_10px_-2px_rgba(196,113,42,0.55)]">
+            <span className="absolute inset-0 animate-pulse-ring rounded-full bg-ember-400" aria-hidden="true" />
+            <span className="relative">{unreadCount > 9 ? "9+" : unreadCount}</span>
           </span>
         ) : null}
       </button>
 
       {open ? (
         <>
-          <div className="fixed inset-0 z-40" aria-hidden="true" />
-          <div className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(74vh,620px)] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-sand bg-white shadow-lift animate-fade-up">
-            <div className="flex items-start justify-between gap-3 border-b border-sand px-4 py-3.5">
+          <div className="fixed inset-0 z-40 animate-fade-in" aria-hidden="true" />
+          <div className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(74vh,620px)] w-[min(400px,calc(100vw-24px))] origin-top-right flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-lift animate-scale-in">
+            <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-3 border-b border-sand bg-gradient-to-r from-white to-ember-50/50 px-4 py-3.5">
               <div>
                 <p className="text-[13px] font-semibold text-ink">{workspaceLabels[role]}</p>
                 <p className="mt-0.5 text-[10.5px] text-ink-muted">
@@ -112,7 +114,7 @@ export function NotificationCenter({ role }: { role: Role }) {
                   <button
                     type="button"
                     onClick={() => markNotificationsRead(unread.map((item) => item.id))}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10.5px] font-semibold text-pine-700 transition hover:bg-cream"
+                    className="inline-flex items-center gap-1 rounded-lg border border-sand bg-white px-2 py-1.5 text-[10.5px] font-semibold text-pine-700 shadow-paper transition duration-200 hover:-translate-y-0.5 hover:border-pine-600/30 hover:bg-pine-50 hover:shadow-soft active:translate-y-0"
                   >
                     <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Mark all read
                   </button>
@@ -120,10 +122,10 @@ export function NotificationCenter({ role }: { role: Role }) {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg p-1.5 text-ink-muted transition hover:bg-cream hover:text-ink"
+                  className="group rounded-lg p-1.5 text-ink-muted transition hover:bg-cream hover:text-ink"
                   aria-label="Close notifications"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <X className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -150,20 +152,20 @@ export function NotificationCenter({ role }: { role: Role }) {
                         type="button"
                         onClick={() => openNotification(notification)}
                         className={cn(
-                          "flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-cream/50",
-                          !notification.read && "bg-cream/35",
+                          "group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-ember-50/50",
+                          !notification.read && "bg-pine-50/40",
                         )}
                       >
                         <span
                           className={cn(
-                            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm ring-1 ring-inset ring-ink/5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110",
                             notification.priority === "critical"
-                              ? "bg-[#FDECEA] text-[#B42318]"
+                              ? "bg-gradient-to-br from-[#FBE1DD] to-[#F7CEC8] text-[#B42318]"
                               : notification.kind === "fund"
-                                ? "bg-pine-50 text-pine-700"
+                                ? "bg-gradient-to-br from-pine-100 to-pine-200/80 text-pine-700"
                                 : notification.kind === "ad" || notification.kind === "application"
-                                  ? "bg-ember-50 text-ember-600"
-                                  : "bg-cream text-ink-muted",
+                                  ? "bg-gradient-to-br from-ember-100 to-ember-200/80 text-ember-700"
+                                  : "bg-gradient-to-br from-cream to-sand/70 text-ink-600",
                           )}
                         >
                           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +182,7 @@ export function NotificationCenter({ role }: { role: Role }) {
                             </span>
                             {!notification.read ? (
                               <span
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember-500"
+                                className="live-dot mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember-500 text-ember-500"
                                 aria-label="Unread"
                               />
                             ) : null}
@@ -200,7 +202,9 @@ export function NotificationCenter({ role }: { role: Role }) {
                               </span>
                             ) : null}
                             {target ? (
-                              <span className="font-semibold text-pine-700">Open →</span>
+                              <span className="inline-flex items-center gap-0.5 font-semibold text-pine-700 transition-transform duration-200 group-hover:translate-x-0.5">
+                                Open →
+                              </span>
                             ) : null}
                           </span>
                         </span>
@@ -210,7 +214,7 @@ export function NotificationCenter({ role }: { role: Role }) {
                 </div>
               )}
             </div>
-            <div className="border-t border-sand px-4 py-2.5 text-[10px] text-ink-muted">
+            <div className="border-t border-sand bg-cream/40 px-4 py-2.5 text-[10px] text-ink-muted">
               Notifications only route to records your role can access.
             </div>
           </div>

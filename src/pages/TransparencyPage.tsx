@@ -205,8 +205,8 @@ export function TransparencyPage() {
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand bg-white">
-        <div className="container-page py-12 sm:py-14">
+      <section className="bg-hero-mesh border-b border-sand">
+        <div className="container-page animate-fade-up py-12 sm:py-14">
           <div className="flex flex-wrap items-center gap-2">
             <p className="eyebrow">Public transparency</p>
             <DemoBadge label="Sample ledger data" />
@@ -214,7 +214,7 @@ export function TransparencyPage() {
           <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[48px]">
-                Open books for every campaign and the Direct Fund.
+                Open books for every campaign <span className="text-gradient-warm">and the Direct Fund.</span>
               </h1>
               <p className="mt-4 text-[15px] leading-7 text-ink-600">
                 Follow money from donation or prepaid ad view to campaign pools, Direct Fund grants
@@ -250,7 +250,7 @@ export function TransparencyPage() {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="stagger-in mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Total contributions"
               value={formatCurrency(totals.totalContributions)}
@@ -289,7 +289,7 @@ export function TransparencyPage() {
           title="Every fee and split, stated up front."
           description="Donations and ad views follow fixed rules. Platform revenue is reported separately from money that reaches campaigns and vetted organizations."
         />
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="stagger-in mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             {
               title: "Campaign gift",
@@ -315,15 +315,21 @@ export function TransparencyPage() {
               body: "97% of each qualified Direct Fund placement view is credited to the Direct Fund. 3% supports WarmConnect.",
               icon: Globe2,
             },
-          ].map((rule) => {
+          ].map((rule, index) => {
             const Icon = rule.icon;
+            const tones = [
+              "from-pine-100 to-pine-200/80 text-pine-700 ring-pine-200",
+              "from-ember-100 to-ember-200/80 text-ember-700 ring-ember-200",
+              "from-sky-100 to-sky-200/80 text-sky-700 ring-sky-200",
+              "from-gold-100 to-gold-200/70 text-gold-700 ring-gold-200",
+            ];
             return (
-              <Card key={rule.title} className="p-5">
+              <Card key={rule.title} className="card-interactive group bg-gradient-to-br from-white to-cream/25 p-5 hover:border-pine-300">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-pine-700">
+                  <span className={`icon-tile h-9 w-9 rounded-lg bg-gradient-to-br ring-1 ${tones[index % tones.length]}`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-[15px] font-semibold text-pine-700">
+                  <span className="rounded-full border border-pine-200/80 bg-pine-50 px-2 py-0.5 font-mono text-[13px] font-semibold text-pine-700 shadow-paper">
                     {rule.split}
                   </span>
                 </div>
@@ -682,17 +688,15 @@ export function TransparencyPage() {
           />
           <CardBody className="pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-4">
-              <div className="flex gap-1.5" role="tablist" aria-label="Transparency views">
+              <div className="segmented flex gap-1" role="tablist" aria-label="Transparency views">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={tab === "ledger"}
                   onClick={() => setTab("ledger")}
-                  className={
-                    tab === "ledger"
-                      ? "inline-flex items-center gap-1.5 rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
-                  }
+                  className={`segmented-btn inline-flex items-center gap-1.5 ${
+                    tab === "ledger" ? "segmented-btn-active" : ""
+                  }`}
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   Public ledger ({ledger.length})
@@ -702,11 +706,9 @@ export function TransparencyPage() {
                   role="tab"
                   aria-selected={tab === "activity"}
                   onClick={() => setTab("activity")}
-                  className={
-                    tab === "activity"
-                      ? "inline-flex items-center gap-1.5 rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
-                  }
+                  className={`segmented-btn inline-flex items-center gap-1.5 ${
+                    tab === "activity" ? "segmented-btn-active" : ""
+                  }`}
                 >
                   <Activity className="h-3.5 w-3.5" aria-hidden="true" />
                   Activity log ({publicActivity.length})
@@ -723,11 +725,11 @@ export function TransparencyPage() {
                         setLedgerType(option.value);
                         setShowAllLedger(false);
                       }}
-                      className={
+                      className={`rounded-full border px-3 py-1 text-[10.5px] font-semibold shadow-paper transition-all duration-200 hover:-translate-y-px active:translate-y-0 ${
                         ledgerType === option.value
-                          ? "rounded-full bg-cream px-3 py-1 text-[10.5px] font-semibold text-pine-700"
-                          : "rounded-full px-3 py-1 text-[10.5px] font-semibold text-ink-muted transition hover:bg-cream/70 hover:text-ink"
-                      }
+                          ? "border-pine-600/40 bg-gradient-to-b from-pine-50 to-pine-100 text-pine-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_2px_6px_-3px_rgba(20,32,27,0.25)]"
+                          : "border-sand bg-white text-ink-600 hover:border-pine-300 hover:text-pine-700"
+                      }`}
                     >
                       {option.label}
                     </button>
@@ -889,7 +891,7 @@ export function TransparencyPage() {
 
       {recentActivity.length ? (
         <section className="container-page pt-10">
-          <Card className="p-5 sm:p-6">
+          <Card className="surface-color p-5 shadow-soft hover:shadow-lift sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="eyebrow">Latest published activity</p>
@@ -903,7 +905,7 @@ export function TransparencyPage() {
               {recentActivity.map((event) => (
                 <li
                   key={event.id}
-                  className="rounded-xl border border-sand bg-cream/40 px-3.5 py-3"
+                  className="interactive-tile rounded-xl border border-sand bg-gradient-to-r from-cream/50 to-white px-3.5 py-3 shadow-paper hover:border-ember-200"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[12px] font-semibold text-ink">{event.action}</p>
@@ -918,7 +920,7 @@ export function TransparencyPage() {
       ) : null}
 
       <section className="container-page pt-10">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-sand bg-cream/50 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-sand bg-gradient-to-r from-cream via-ember-50/60 to-pine-50/60 px-5 py-4 shadow-paper">
           <p className="flex items-center gap-2 text-[11.5px] leading-5 text-ink-600">
             <BarChart3 className="h-4 w-4 shrink-0 text-pine-700" aria-hidden="true" />
             All figures are generated from fictional sample records stored in your browser only.

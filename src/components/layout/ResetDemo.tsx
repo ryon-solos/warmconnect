@@ -17,9 +17,9 @@ export function ResetDemo({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn("inline-flex items-center gap-1.5 transition", className)}
+        className={cn("group inline-flex items-center gap-1.5 font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-px", className)}
       >
-        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+        <RotateCcw className="h-3 w-3 transition-transform duration-500 group-hover:-rotate-180" aria-hidden="true" />
         Reset demo data
       </button>
       <Modal

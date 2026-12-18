@@ -179,7 +179,7 @@ export function AdminOverviewPage() {
             {pendingApps.length ? (
               <ul className="space-y-3">
                 {pendingApps.slice(0, 4).map((app) => (
-                  <li key={app.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                  <li key={app.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-[13px] font-semibold text-ink">{app.organizationName}</p>
@@ -241,7 +241,7 @@ export function AdminOverviewPage() {
                     const advertiser = db.advertisers.find((item) => item.id === ad.advertiserId);
                     const pool = db.adPools.find((item) => item.id === ad.poolId);
                     return (
-                      <li key={ad.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                      <li key={ad.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-[12.5px] font-semibold text-ink">{ad.headline}</p>

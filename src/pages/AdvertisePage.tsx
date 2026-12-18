@@ -62,16 +62,16 @@ export function AdvertisePage() {
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand bg-white">
+      <section className="bg-hero-mesh border-b border-sand">
         <div className="container-page py-12 sm:py-16">
           <div className="grid gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:items-center">
-            <div>
+            <div className="animate-fade-up">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="eyebrow">Advertise with purpose</p>
                 <DemoBadge label="Prepaid CPV marketplace" />
               </div>
               <h1 className="mt-4 text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[52px]">
-                Prepay a sponsor pool. Every view says where the money went.
+                Prepay a sponsor pool. <span className="text-gradient-warm">Every view says where the money went.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[15px] leading-7 text-ink-600">
                 WarmConnect is a prepaid watch-to-donate marketplace. Sponsors fund a pool against
@@ -105,12 +105,13 @@ export function AdvertisePage() {
               </p>
             </div>
 
-            <Card className="p-6 sm:p-7">
+            <Card className="surface-color relative animate-fade-up overflow-hidden p-6 shadow-soft [animation-delay:140ms] hover:shadow-lift sm:p-7">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
               <div className="flex items-center justify-between gap-3">
                 <p className="eyebrow">What a viewer sees</p>
                 <Badge tone="info">97% / 3% split</Badge>
               </div>
-              <div className="mt-4 rounded-xl border border-sand bg-cream/50 p-4">
+              <div className="mt-4 rounded-xl border border-sand bg-gradient-to-br from-cream/70 via-white to-ember-50/50 p-4 shadow-paper">
                 <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
                   <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
                   Sponsored · clearly labelled
@@ -123,16 +124,16 @@ export function AdvertisePage() {
                   qualifies — cancelling is never billed.
                 </p>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg bg-white px-2 py-2 ring-1 ring-sand">
+                  <div className="interactive-tile rounded-lg bg-white px-2 py-2 shadow-paper ring-1 ring-sand">
                     <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-ink-muted">CPV</p>
                     <p className="mt-0.5 text-[13px] font-semibold text-ink">$0.50</p>
                   </div>
-                  <div className="rounded-lg bg-white px-2 py-2 ring-1 ring-sand">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-ink-muted">Recipient 97%</p>
+                  <div className="interactive-tile rounded-lg bg-gradient-to-b from-pine-50 to-white px-2 py-2 shadow-paper ring-1 ring-pine-200">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-pine-700">Recipient 97%</p>
                     <p className="mt-0.5 text-[13px] font-semibold text-pine-700">$0.4850</p>
                   </div>
-                  <div className="rounded-lg bg-white px-2 py-2 ring-1 ring-sand">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-ink-muted">Platform 3%</p>
+                  <div className="interactive-tile rounded-lg bg-gradient-to-b from-sky-50 to-white px-2 py-2 shadow-paper ring-1 ring-sky-200">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-sky-700">Platform 3%</p>
                     <p className="mt-0.5 text-[13px] font-semibold text-ink">$0.0150</p>
                   </div>
                 </div>
@@ -160,12 +161,18 @@ export function AdvertisePage() {
           title="Four steps from wallet to measured views."
           description="Every pool is prepaid, per-view priced and tied to one recipient. There are no impressions, no untracked clicks and no overspend."
         />
-        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {steps.map((step) => {
+        <div className="stagger-in mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {steps.map((step, index) => {
             const Icon = step.icon;
+            const tones = [
+              "from-pine-100 to-pine-200/80 text-pine-700 ring-pine-200",
+              "from-ember-100 to-ember-200/80 text-ember-700 ring-ember-200",
+              "from-sky-100 to-sky-200/80 text-sky-700 ring-sky-200",
+              "from-gold-100 to-gold-200/70 text-gold-700 ring-gold-200",
+            ];
             return (
-              <Card key={step.title} className="p-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pine-100 text-pine-700">
+              <Card key={step.title} className="card-interactive group bg-gradient-to-br from-white to-cream/25 p-5 hover:border-pine-300">
+                <span className={`icon-tile h-10 w-10 bg-gradient-to-br ring-1 ${tones[index % tones.length]}`}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">
@@ -180,7 +187,7 @@ export function AdvertisePage() {
 
       <section className="container-page pt-14">
         <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <Card className="p-6 sm:p-7">
+          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Budget pacing</p>
@@ -188,25 +195,27 @@ export function AdvertisePage() {
                   Larger daily budgets reach more viewers — and unlock longer runtimes.
                 </h2>
               </div>
-              <Gauge className="h-6 w-6 shrink-0 text-ember-500" aria-hidden="true" />
+              <span className="icon-tile h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-ember-100 to-ember-200/80 text-ember-700 ring-ember-200">
+                <Gauge className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-sand bg-cream/60 p-4">
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Daily budget</p>
+              <div className="interactive-tile rounded-xl border border-pine-200/70 bg-gradient-to-br from-pine-50/80 to-white p-4 shadow-paper">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-pine-700">Daily budget</p>
                 <p className="mt-1 text-[13px] font-semibold text-ink">remaining ÷ days left</p>
                 <p className="mt-1 text-[10.5px] leading-5 text-ink-muted">
                   The pool's remaining prepaid budget spread across its remaining days.
                 </p>
               </div>
-              <div className="rounded-xl border border-sand bg-cream/60 p-4">
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Daily view target</p>
+              <div className="interactive-tile rounded-xl border border-ember-200/70 bg-gradient-to-br from-ember-50/80 to-white p-4 shadow-paper">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ember-700">Daily view target</p>
                 <p className="mt-1 text-[13px] font-semibold text-ink">floor(daily ÷ CPV)</p>
                 <p className="mt-1 text-[10.5px] leading-5 text-ink-muted">
                   Pools with the highest daily view pace are preferred when serving.
                 </p>
               </div>
-              <div className="rounded-xl border border-sand bg-cream/60 p-4">
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Creative runtime</p>
+              <div className="interactive-tile rounded-xl border border-sky-200/70 bg-gradient-to-br from-sky-50/80 to-white p-4 shadow-paper">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-sky-700">Creative runtime</p>
                 <p className="mt-1 text-[13px] font-semibold text-ink">
                   {AD_MIN_RUNTIME_SECONDS}–{AD_MAX_RUNTIME_SECONDS}s
                 </p>
@@ -234,7 +243,7 @@ export function AdvertisePage() {
             </ul>
           </Card>
 
-          <Card className="p-6 sm:p-7" id="ad-policy">
+          <Card className="surface-color p-6 shadow-soft hover:shadow-lift sm:p-7" id="ad-policy">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Ad policy & billing</p>
@@ -242,7 +251,9 @@ export function AdvertisePage() {
                   Clear rules, written down.
                 </h2>
               </div>
-              <BarChart3 className="h-6 w-6 shrink-0 text-ink-muted" aria-hidden="true" />
+              <span className="icon-tile h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-sky-100 to-sky-200/80 text-sky-700 ring-sky-200">
+                <BarChart3 className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
             <ul className="mt-5 space-y-4">
               {[
@@ -278,8 +289,9 @@ export function AdvertisePage() {
       </section>
 
       <section className="container-page pt-14">
-        <div className="rounded-2xl border border-sand bg-cream/60 px-6 py-10 sm:px-10">
-          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="relative overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-cream via-ember-50/70 to-pine-50/70 px-6 py-10 shadow-soft sm:px-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-float rounded-full bg-ember-200/35 blur-3xl" aria-hidden="true" />
+          <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <p className="eyebrow">Ready to sponsor a pool?</p>
               <h2 className="mt-2 max-w-2xl text-[28px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">
@@ -303,8 +315,8 @@ export function AdvertisePage() {
               </ButtonLink>
             </div>
           </div>
-          <p className="mt-5 text-[10.5px] text-ink-muted">
-            Demo only. <Link to="/transparency" className="font-semibold hover:underline">Check the public ledger</Link>{" "}
+          <p className="relative mt-5 text-[10.5px] text-ink-muted">
+            Demo only. <Link to="/transparency" className="font-semibold text-pine-700 underline decoration-ember-300 underline-offset-2 hover:text-ember-700">Check the public ledger</Link>{" "}
             for live sample ad funding totals.
           </p>
         </div>

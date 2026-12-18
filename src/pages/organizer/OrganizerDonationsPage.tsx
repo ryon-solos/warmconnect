@@ -164,7 +164,7 @@ export function OrganizerDonationsPage() {
                 id="organizer-donation-campaign"
                 value={campaignFilter}
                 onChange={(event) => setCampaignFilter(event.target.value)}
-                className="h-10 rounded-lg border border-sand bg-white px-3 text-[13px] text-ink outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
+                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15"
               >
                 <option value="all">All your campaigns</option>
                 {campaigns.map((campaign) => (
@@ -192,7 +192,7 @@ export function OrganizerDonationsPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Donor, reference or purpose"
-                  className="h-10 w-full rounded-lg border border-sand bg-white pl-9 pr-3 text-[13px] text-ink outline-none placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10 sm:w-64"
+                  className="h-10 w-full rounded-xl border border-ink/15 bg-white pl-9 pr-3 text-[13px] text-ink shadow-[inset_0_1px_2px_rgba(20,32,27,0.04)] outline-none transition duration-200 hover:border-ink/25 focus:border-pine-600 focus:ring-4 focus:ring-pine-700/15 placeholder:text-ink-muted/70 sm:w-64"
                 />
               </div>
             </div>

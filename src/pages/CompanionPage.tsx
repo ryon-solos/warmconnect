@@ -341,7 +341,7 @@ export function CompanionPage() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="bg-hero-mesh min-h-screen">
         <div className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-8">
           <div className="flex items-center justify-between">
             <BrandMark />
@@ -349,24 +349,24 @@ export function CompanionPage() {
               <Smartphone className="h-3 w-3" aria-hidden="true" /> Field kit
             </Badge>
           </div>
-          <div className="mt-10 flex-1">
+          <div className="mt-10 flex-1 animate-fade-up">
             <p className="eyebrow">Organizer field companion</p>
             <h1 className="mt-2 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
-              Approve volunteers and watch your pool from the field.
+              Approve volunteers and watch your pool <span className="text-gradient-warm">from the field.</span>
             </h1>
             <p className="mt-3 text-[13px] leading-6 text-ink-muted">
               A stripped-back companion for head organizers: campaign alerts, campaign-scoped
               volunteer applications, pool balances and notifications. No donor or advertiser tools
               here.
             </p>
-            <div className="mt-6 space-y-3">
+            <div className="stagger-in mt-6 space-y-3">
               <button
                 type="button"
                 onClick={quickLogin}
                 disabled={Boolean(busy)}
-                className="flex w-full items-center gap-3 rounded-2xl border border-sand bg-white p-4 text-left shadow-soft transition hover:border-pine-600 disabled:opacity-60"
+                className="group interactive-tile flex w-full items-center gap-3 rounded-2xl border border-ink/12 bg-gradient-to-br from-white via-white to-pine-50/60 p-4 text-left shadow-soft hover:border-pine-500 hover:shadow-lift disabled:cursor-wait disabled:opacity-60"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pine-700 text-white">
+                <span className="icon-tile h-10 w-10 rounded-xl border border-pine-800/50 bg-gradient-to-b from-pine-600 to-pine-800 text-white shadow-button">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -380,9 +380,9 @@ export function CompanionPage() {
               </button>
               <Link
                 to="/login"
-                className="flex w-full items-center gap-3 rounded-2xl border border-sand bg-white p-4 text-left shadow-soft transition hover:border-pine-600"
+                className="group interactive-tile flex w-full items-center gap-3 rounded-2xl border border-ink/12 bg-gradient-to-br from-white via-white to-ember-50/50 p-4 text-left shadow-soft hover:border-ember-400 hover:shadow-lift"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-pine-700">
+                <span className="icon-tile h-10 w-10 rounded-xl bg-gradient-to-br from-ember-100 to-ember-200/80 text-ember-700 ring-ember-200">
                   <Users className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -402,9 +402,11 @@ export function CompanionPage() {
             </p>
           </div>
           {!nativeApp ? (
-          <div className="mt-8 rounded-2xl border border-sand bg-cream/70 p-4">
+          <div className="surface-color mt-8 rounded-2xl border border-sand bg-cream/70 p-4 shadow-paper">
             <p className="flex items-center gap-2 text-[11.5px] font-semibold text-ink">
-              <Download className="h-4 w-4 text-pine-700" aria-hidden="true" />
+              <span className="icon-tile h-7 w-7 rounded-lg bg-white text-pine-700 ring-sand">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
               Install on Android
             </p>
             <p className="mt-1 text-[10.5px] leading-4 text-ink-muted">
@@ -414,7 +416,7 @@ export function CompanionPage() {
             <a
               href={`${import.meta.env.BASE_URL}downloads/WarmConnectField.apk`}
               download="WarmConnectField.apk"
-              className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-sand bg-white px-3 text-[11.5px] font-semibold text-ink transition hover:bg-cream"
+              className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-pine-800/40 bg-gradient-to-b from-pine-600 to-pine-800 px-3.5 text-[11.5px] font-semibold text-white shadow-button transition duration-200 hover:-translate-y-0.5 hover:shadow-button-hover active:translate-y-px active:shadow-button-active"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download APK
             </a>
@@ -434,7 +436,7 @@ export function CompanionPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-2 text-[11px] font-semibold text-ink"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-3 py-2 text-[11px] font-semibold text-ink shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:text-pine-700 active:translate-y-px"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Sign out
             </button>
@@ -465,7 +467,7 @@ export function CompanionPage() {
 
   return (
     <div className="min-h-screen bg-canvas pb-24">
-      <header className="sticky top-0 z-30 bg-pine-700 text-white shadow-lg">
+      <header className="bg-pine-glow sticky top-0 z-30 text-white shadow-lg">
         <div className="mx-auto w-full max-w-2xl px-4 pb-3 pt-3.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -483,14 +485,14 @@ export function CompanionPage() {
               </div>
               <Link
                 to="/organizer"
-                className="hidden h-9 items-center rounded-lg bg-white/10 px-3 text-[10.5px] font-semibold text-white/85 transition hover:bg-white/20 hover:text-white sm:inline-flex"
+                className="hidden h-9 items-center rounded-lg border border-white/20 bg-white/10 px-3 text-[10.5px] font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/20 hover:text-white active:translate-y-px sm:inline-flex"
               >
                 Full workspace
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white/85 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white active:translate-y-px active:scale-95"
                 aria-label="Sign out"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -500,23 +502,23 @@ export function CompanionPage() {
           <p className="mt-2 text-[10px] text-white/55 sm:hidden">
             {currentUser.name} · Head organizer
           </p>
-          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1" role="tablist" aria-label="Field companion sections">
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/15 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" role="tablist" aria-label="Field companion sections">
             <button
               type="button"
               role="tab"
               aria-selected={tab === "inbox"}
               onClick={() => setTab("inbox")}
               className={
-                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition sm:text-[12.5px] " +
+                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition-all duration-200 active:scale-[0.97] sm:text-[12.5px] " +
                 (tab === "inbox"
-                  ? "bg-white text-pine-700 shadow-sm"
-                  : "text-white/75 hover:text-white")
+                  ? "bg-gradient-to-b from-white to-cream text-pine-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-white/60"
+                  : "text-white/75 hover:bg-white/10 hover:text-white")
               }
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               Inbox
               {unreadNotifications.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember-500 px-1.5 text-[9.5px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-white/40 bg-gradient-to-b from-ember-400 to-ember-600 px-1.5 text-[9.5px] font-bold text-white shadow-sm">
                   {unreadNotifications.length > 9 ? "9+" : unreadNotifications.length}
                 </span>
               ) : null}
@@ -527,16 +529,16 @@ export function CompanionPage() {
               aria-selected={tab === "volunteers"}
               onClick={() => setTab("volunteers")}
               className={
-                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition sm:text-[12.5px] " +
+                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition-all duration-200 active:scale-[0.97] sm:text-[12.5px] " +
                 (tab === "volunteers"
-                  ? "bg-white text-pine-700 shadow-sm"
-                  : "text-white/75 hover:text-white")
+                  ? "bg-gradient-to-b from-white to-cream text-pine-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-white/60"
+                  : "text-white/75 hover:bg-white/10 hover:text-white")
               }
             >
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Volunteers
               {pendingApplications.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember-500 px-1.5 text-[9.5px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-white/40 bg-gradient-to-b from-ember-400 to-ember-600 px-1.5 text-[9.5px] font-bold text-white shadow-sm">
                   {pendingApplications.length > 9 ? "9+" : pendingApplications.length}
                 </span>
               ) : null}
@@ -547,16 +549,16 @@ export function CompanionPage() {
               aria-selected={tab === "campaigns"}
               onClick={() => setTab("campaigns")}
               className={
-                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition sm:text-[12.5px] " +
+                "relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-semibold transition-all duration-200 active:scale-[0.97] sm:text-[12.5px] " +
                 (tab === "campaigns"
-                  ? "bg-white text-pine-700 shadow-sm"
-                  : "text-white/75 hover:text-white")
+                  ? "bg-gradient-to-b from-white to-cream text-pine-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-white/60"
+                  : "text-white/75 hover:bg-white/10 hover:text-white")
               }
             >
               <Wallet className="h-4 w-4" aria-hidden="true" />
               Campaigns
               {alerts.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember-500 px-1.5 text-[9.5px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-white/40 bg-gradient-to-b from-ember-400 to-ember-600 px-1.5 text-[9.5px] font-bold text-white shadow-sm">
                   {alerts.length > 9 ? "9+" : alerts.length}
                 </span>
               ) : null}
@@ -583,7 +585,7 @@ export function CompanionPage() {
                   onClick={() =>
                     markNotificationsRead(unreadNotifications.map((item) => item.id))
                   }
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-sand bg-white px-2.5 text-[10.5px] font-semibold text-pine-700 transition hover:bg-cream"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ink/15 bg-gradient-to-b from-white to-cream/60 px-2.5 text-[10.5px] font-semibold text-pine-700 shadow-button-outline transition duration-200 hover:-translate-y-0.5 hover:border-pine-500 hover:shadow-button-outline-hover active:translate-y-px"
                 >
                   <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Mark all read
                 </button>

@@ -256,7 +256,7 @@ export function DashboardOverviewPage() {
               {recentApplications.length ? (
                 <ul className="space-y-3">
                   {recentApplications.map((app) => (
-                    <li key={app.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                    <li key={app.id} className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-[12.5px] font-semibold text-ink">
                           {campaignName(db, app.campaignId)}

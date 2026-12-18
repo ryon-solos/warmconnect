@@ -81,14 +81,14 @@ export function RegisterPage() {
         <span className="text-[10.5px] text-ink-muted">Stored only in this browser.</span>
       </div>
       <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-        Create an account.
+        Create <span className="text-gradient-warm">an account.</span>
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
         Supporter accounts track contributions and campaign volunteer applications. Advertiser
         accounts get a prepaid wallet and sponsor pool tools.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-cream p-1.5">
+      <div className="segmented mt-5 grid grid-cols-2 gap-1.5 p-1.5">
         {(
           [
             { value: "donor", label: "Supporter / donor", icon: UserRound, note: "Give to campaigns or the Direct Fund" },
@@ -106,12 +106,14 @@ export function RegisterPage() {
                 setErrors({});
               }}
               aria-pressed={active}
-              className={`rounded-xl px-3 py-2.5 text-left text-[12px] font-semibold transition ${
-                active ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              className={`interactive-tile rounded-xl px-3 py-2.5 text-left text-[12px] font-semibold ${
+                active
+                  ? "bg-gradient-to-b from-white to-cream/70 text-pine-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_0_rgba(20,32,27,0.08),0_4px_10px_-4px_rgba(20,32,27,0.18)] ring-1 ring-ink/5"
+                  : "text-ink-muted hover:bg-white/60 hover:text-ink"
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <Icon className={`h-3.5 w-3.5 transition-transform duration-300 ${active ? "scale-110 text-ember-600" : ""}`} aria-hidden="true" />
                 {option.label}
               </span>
               <span className="mt-0.5 block text-[9.5px] font-normal leading-4 text-ink-muted">
@@ -200,7 +202,7 @@ export function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="absolute right-2 top-[32px] flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-cream hover:text-ink"
+              className="absolute right-2 top-[32px] flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition duration-200 hover:border-ink/10 hover:bg-white hover:text-pine-700 hover:shadow-paper active:scale-90"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -211,7 +213,7 @@ export function RegisterPage() {
               {[1, 2, 3].map((level) => (
                 <span
                   key={level}
-                  className={`h-1 flex-1 rounded-full ${strength >= level ? (strength === 3 ? "bg-pine-600" : "bg-ember-400") : "bg-sand"}`}
+                  className={`h-1 flex-1 rounded-full transition-all duration-500 ease-out ${strength >= level ? (strength === 3 ? "bg-gradient-to-r from-pine-400 to-pine-600 shadow-[0_0_8px_rgba(44,90,69,0.35)]" : "bg-gradient-to-r from-ember-300 to-ember-500") : "bg-sand"}`}
                 />
               ))}
               <span className="ml-1 text-[9.5px] font-medium text-ink-muted">
@@ -267,7 +269,7 @@ export function RegisterPage() {
         Already have an account?{" "}
         <Link
           to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-          className="font-semibold text-pine-700 hover:text-pine-600"
+          className="font-semibold text-pine-700 underline decoration-ember-300 underline-offset-2 transition hover:text-ember-700"
         >
           Sign in
         </Link>

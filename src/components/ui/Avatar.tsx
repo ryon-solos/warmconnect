@@ -1,11 +1,11 @@
 import { initials, cn } from "../../lib/utils";
 
 const palettes = [
-  "bg-[#EEF1EC] text-[#3F5A48]",
-  "bg-[#E9EFF3] text-[#3B5B6E]",
-  "bg-[#F5EDE4] text-[#7A5738]",
-  "bg-[#E7F1EA] text-[#2F6349]",
-  "bg-[#EEEAF3] text-[#5A4C6E]",
+  "bg-gradient-to-br from-pine-100 to-pine-200 text-pine-700",
+  "bg-gradient-to-br from-sky-100 to-sky-200 text-sky-700",
+  "bg-gradient-to-br from-ember-100 to-ember-200 text-ember-700",
+  "bg-gradient-to-br from-gold-100 to-gold-200 text-gold-700",
+  "bg-gradient-to-br from-berry-100 to-berry-200 text-berry-700",
 ];
 
 export function Avatar({
@@ -26,7 +26,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-wide",
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-wide shadow-sm ring-2 ring-white",
         palettes[index],
         sizes[size],
         className,

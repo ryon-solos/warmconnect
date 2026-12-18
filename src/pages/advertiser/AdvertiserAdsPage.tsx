@@ -263,7 +263,7 @@ export function AdvertiserAdsPage() {
                 </div>
 
                 {ad ? (
-                  <div className="mt-4 grid gap-4 rounded-xl border border-sand bg-cream/40 p-4 lg:grid-cols-[1.1fr_0.9fr]">
+                  <div className="mt-4 grid gap-4 rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper p-4 lg:grid-cols-[1.1fr_0.9fr]">
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                         Creative
@@ -419,7 +419,7 @@ export function AdvertiserAdsPage() {
             </div>
           </FormSection>
 
-          <div className="rounded-xl border border-sand bg-cream/50 px-4 py-3 text-[11px] leading-5 text-ink-600">
+          <div className="rounded-xl border border-sand bg-gradient-to-br from-cream/70 to-white shadow-paper px-4 py-3 text-[11px] leading-5 text-ink-600">
             Once approved, each qualified view (10 watched seconds simulated at 4× speed) deducts
             the pool's CPV once. 97% of that cost goes to the campaign's private pool or the
             WarmConnect Direct Fund; 3% supports WarmConnect. The pool's prepaid budget is a hard

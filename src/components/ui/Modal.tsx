@@ -69,7 +69,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-ink/40 p-0 backdrop-blur-[2px] sm:items-start sm:p-6 sm:pt-[8vh]">
+    <div className="fixed inset-0 z-[80] flex animate-fade-in items-end justify-center overflow-y-auto bg-ink/50 p-0 backdrop-blur-sm sm:items-start sm:p-6 sm:pt-[8vh]">
       <button
         type="button"
         className="absolute inset-0 h-full w-full cursor-default"
@@ -84,11 +84,12 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-sand bg-white shadow-lift animate-fade-up sm:rounded-2xl",
+          "relative z-10 max-h-[92vh] w-full animate-scale-in overflow-y-auto rounded-t-2xl border border-ink/10 bg-white shadow-lift sm:rounded-2xl",
           widths[size],
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-sand bg-white px-5 py-4 sm:px-6">
+        <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-sand bg-gradient-to-r from-white via-white to-ember-50/50 px-5 py-4 sm:px-6">
           <div>
             <h2 id={titleId} className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
               {title}
@@ -102,15 +103,18 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-sand bg-white p-1.5 text-ink-muted transition hover:bg-cream hover:text-ink"
+            className="group rounded-full border border-sand bg-white p-1.5 text-ink-muted shadow-paper transition hover:border-ink/20 hover:bg-cream hover:text-ink"
             aria-label="Close"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X
+              className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90"
+              aria-hidden="true"
+            />
           </button>
         </div>
         <div className="px-5 py-5 sm:px-6">{children}</div>
         {footer ? (
-          <div className="sticky bottom-0 border-t border-sand bg-white px-5 py-4 sm:px-6">
+          <div className="sticky bottom-0 border-t border-sand bg-gradient-to-t from-cream/60 to-white px-5 py-4 sm:px-6">
             {footer}
           </div>
         ) : null}

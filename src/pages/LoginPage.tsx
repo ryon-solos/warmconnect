@@ -93,7 +93,7 @@ export function LoginPage() {
         <span className="text-[10.5px] text-ink-muted">Pick a sample role below or type credentials.</span>
       </div>
       <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-        Welcome back.
+        Welcome <span className="text-gradient-warm">back.</span>
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
         Each demo account opens a different workspace: donor dashboard, organizer workspace,
@@ -151,7 +151,7 @@ export function LoginPage() {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute right-2 top-[32px] flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-cream hover:text-ink"
+            className="absolute right-2 top-[32px] flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-ink-muted transition duration-200 hover:border-ink/10 hover:bg-white hover:text-pine-700 hover:shadow-paper active:scale-90"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
@@ -159,7 +159,7 @@ export function LoginPage() {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-ink-muted">All demo accounts use password demo1234.</span>
-          <Link to="/register" className="text-[11.5px] font-semibold text-pine-700 hover:text-pine-600">
+          <Link to="/register" className="text-[11.5px] font-semibold text-pine-700 underline decoration-ember-300 underline-offset-2 transition hover:text-ember-700 hover:decoration-ember-500">
             Need an account?
           </Link>
         </div>
@@ -181,16 +181,16 @@ export function LoginPage() {
           <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Demo accounts</span>
           <span className="h-px flex-1 bg-sand" aria-hidden="true" />
         </div>
-        <div className="mt-3 space-y-2">
+        <div className="stagger-in mt-3 space-y-2">
           {demoAccounts.map((account) => (
             <button
               key={account.email}
               type="button"
               onClick={() => fillDemo(account.email)}
-              className={`w-full rounded-xl border p-3 text-left transition ${
+              className={`interactive-tile group w-full rounded-xl border p-3 text-left shadow-paper ${
                 quickFilled === account.email
-                  ? "border-pine-600 bg-pine-100/40 ring-1 ring-pine-600/20"
-                  : "border-sand bg-white hover:border-ink/20 hover:bg-cream/30"
+                  ? "border-pine-600 bg-gradient-to-br from-pine-50 to-white ring-2 ring-pine-600/20 shadow-soft"
+                  : "border-ink/12 bg-gradient-to-b from-white to-cream/40 hover:border-pine-300 hover:shadow-soft"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -202,8 +202,10 @@ export function LoginPage() {
                   <p className="mt-1 text-[10px] leading-4 text-ink-muted/80">{account.description}</p>
                 </div>
                 <span
-                  className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
-                    quickFilled === account.email ? "bg-pine-700 text-white" : "bg-cream text-ink-muted"
+                  className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide shadow-sm transition-all duration-200 ${
+                    quickFilled === account.email
+                      ? "animate-pop bg-gradient-to-b from-pine-600 to-pine-800 text-white shadow-button"
+                      : "bg-gradient-to-b from-white to-cream text-ink-600 ring-1 ring-sand group-hover:text-pine-700 group-hover:ring-pine-200"
                   }`}
                 >
                   {quickFilled === account.email ? "Filled" : "Use"}
@@ -213,7 +215,7 @@ export function LoginPage() {
           ))}
         </div>
         {quickFilled ? (
-          <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-pine-600">
+          <p className="mt-2 flex animate-fade-in items-center gap-1.5 text-[10.5px] font-medium text-pine-700">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             Credentials filled. Press “Sign in” to continue. Password: demo1234
           </p>

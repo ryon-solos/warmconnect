@@ -181,7 +181,7 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
     const Icon = typeIcons[result.type];
     const content = (
       <>
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-pine-700 shadow-sm ring-1 ring-sand transition-transform duration-200 group-hover:scale-105">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
@@ -202,8 +202,10 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
           onMouseEnter={() => setActiveIndex(index)}
           onClick={() => choosePath(result.path)}
           className={cn(
-            "flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition",
-            active ? "bg-cream" : "hover:bg-cream/60",
+            "group flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition-all duration-200",
+            active
+              ? "bg-gradient-to-r from-cream to-ember-50/60 shadow-sm ring-1 ring-ink/5"
+              : "hover:bg-cream/60",
           )}
         >
           {content}
@@ -214,7 +216,7 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
       <button
         type="button"
         onClick={() => choosePath(result.path)}
-        className="flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-cream/60"
+        className="flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition-all duration-200 hover:bg-cream/60"
       >
         {content}
       </button>
@@ -226,19 +228,19 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex h-10 w-full items-center gap-2.5 rounded-xl border border-sand bg-cream/50 px-3 text-left text-[13px] text-ink-muted transition hover:border-ink/20 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/25"
+        className="group flex h-10 w-full items-center gap-2.5 rounded-xl border border-ink/15 bg-gradient-to-b from-white to-cream/50 px-3 text-left text-[13px] text-ink-muted shadow-button-outline transition-[transform,box-shadow,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-pine-600/35 hover:text-ink hover:shadow-button-outline-hover active:translate-y-px active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30"
         aria-label="Open universal search"
       >
-        <Search className="h-4 w-4 shrink-0 text-ink-muted transition group-hover:text-pine-700" aria-hidden="true" />
+        <Search className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:scale-110 group-hover:text-pine-700" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{placeholderByScope[scope]}</span>
-        <kbd className="hidden shrink-0 items-center gap-0.5 rounded-md border border-sand bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline-flex">
+        <kbd className="hidden shrink-0 items-center gap-0.5 rounded-md border border-sand bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-muted shadow-paper sm:inline-flex">
           ⌘K
         </kbd>
       </button>
 
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/45 p-0 backdrop-blur-[3px] sm:p-6 sm:pt-[9vh]">
+            <div className="fixed inset-0 z-[90] flex animate-fade-in items-start justify-center bg-ink/50 p-0 backdrop-blur-sm sm:p-6 sm:pt-[9vh]">
               <button
                 type="button"
                 className="absolute inset-0 h-full w-full cursor-default"
@@ -250,9 +252,10 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Universal search"
-                className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-sand bg-white shadow-lift animate-fade-up sm:rounded-2xl"
+                className="relative z-10 flex max-h-[92vh] w-full max-w-2xl animate-scale-in flex-col overflow-hidden rounded-t-2xl border border-ink/10 bg-white shadow-lift sm:rounded-2xl"
               >
-                <div className="flex items-center gap-3 border-b border-sand px-4 py-3.5 sm:px-5">
+                <div className="h-1 bg-gradient-to-r from-pine-600 via-ember-400 to-sky-400" aria-hidden="true" />
+                <div className="flex items-center gap-3 border-b border-sand bg-gradient-to-r from-white to-cream/40 px-4 py-3.5 sm:px-5">
                   <Search className="h-5 w-5 shrink-0 text-pine-700" aria-hidden="true" />
                   <input
                     ref={inputRef}
@@ -270,10 +273,10 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                   <button
                     type="button"
                     onClick={close}
-                    className="rounded-lg p-1.5 text-ink-muted transition hover:bg-cream hover:text-ink"
+                    className="group rounded-lg border border-transparent p-1.5 text-ink-muted transition hover:border-ink/10 hover:bg-white hover:text-ink"
                     aria-label="Close search"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
+                    <X className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -294,17 +297,19 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                                 onMouseEnter={() => setActiveIndex(index)}
                                 onClick={() => choosePath(shortcut.path)}
                                 className={cn(
-                                  "flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition",
-                                  activeIndex === index ? "bg-cream" : "hover:bg-cream/60",
+                                  "group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-all duration-200",
+                                  activeIndex === index
+                                    ? "bg-gradient-to-r from-cream to-ember-50/60 shadow-sm ring-1 ring-ink/5"
+                                    : "hover:bg-cream/60",
                                 )}
                               >
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-pine-700 shadow-sm ring-1 ring-sand transition-transform duration-200 group-hover:scale-105">
                                   <Icon className="h-4 w-4" aria-hidden="true" />
                                 </span>
                                 <span className="flex-1 text-[13px] font-medium text-ink">
                                   {shortcut.label}
                                 </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                                <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-pine-700" aria-hidden="true" />
                               </button>
                             );
                           })}
