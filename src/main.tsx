@@ -12,9 +12,12 @@ import App from "./App";
 import { StoreProvider } from "./context/StoreContext";
 import { ToastProvider } from "./context/ToastContext";
 
+// Vite's BASE_URL is "/" for root deploys or "/<repo>/" for GitHub Pages.
+const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <StoreProvider>
         <ToastProvider>
           <App />
