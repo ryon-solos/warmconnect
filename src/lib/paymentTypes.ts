@@ -1,5 +1,3 @@
-import type { DonationItem } from "../types";
-
 export type PaymentProviderId = "stripe" | "paypal" | "adyen" | "razorpay" | "demo";
 
 export type PaymentMethodId =
@@ -23,10 +21,10 @@ export interface PaymentIntentInput {
   amount: number;
   frequency: "one-time" | "monthly";
   purpose: string;
-  campaignId: string | "general";
+  destination: "campaign" | "direct";
+  campaignId?: string;
   donorEmail: string;
   method: PaymentMethodId;
-  items?: DonationItem[];
 }
 
 export type PaymentOutcomeStatus = "succeeded" | "pending" | "failed";

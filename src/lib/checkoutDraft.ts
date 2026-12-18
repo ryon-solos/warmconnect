@@ -3,7 +3,8 @@ export interface CheckoutDraft {
   donorEmail: string;
   amount: number;
   frequency: "one-time" | "monthly";
-  campaignId: string | "general";
+  destination: "campaign" | "direct";
+  campaignId?: string;
   purpose: string;
 }
 
@@ -21,7 +22,9 @@ export function isCheckoutDraft(value: unknown): value is CheckoutDraft {
     Number.isFinite(draft.amount) &&
     draft.amount >= 5 &&
     (draft.frequency === "one-time" || draft.frequency === "monthly") &&
-    (typeof draft.campaignId === "string" || draft.campaignId === "general") &&
+    (draft.destination === "campaign" || draft.destination === "direct") &&
+    (draft.destination === "direct" ||
+      (typeof draft.campaignId === "string" && draft.campaignId.length > 0)) &&
     typeof draft.purpose === "string"
   );
 }
@@ -51,8 +54,4 @@ export function clearCheckoutDraft(): void {
   } catch {
     // Ignore blocked storage.
   }
-}
-
-export function isDraftEmpty(value: unknown): boolean {
-  return !isCheckoutDraft(value);
 }

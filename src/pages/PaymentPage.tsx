@@ -33,7 +33,8 @@ import {
 import { activeAdapter, methodOptions } from "../lib/paymentAdapters";
 import type { PaymentMethodId, PaymentProviderId } from "../lib/paymentTypes";
 import { PAYMENT_PROVIDER_LABELS } from "../lib/payments";
-import { campaignStats } from "../lib/selectors";
+import { splitDonation } from "../lib/economics";
+import { campaignName, campaignStats } from "../lib/selectors";
 import { cn, formatCurrency, formatDate } from "../lib/utils";
 import { Badge, Button, ButtonLink, Checkbox, DemoBadge } from "../components/ui";
 import { DonationStatusBadge } from "../components/domain/StatusBadges";
@@ -79,7 +80,8 @@ function EmptyCheckout() {
           Nothing to check out yet.
         </h1>
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-ink-muted">
-          Contributions start on the donate page. Pick an amount and a fund, then choose how to pay.
+          Contributions start on the donate page. Pick a campaign or the Direct Fund, enter an
+          amount, then choose how to pay.
         </p>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           <ButtonLink to="/donate" variant="accent" leadingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
@@ -106,9 +108,7 @@ function StepRail() {
         2. Payment
       </li>
       <li className="h-px w-4 bg-sand" aria-hidden="true" />
-      <li className="rounded-full border border-sand bg-white px-2.5 py-1 text-ink-muted">
-        3. Receipt
-      </li>
+      <li className="rounded-full border border-sand bg-white px-2.5 py-1 text-ink-muted">3. Receipt</li>
     </ol>
   );
 }
@@ -135,10 +135,15 @@ export function PaymentPage() {
   const [receipt, setReceipt] = useState<Donation | null>(null);
   const live = adapter.mode === "live";
   const amount = draft?.amount ?? 0;
-  const campaign = draft ? db.campaigns.find((item) => item.id === draft.campaignId) : undefined;
+  const direct = draft?.destination === "direct";
+  const campaign = !direct && draft ? db.campaigns.find((item) => item.id === draft.campaignId) : undefined;
   const stats = campaign ? campaignStats(db, campaign) : null;
   const selected = methods.find((option) => option.id === method) ?? methods[0];
   const providerLabel = PAYMENT_PROVIDER_LABELS[adapter.provider];
+  const split = splitDonation(draft?.destination ?? "campaign", amount);
+  const recipientLabel = direct
+    ? "WarmConnect Direct Fund"
+    : campaign?.title ?? "Selected campaign";
 
   async function handlePayment() {
     if (!draft || processing) return;
@@ -156,6 +161,7 @@ export function PaymentPage() {
       amount: draft.amount,
       frequency: draft.frequency,
       purpose: draft.purpose,
+      destination: draft.destination,
       campaignId: draft.campaignId,
       donorEmail: draft.donorEmail,
       method,
@@ -170,10 +176,10 @@ export function PaymentPage() {
     const result = createDonation({
       donorName: draft.donorName,
       donorEmail: draft.donorEmail,
+      destination: draft.destination,
       campaignId: draft.campaignId,
       amount: draft.amount,
       frequency: draft.frequency,
-      type: "monetary",
       purpose: draft.purpose,
       payment: {
         provider: outcome.provider,
@@ -196,7 +202,9 @@ export function PaymentPage() {
     success(
       paymentStatus === "completed" ? "Contribution recorded" : "Payment pending",
       paymentStatus === "completed"
-        ? "Your receipt is ready and the contribution is in the ledger."
+        ? direct
+          ? `$${result.data.netAmount.toFixed(2)} (85%) is available for Direct Fund grants.`
+          : `$${result.data.netAmount.toFixed(2)} (95%) was added to the campaign's private pool.`
         : "The record is saved as pending until the transfer settles.",
     );
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -204,18 +212,7 @@ export function PaymentPage() {
 
   if (!draft) return <EmptyCheckout />;
   if (receipt) {
-    return (
-      <PaymentReceipt
-        donation={receipt}
-        campaignTitle={
-          receipt.campaignId === "general"
-            ? "General winter relief fund"
-            : db.campaigns.find((item) => item.id === receipt.campaignId)?.title ??
-              "Winter relief campaign"
-        }
-        signedIn={Boolean(currentUser)}
-      />
-    );
+    return <PaymentReceipt donation={receipt} signedIn={Boolean(currentUser)} />;
   }
 
   return (
@@ -412,7 +409,7 @@ export function PaymentPage() {
               <div className="flex items-start justify-between gap-3">
                 <dt className="text-ink-muted">Designated to</dt>
                 <dd className="max-w-[60%] text-right font-medium leading-5 text-ink">
-                  {campaign?.title ?? "General winter relief fund"}
+                  {recipientLabel}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
@@ -433,6 +430,20 @@ export function PaymentPage() {
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-4 space-y-2 rounded-xl border border-sand bg-cream/50 p-3.5 text-[11px]">
+              <p className="flex items-center justify-between gap-2">
+                <span className="text-ink-muted">Platform fee ({direct ? "15" : "5"}%)</span>
+                <span className="font-semibold text-ink">{formatCurrency(split.feeAmount)}</span>
+              </p>
+              <p className="flex items-center justify-between gap-2">
+                <span className="text-ink-muted">
+                  {direct ? "To vetted organizations (85%)" : "To campaign private pool (95%)"}
+                </span>
+                <span className="font-semibold text-pine-700">{formatCurrency(split.netAmount)}</span>
+              </p>
+            </div>
+
             <button
               type="button"
               onClick={() => navigate("/donate", { state: { draft } })}
@@ -467,13 +478,12 @@ export function PaymentPage() {
 
 function PaymentReceipt({
   donation,
-  campaignTitle,
   signedIn,
 }: {
   donation: Donation;
-  campaignTitle: string;
   signedIn: boolean;
 }) {
+  const { db } = useStore();
   const { success, error } = useToast();
   const [copied, setCopied] = useState(false);
   const pending = donation.status === "pending";
@@ -483,6 +493,8 @@ function PaymentReceipt({
     donation.payment && donation.payment.provider in PAYMENT_PROVIDER_LABELS
       ? PAYMENT_PROVIDER_LABELS[donation.payment.provider as PaymentProviderId]
       : "Demo checkout";
+  const direct = donation.destination === "direct";
+  const recipient = direct ? "WarmConnect Direct Fund" : campaignName(db, donation.campaignId);
 
   async function copyReference() {
     try {
@@ -516,8 +528,10 @@ function PaymentReceipt({
             </h1>
             <p className="relative mx-auto mt-2 max-w-md text-[13.5px] leading-6 text-ink-muted">
               {pending
-                ? "The contribution is saved and will count toward the campaign once the transfer settles."
-                : "The receipt is ready and the contribution is now part of the sample ledger."}
+                ? "The contribution is saved and will count once the transfer settles."
+                : direct
+                  ? "The receipt is ready and 85% of your gift is now available for Direct Fund grants."
+                  : "The receipt is ready and 95% of your gift is now in the campaign's private pool."}
             </p>
             <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5">
               <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
@@ -564,12 +578,12 @@ function PaymentReceipt({
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-[12px] text-ink-muted">Frequency</dt>
                 <dd className="text-right text-[13px] font-medium text-ink">
-                  {donation.frequency === "monthly" ? "Monthly" : "One-time"}
+                  {donation.frequency === "monthly" ? "Monthly (sample)" : "One-time"}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-[12px] text-ink-muted">Designated to</dt>
-                <dd className="text-right text-[13px] font-medium text-ink">{campaignTitle}</dd>
+                <dd className="max-w-[60%] text-right text-[13px] font-medium text-ink">{recipient}</dd>
               </div>
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-[12px] text-ink-muted">Purpose</dt>
@@ -584,17 +598,8 @@ function PaymentReceipt({
                   <span className="block text-[10px] font-normal text-ink-muted">{provider}</span>
                 </dd>
               </div>
-              <div className="flex items-start justify-between gap-4">
-                <dt className="text-[12px] text-ink-muted">Payment status</dt>
-                <dd className="text-right text-[13px] font-medium text-ink">
-                  {pending ? "Pending settlement" : "Authorized"}
-                  <span className="block text-[10px] font-normal text-ink-muted">
-                    {demo ? "Test mode" : "Provider confirmed"}
-                  </span>
-                </dd>
-              </div>
               {donation.payment?.transactionId ? (
-                <div className="flex items-start justify-between gap-4 border-t border-sand pt-3">
+                <div className="flex items-start justify-between gap-4">
                   <dt className="text-[12px] text-ink-muted">Transaction</dt>
                   <dd className="font-mono text-[11px] text-ink-600">
                     {donation.payment.transactionId}
@@ -603,16 +608,42 @@ function PaymentReceipt({
               ) : null}
             </dl>
 
+            <div className="rounded-xl border border-sand bg-cream/60 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                Where this contribution goes
+              </p>
+              <dl className="mt-3 space-y-2 text-[12px]">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">Gross contribution</dt>
+                  <dd className="font-semibold text-ink">{formatCurrency(donation.amount)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">
+                    Platform fee ({(donation.feeRate * 100).toFixed(0)}%)
+                  </dt>
+                  <dd className="font-medium text-ink">{formatCurrency(donation.feeAmount)}</dd>
+                </div>
+                <div className="flex justify-between gap-3 border-t border-sand pt-2">
+                  <dt className="font-medium text-ink-600">
+                    {direct
+                      ? "Available for Direct Fund grants (85%)"
+                      : "Credited to campaign private pool (95%)"}
+                  </dt>
+                  <dd className="font-semibold text-pine-700">{formatCurrency(donation.netAmount)}</dd>
+                </div>
+              </dl>
+            </div>
+
             <div
               className={cn(
-                "rounded-xl border p-4",
-                pending ? "border-[#F3E2C8] bg-[#FDF8EF]" : "border-sand bg-cream/70",
+                "mt-4 rounded-xl border p-4",
+                pending ? "border-[#F3E2C8] bg-[#FDF8EF]" : "border-ice-200 bg-ice-50/60",
               )}
             >
               <p
                 className={cn(
                   "flex items-center gap-1.5 text-[11px] font-semibold",
-                  pending ? "text-[#8A5A1E]" : "text-pine-700",
+                  pending ? "text-[#8A5A1E]" : "text-ice-600",
                 )}
               >
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -620,18 +651,17 @@ function PaymentReceipt({
               </p>
               <p className="mt-1 text-[11.5px] leading-5 text-ink-600">
                 {demo
-                  ? "No card details were collected, no money moved and no goods will be purchased. This record lives in your browser and demonstrates the full receipt flow."
+                  ? "No card details were collected, no money moved and no goods will be purchased. This record lives in your browser and demonstrates the full receipt and ledger flow."
                   : "Your payment was handled by the configured provider. Retain this reference for any support request."}
               </p>
               {pending ? (
                 <p className="mt-2 text-[11px] leading-5 text-ink-600">
-                  Pending contributions do not count toward campaign totals until they are
-                  confirmed.
+                  Pending contributions do not count toward campaign totals until confirmed.
                 </p>
               ) : null}
             </div>
 
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <ButtonLink to="/transparency" variant="primary">
                 See the ledger
               </ButtonLink>

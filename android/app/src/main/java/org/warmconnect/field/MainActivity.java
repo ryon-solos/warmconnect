@@ -26,8 +26,9 @@ import android.widget.Toast;
 /**
  * WarmConnect Field companion WebView.
  *
- * The app intentionally shows only the companion route (notifications and
- * approvals). Automation, dashboards and reconciliation stay on the web app.
+ * The app intentionally shows only the organizer field companion route
+ * (campaign alerts, campaign-scoped volunteer approvals and pool balances).
+ * Dashboards and accounting tools stay on the web app.
  */
 public class MainActivity extends Activity {
     private static final String COMPANION_URL = "https://ryon-solos.github.io/warmconnect/companion";
@@ -126,7 +127,7 @@ public class MainActivity extends Activity {
                 CHANNEL_ID,
                 "Field alerts",
                 NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Nearby help dispatches, payout approvals and misuse alerts");
+        channel.setDescription("Campaign alerts and volunteer application reviews");
         channel.enableVibration(true);
         manager.createNotificationChannel(channel);
     }
@@ -139,7 +140,7 @@ public class MainActivity extends Activity {
         } catch (Exception exception) {
             Toast.makeText(
                     this,
-                    "No app found to open this link. Install a UPI app to send payments.",
+                    "No app found to open this link.",
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -174,20 +175,6 @@ public class MainActivity extends Activity {
     }
 
     public class FieldBridge {
-        @JavascriptInterface
-        public void openUpi(final String uri) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    if (uri == null || !uri.startsWith("upi://")) {
-                        Toast.makeText(MainActivity.this, "Invalid UPI payment link.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    launchExternal(Uri.parse(uri));
-                }
-            });
-        }
-
         @JavascriptInterface
         public void notify(final String title, final String body) {
             runOnUiThread(new Runnable() {

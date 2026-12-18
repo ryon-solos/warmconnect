@@ -1,12 +1,11 @@
 export { HomePage } from "./HomePage";
-export { RequestHelpPage } from "./RequestHelpPage";
-export { TrackRequestPage } from "./TrackRequestPage";
 export { CampaignsPage } from "./CampaignsPage";
 export { CampaignDetailPage } from "./CampaignDetailPage";
 export { DonatePage } from "./DonatePage";
 export { PaymentPage } from "./PaymentPage";
-export { AdSupportPage } from "./AdSupportPage";
-export { VolunteerPage } from "./VolunteerPage";
+export { DirectFundPage } from "./DirectFundPage";
+export { AdvertisePage } from "./AdvertisePage";
+export { OrganizerApplyPage } from "./OrganizerApplyPage";
 export { TransparencyPage } from "./TransparencyPage";
 export { LoginPage } from "./LoginPage";
 export { RegisterPage } from "./RegisterPage";

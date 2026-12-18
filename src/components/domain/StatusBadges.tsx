@@ -1,15 +1,24 @@
-import type { DonationStatus, RequestStatus, Urgency } from "../../types";
+import type {
+  AdPool,
+  AdStatus,
+  Campaign,
+  CampaignStatus,
+  DonationStatus,
+  OrganizerApplicationStatus,
+  VolunteerApplicationStatus,
+} from "../../types";
 import {
-  REQUEST_STATUS_META,
-  URGENCY_META,
-  VOLUNTEER_STATUS_META,
+  AD_POOL_STATUS_META,
+  AD_STATUS_META,
+  CAMPAIGN_STATUS_META,
+  ORGANIZER_APPLICATION_STATUS_META,
+  VOLUNTEER_APPLICATION_STATUS_META,
   type Tone,
 } from "../../lib/constants";
-import type { VolunteerStatus } from "../../types";
 import { Badge } from "../ui";
 
-export function RequestStatusBadge({ status }: { status: RequestStatus }) {
-  const meta = REQUEST_STATUS_META[status];
+export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {
+  const meta = CAMPAIGN_STATUS_META[status];
   return (
     <Badge tone={meta.tone} dot>
       {meta.label}
@@ -17,17 +26,43 @@ export function RequestStatusBadge({ status }: { status: RequestStatus }) {
   );
 }
 
-export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
-  const meta = URGENCY_META[urgency];
+export function VolunteerApplicationStatusBadge({
+  status,
+}: {
+  status: VolunteerApplicationStatus;
+}) {
+  const meta = VOLUNTEER_APPLICATION_STATUS_META[status];
   return (
     <Badge tone={meta.tone} dot>
-      {meta.label} urgency
+      {meta.label}
     </Badge>
   );
 }
 
-export function VolunteerStatusBadge({ status }: { status: VolunteerStatus }) {
-  const meta = VOLUNTEER_STATUS_META[status];
+export function OrganizerApplicationStatusBadge({
+  status,
+}: {
+  status: OrganizerApplicationStatus;
+}) {
+  const meta = ORGANIZER_APPLICATION_STATUS_META[status];
+  return (
+    <Badge tone={meta.tone} dot>
+      {meta.label}
+    </Badge>
+  );
+}
+
+export function AdStatusBadge({ status }: { status: AdStatus }) {
+  const meta = AD_STATUS_META[status];
+  return (
+    <Badge tone={meta.tone} dot>
+      {meta.label}
+    </Badge>
+  );
+}
+
+export function AdPoolStatusBadge({ status }: { status: AdPool["status"] }) {
+  const meta = AD_POOL_STATUS_META[status];
   return (
     <Badge tone={meta.tone} dot>
       {meta.label}
@@ -48,4 +83,8 @@ export function DonationStatusBadge({ status }: { status: DonationStatus }) {
       {label}
     </Badge>
   );
+}
+
+export function CampaignStatusBadgeFor({ campaign }: { campaign: Campaign }) {
+  return <CampaignStatusBadge status={campaign.status} />;
 }

@@ -10,17 +10,17 @@ const columns = [
     links: [
       { to: "/", label: "Home" },
       { to: "/campaigns", label: "Community campaigns" },
+      { to: "/direct-fund", label: "WarmConnect Direct Fund" },
       { to: "/transparency", label: "Transparency ledger" },
-      { to: "/ad-support", label: "Ad-to-support" },
     ],
   },
   {
     title: "Get involved",
     links: [
-      { to: "/request-help", label: "Request assistance" },
-      { to: "/donate", label: "Donate or give supplies" },
-      { to: "/volunteer", label: "Volunteer" },
-      { to: "/track", label: "Track a request" },
+      { to: "/donate", label: "Donate to a campaign" },
+      { to: "/advertise", label: "Advertise with purpose" },
+      { to: "/organizers/apply", label: "Apply as an organizer" },
+      { to: "/companion", label: "Organizer field companion" },
     ],
   },
 ];
@@ -33,11 +33,13 @@ export function Footer() {
           <div>
             <BrandMark inverted />
             <p className="mt-4 max-w-sm text-[13.5px] leading-6 text-white/60">
-              Neighbours helping neighbours stay warm. People ask for what they need, other people chip in, and we write down where it all went.
+              Organizers lead local winter campaigns. Donors back a specific campaign or the
+              WarmConnect Direct Fund, and sponsorship pools pay 97% of each qualified view to the
+              recipient — written down for anyone to check.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
-              <ButtonLink to="/request-help" size="sm" className="bg-white text-pine-700 hover:bg-cream">
-                Get help
+              <ButtonLink to="/campaigns" size="sm" className="bg-white text-pine-700 hover:bg-cream">
+                Explore campaigns
               </ButtonLink>
               <ButtonLink
                 to="/donate"
@@ -45,7 +47,7 @@ export function Footer() {
                 size="sm"
                 className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10"
               >
-                Make a difference
+                Donate
               </ButtonLink>
             </div>
           </div>
@@ -63,7 +65,10 @@ export function Footer() {
                       className="group inline-flex items-center gap-1 text-[13.5px] text-white/70 transition hover:text-white"
                     >
                       {link.label}
-                      <ArrowUpRight className="h-3 w-3 opacity-0 transition group-hover:opacity-60" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-3 w-3 opacity-0 transition group-hover:opacity-60"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </li>
                 ))}
@@ -107,7 +112,7 @@ export function Footer() {
             <Link to="/transparency#verification" className="transition hover:text-white">
               Organizer verification
             </Link>
-            <Link to="/ad-support#ad-policy" className="transition hover:text-white">
+            <Link to="/advertise#ad-policy" className="transition hover:text-white">
               Ad policy
             </Link>
             <ResetDemo className="text-white/45 hover:text-white" />

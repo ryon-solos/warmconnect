@@ -1,24 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight,
+  Activity,
+  ArrowRight,
+  Banknote,
   BarChart3,
   CheckCircle2,
   Download,
-  ExternalLink,
+  Eye,
   FileText,
   Globe2,
-  History,
-  Info,
+  HandCoins,
   Layers,
-  Leaf,
-  MapPin,
-  Package,
   ReceiptText,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
-  Users,
+  Wallet,
 } from "lucide-react";
 import {
   Bar,
@@ -34,770 +31,903 @@ import {
 } from "recharts";
 import { useStore } from "../context/StoreContext";
 import { useToast } from "../context/ToastContext";
-import {
-  EXPENDITURE_CATEGORY_LABELS,
-  VERIFICATION_META,
-} from "../lib/constants";
+import { VERIFICATION_META } from "../lib/constants";
 import {
   campaignStats,
   computeTotals,
-  expenditureByCategory,
-  monthlySeries,
+  directFundSummary,
+  impactSeriesRows,
+  latestActivity,
+  monthlyImpactSeries,
+  platformRevenue,
   publicLedger,
-  seriesToRows,
+  publicLedgerRows,
+  publishedExpensesByCategory,
 } from "../lib/selectors";
-import { downloadFile, formatCurrency, formatDate, toCsv } from "../lib/utils";
+import {
+  downloadFile,
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  toCsv,
+} from "../lib/utils";
 import {
   Badge,
   Button,
   ButtonLink,
   Card,
+  CardBody,
+  CardHeader,
   DemoBadge,
   EmptyState,
   Progress,
   SectionHeading,
+  StatCard,
 } from "../components/ui";
 
-type Tab = "contributions" | "expenditure" | "distributions" | "audit";
-
-const tabLabels: Record<Tab, string> = {
-  contributions: "Contributions",
-  expenditure: "Expenditure",
-  distributions: "Distributions",
-  audit: "Audit trail",
-};
+type Tab = "ledger" | "activity";
+type LedgerType = "all" | "Contribution" | "Ad funding" | "Expense" | "Direct grant";
 
 const pieColors = ["#14382B", "#C4712A", "#5C8A73", "#E7AE77", "#8AA8B8"];
 
-function maskName(name: string): string {
-  const [first, ...rest] = name.trim().split(/\s+/);
-  if (!first) return "Supporter";
-  const lastInitial = rest.length ? ` ${rest[rest.length - 1].charAt(0).toUpperCase()}.` : "";
-  return `${first}${lastInitial}`;
-}
+const ledgerTypeOptions: { value: LedgerType; label: string }[] = [
+  { value: "all", label: "All entries" },
+  { value: "Contribution", label: "Contributions" },
+  { value: "Ad funding", label: "Ad funding" },
+  { value: "Expense", label: "Expenses" },
+  { value: "Direct grant", label: "Direct grants" },
+];
+
+const ledgerTypeTones: Record<string, "success" | "info" | "amber" | "neutral"> = {
+  Contribution: "success",
+  "Ad funding": "info",
+  Expense: "neutral",
+  "Direct grant": "amber",
+};
 
 export function TransparencyPage() {
   const { db } = useStore();
   const { success } = useToast();
-  const [tab, setTab] = useState<Tab>("contributions");
-  const [showAll, setShowAll] = useState(false);
+  const [tab, setTab] = useState<Tab>("ledger");
+  const [ledgerType, setLedgerType] = useState<LedgerType>("all");
+  const [showAllLedger, setShowAllLedger] = useState(false);
 
-  const totals = useMemo(() => computeTotals(db, true), [db]);
-  const series = useMemo(() => monthlySeries(db, 6, true), [db]);
-  const spendByCategory = useMemo(
-    () =>
-      expenditureByCategory(db, true).map((row) => ({
-        name: EXPENDITURE_CATEGORY_LABELS[row.name] ?? row.name,
-        value: row.value,
-      })),
-    [db],
-  );
+  const totals = useMemo(() => computeTotals(db), [db]);
+  const platform = useMemo(() => platformRevenue(db), [db]);
+  const directFund = useMemo(() => directFundSummary(db), [db]);
+  const series = useMemo(() => monthlyImpactSeries(db, 6), [db]);
+  const spendByCategory = useMemo(() => publishedExpensesByCategory(db), [db]);
   const ledger = useMemo(() => publicLedger(db), [db]);
-  const verification = VERIFICATION_META[db.organization.status];
-
-  const contributions = useMemo(
+  const publicActivity = useMemo(
     () =>
-      [...db.donations]
-        .filter(
-          (donation) =>
-            donation.published && donation.type === "monetary" && donation.status === "completed",
-        )
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [db.donations],
-  );
-  const expenditures = useMemo(
-    () => [...db.expenditures].filter((record) => record.published).sort((a, b) => b.date.localeCompare(a.date)),
-    [db.expenditures],
-  );
-  const distributions = useMemo(
-    () => [...db.distributions].filter((record) => record.published).sort((a, b) => b.date.localeCompare(a.date)),
-    [db.distributions],
-  );
-  const audit = useMemo(
-    () => [...db.activity].filter((event) => event.published).sort((a, b) => b.at.localeCompare(a.at)),
+      [...db.activity]
+        .filter((event) => event.published)
+        .sort((a, b) => b.at.localeCompare(a.at)),
     [db.activity],
   );
   const campaignRows = useMemo(
     () =>
       db.campaigns
         .filter((campaign) => campaign.published)
-        .map((campaign) => ({
-          campaign,
-          stats: campaignStats(db, campaign),
-          requests: db.requests.filter((request) => request.campaignId === campaign.id).length,
-        })),
+        .map((campaign) => ({ campaign, stats: campaignStats(db, campaign) })),
     [db],
   );
+  const recentActivity = useMemo(() => latestActivity(db, 4, true), [db]);
+  const verification = VERIFICATION_META[db.organization.status];
 
-  function downloadBudget() {
-    const date = new Date().toISOString().slice(0, 10);
+  const filteredLedger = ledger.filter(
+    (row) => ledgerType === "all" || row.type === ledgerType,
+  );
+  const visibleLedger = showAllLedger ? filteredLedger : filteredLedger.slice(0, 12);
+  const totalExpensesPublished = spendByCategory.reduce((sum, row) => sum + row.value, 0);
+
+  const monthlyChartData = series.map((point) => ({
+    label: point.label,
+    Contributions: point.contributions,
+    "Campaign ads (97%)": point.campaignAdFunding,
+    "Direct ads (97%)": point.directAdFunding,
+    Expenses: point.expenses,
+    Grants: point.grants,
+  }));
+
+  function downloadReport() {
     const rows: (string | number)[][] = [
       ["WarmConnect — public demo transparency report"],
       ["Generated", new Date().toISOString()],
-      ["Data mode", "Local demo — all records are fictional sample data"],
-      ["Organizer verification", verification.label],
+      ["Data mode", "Local browser demo — all records are fictional sample data"],
+      ["Organization verification", verification.label],
       [],
-      ["Summary", "Amount (USD)"],
-      ["Contributions recorded", totals.contributions],
-      ["Published expenditure", totals.expenditure],
-      ["Remaining funds", totals.remaining],
-      ["Items purchased", totals.itemsPurchased],
-      ["Items distributed", totals.itemsDistributed],
-      ["Requests fulfilled", totals.requestsFulfilled],
-      ["Active campaigns", totals.activeCampaigns],
+      ["Summary", "Amount (USD / count)"],
+      ["Total contributions", totals.totalContributions.toFixed(2)],
+      ["Campaign donations (gross)", totals.campaignGross.toFixed(2)],
+      ["Direct Fund donations (gross)", totals.directGross.toFixed(2)],
+      ["Qualified ad views", totals.adViews],
+      ["Ad spend (prepaid)", totals.adSpend.toFixed(2)],
+      ["Ad funding to recipients (97%)", totals.recipientAdFunding.toFixed(2)],
+      ["Campaign private pool balances", totals.totalPoolBalance.toFixed(2)],
+      ["Platform revenue — campaign fees (5%)", platform.campaignFees.toFixed(2)],
+      ["Platform revenue — Direct Fund fees (15%)", platform.directFees.toFixed(2)],
+      ["Platform revenue — ad share (3%)", platform.adPlatform.toFixed(2)],
+      ["Platform revenue — total", platform.total.toFixed(2)],
+      ["Direct Fund available", directFund.available.toFixed(2)],
+      ["Direct Fund grants", directFund.grantsTotal.toFixed(2)],
       [],
-      ["Ledger"],
-      ["Date", "Type", "Reference", "Description", "Campaign", "Amount (USD)", "Status"],
-      ...ledger.map((row) => [
-        row.date,
-        row.type,
-        row.reference,
-        row.description,
-        row.campaign,
-        row.amount,
-        row.status,
+      ["Monthly impact"],
+      ...impactSeriesRows(series),
+      [],
+      ["Public ledger"],
+      ...publicLedgerRows(ledger),
+      [],
+      ["Public activity"],
+      ["Time", "Actor", "Action", "Detail", "Area"],
+      ...publicActivity.map((event) => [
+        event.at,
+        event.actor,
+        event.action,
+        event.detail,
+        event.entity,
       ]),
     ];
-    downloadFile(`warmconnect-demo-transparency-${date}.csv`, toCsv(rows));
-    success("Report downloaded", "The full published ledger has been exported as a CSV.");
+    downloadFile("warmconnect-transparency-report.csv", toCsv(rows));
+    success(
+      "Transparency report downloaded",
+      `${ledger.length} ledger entries, ${publicActivity.length} activity events and 6 months of impact figures exported as CSV.`,
+    );
   }
 
-  function downloadMonthly() {
-    const date = new Date().toISOString().slice(0, 10);
-    downloadFile(`warmconnect-demo-monthly-${date}.csv`, toCsv(seriesToRows(series)));
-    success("Monthly report downloaded", "Six months of demo figures exported as a CSV.");
+  function downloadLedger() {
+    downloadFile("warmconnect-public-ledger.csv", toCsv(publicLedgerRows(filteredLedger)));
+    success(
+      "Public ledger downloaded",
+      `${filteredLedger.length} ledger row${filteredLedger.length === 1 ? "" : "s"} exported as CSV.`,
+    );
   }
 
-  function downloadDistributions() {
-    const date = new Date().toISOString().slice(0, 10);
-    const rows: (string | number)[][] = [
-      ["Date", "Reference", "Campaign", "Location", "Items", "Quantity", "Proof reference", "Status"],
-      ...distributions.map((record) => [
-        record.date,
-        record.reference,
-        db.campaigns.find((campaign) => campaign.id === record.campaignId)?.title ?? "General relief",
-        record.location,
-        record.items.map((item) => item.name).join("; "),
-        record.items.reduce((sum, item) => sum + item.quantity, 0),
-        record.proofRef,
-        record.status,
+  function downloadActivity() {
+    downloadFile(
+      "warmconnect-public-activity.csv",
+      toCsv([
+        ["Time", "Actor", "Action", "Detail", "Area"],
+        ...publicActivity.map((event) => [
+          event.at,
+          event.actor,
+          event.action,
+          event.detail,
+          event.entity,
+        ]),
       ]),
-    ];
-    downloadFile(`warmconnect-demo-distributions-${date}.csv`, toCsv(rows));
-    success("Distribution report downloaded", "Published delivery records exported as a CSV.");
+    );
+    success(
+      "Activity log downloaded",
+      `${publicActivity.length} published activity event${publicActivity.length === 1 ? "" : "s"} exported as CSV.`,
+    );
   }
-
-  function changeTab(next: Tab) {
-    setTab(next);
-    setShowAll(false);
-  }
-
-  const visibleContributions = showAll ? contributions : contributions.slice(0, 7);
-  const visibleExpenditures = showAll ? expenditures : expenditures.slice(0, 7);
-  const visibleDistributions = showAll ? distributions : distributions.slice(0, 7);
-  const visibleAudit = showAll ? audit : audit.slice(0, 8);
-
-  const stats = [
-    { label: "Contributions recorded", value: formatCurrency(totals.contributions), icon: TrendingUp, tone: "text-ink" },
-    { label: "Published expenditure", value: formatCurrency(totals.expenditure), icon: ReceiptText, tone: "text-ink" },
-    { label: "Remaining relief funds", value: formatCurrency(totals.remaining), icon: ShieldCheck, tone: "text-ember-600" },
-    { label: "Items purchased", value: totals.itemsPurchased.toLocaleString("en-US"), icon: Package, tone: "text-ink" },
-    { label: "Items distributed", value: totals.itemsDistributed.toLocaleString("en-US"), icon: Leaf, tone: "text-pine-600" },
-    { label: "Requests fulfilled", value: String(totals.requestsFulfilled), icon: CheckCircle2, tone: "text-ink" },
-  ];
 
   return (
     <div className="pb-16">
-      <section className="border-b border-sand">
-        <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="eyebrow">Public transparency</p>
-              <DemoBadge label="All figures are sample data" />
+      <section className="border-b border-sand bg-white">
+        <div className="container-page py-12 sm:py-14">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow">Public transparency</p>
+            <DemoBadge label="Sample ledger data" />
+          </div>
+          <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] text-ink sm:text-[48px]">
+                Open books for every campaign and the Direct Fund.
+              </h1>
+              <p className="mt-4 text-[15px] leading-7 text-ink-600">
+                Follow money from donation or prepaid ad view to campaign pools, Direct Fund grants
+                and published campaign expenses. Every row below is generated from the records in
+                this browser — the same records the dashboards use.
+              </p>
+              <p className="mt-3 flex items-start gap-2 text-[11.5px] leading-5 text-ink-muted">
+                <ShieldCheck
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600"
+                  aria-hidden="true"
+                />
+                {verification.label}: {verification.description}
+              </p>
             </div>
-            <h1 className="mt-4 max-w-2xl text-[40px] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[52px]">
-              The book is open. Have a look.
-            </h1>
-            <p className="mt-4 max-w-xl text-[14.5px] leading-7 text-ink-600">
-              Contributions, purchases, deliveries and decisions are recorded in one plain-language
-              ledger. Use this page to follow the money, see what was bought and check what reached
-              the community.
-            </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-wrap gap-2.5">
               <Button
-                variant="primary"
-                onClick={downloadBudget}
+                type="button"
+                variant="accent"
+                size="lg"
+                onClick={downloadReport}
                 leadingIcon={<Download className="h-4 w-4" aria-hidden="true" />}
               >
                 Download full report (CSV)
               </Button>
-              <Button
+              <ButtonLink
+                to="/direct-fund"
                 variant="outline"
-                onClick={downloadMonthly}
-                leadingIcon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+                size="lg"
+                leadingIcon={<HandCoins className="h-4 w-4" aria-hidden="true" />}
               >
-                Monthly figures (CSV)
-              </Button>
+                About the Direct Fund
+              </ButtonLink>
             </div>
-            <p className="mt-4 flex items-start gap-1.5 text-[10.5px] leading-5 text-ink-muted">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Reports download from your browser's local demo records. No data is sent anywhere.
-            </p>
           </div>
 
-          <div id="verification-card" className="rounded-2xl border border-sand bg-white p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3 border-b border-sand pb-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-                Organizer verification
-              </p>
-              <Badge tone={verification.tone} dot>
-                {verification.label}
-              </Badge>
-            </div>
-            <div className="mt-4 flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#1F7A4D]">
-                <Globe2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[14px] font-semibold text-ink">{db.organization.name}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[10.5px] text-ink-muted">
-                  <MapPin className="h-3 w-3" aria-hidden="true" />
-                  {db.organization.location}
-                </p>
-              </div>
-            </div>
-            <p className="mt-3 text-[11.5px] leading-6 text-ink-600">{verification.description}</p>
-            <div className="mt-3 rounded-xl bg-cream/70 p-3">
-              <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">Audit note</p>
-              <p className="mt-1 text-[10.5px] leading-5 text-ink-600">{db.organization.auditNote}</p>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-sand pt-3">
-              <p className="text-[10px] text-ink-muted">
-                Status checked against the ledger at {formatDate(new Date().toISOString())}
-              </p>
-              <Link to="#verification" className="shrink-0 text-[10.5px] font-semibold text-ember-600 hover:underline">
-                What this means
-              </Link>
-            </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Total contributions"
+              value={formatCurrency(totals.totalContributions)}
+              detail={`${formatCurrency(totals.campaignGross)} campaigns · ${formatCurrency(totals.directGross)} Direct Fund`}
+              icon={Banknote}
+              accent="pine"
+            />
+            <StatCard
+              label="Ad funding to recipients (97%)"
+              value={formatCurrency(totals.recipientAdFunding)}
+              detail={`${totals.adViews.toLocaleString("en-US")} qualified views · ${formatCurrency(totals.adSpend)} prepaid spend`}
+              icon={Eye}
+              accent="ember"
+            />
+            <StatCard
+              label="Campaign private pools"
+              value={formatCurrency(totals.totalPoolBalance)}
+              detail="Across all campaigns, after published and internal expenses"
+              icon={Wallet}
+              accent="ice"
+            />
+            <StatCard
+              label="Direct Fund available"
+              value={formatCurrency(directFund.available)}
+              detail={`${formatCurrency(directFund.grantsTotal)} granted to vetted organizations`}
+              icon={HandCoins}
+              accent="sand"
+            />
           </div>
         </div>
       </section>
 
-      <div className="container-page -mt-px">
-        <div className="mt-8 rounded-xl2 border border-sand bg-cream/70 p-4">
-          <div className="flex items-start gap-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-            <div>
-              <p className="text-[11.5px] font-semibold text-ink">This is a demonstration ledger.</p>
-              <p className="mt-0.5 text-[11px] leading-5 text-ink-600">
-                WarmConnect Collective is a fictional organizer. Every contribution, expense,
-                distribution and status shown is generated sample data stored in your browser. The
-                figures are internally consistent so you can test the workflows — they are not real
-                charitable accounts.
-              </p>
-            </div>
-            <Link to="#verification" className="ml-auto hidden shrink-0 text-[10.5px] font-semibold text-pine-700 hover:underline sm:block">
-              Verification policy
-            </Link>
-          </div>
-        </div>
-
-        <section aria-label="Financial summary" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
+      <section className="container-page pt-12">
+        <SectionHeading
+          eyebrow="Money rules"
+          title="Every fee and split, stated up front."
+          description="Donations and ad views follow fixed rules. Platform revenue is reported separately from money that reaches campaigns and vetted organizations."
+        />
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              title: "Campaign gift",
+              split: "95% / 5%",
+              body: "95% goes straight into that campaign's private pool for its head organizer. 5% supports WarmConnect.",
+              icon: Sparkles,
+            },
+            {
+              title: "Direct Fund gift",
+              split: "85% / 15%",
+              body: "85% goes to the WarmConnect Direct Fund for grants to vetted organizations. 15% supports the platform.",
+              icon: HandCoins,
+            },
+            {
+              title: "Campaign ad view",
+              split: "97% / 3%",
+              body: "97% of each qualified view's prepaid cost is credited to that campaign's private pool. 3% supports WarmConnect.",
+              icon: Eye,
+            },
+            {
+              title: "Homepage Direct ad view",
+              split: "97% / 3%",
+              body: "97% of each qualified Direct Fund placement view is credited to the Direct Fund. 3% supports WarmConnect.",
+              icon: Globe2,
+            },
+          ].map((rule) => {
+            const Icon = rule.icon;
             return (
-              <div key={stat.label} className="rounded-xl2 border border-sand bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cream text-ink-muted">
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <Card key={rule.title} className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-pine-700">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <DemoBadge label="Demo" className="border-transparent bg-transparent px-0 text-[8px]" />
+                  <span className="font-mono text-[15px] font-semibold text-pine-700">
+                    {rule.split}
+                  </span>
                 </div>
-                <p className={`mt-3 text-[25px] font-semibold leading-none tracking-[-0.03em] ${stat.tone}`}>
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.07em] text-ink-muted">
-                  {stat.label}
-                </p>
-              </div>
+                <h3 className="mt-3 text-[14px] font-semibold text-ink">{rule.title}</h3>
+                <p className="mt-1.5 text-[12px] leading-5 text-ink-muted">{rule.body}</p>
+              </Card>
             );
           })}
-        </section>
-
-        <div className="mt-3 flex flex-col items-start justify-between gap-2 rounded-xl2 border border-sand bg-cream/50 px-4 py-2.5 text-[10.5px] text-ink-muted sm:flex-row sm:items-center">
-          <p>
-            Remaining funds = contributions recorded − published expenditure. Active campaigns:{" "}
-            <span className="font-semibold text-ink">{totals.activeCampaigns}</span> · Supporters:{" "}
-            <span className="font-semibold text-ink">{totals.donors}</span> · Pending requests:{" "}
-            <span className="font-semibold text-ink">{totals.pendingRequests}</span>
-          </p>
-          <button type="button" onClick={downloadBudget} className="inline-flex shrink-0 items-center gap-1 font-semibold text-pine-700 hover:underline">
-            <Download className="h-3 w-3" aria-hidden="true" />
-            Export ledger
-          </button>
         </div>
+      </section>
 
-        <section className="mt-10">
-          <SectionHeading
-            eyebrow="Monthly view"
-            title="Six months, side by side."
-            description="Contributions and published expenditure by month, based solely on the records in this demo workspace."
-            action={
-              <Button variant="ghost" size="sm" onClick={downloadMonthly} leadingIcon={<Download className="h-3.5 w-3.5" />}>
-                Download CSV
-              </Button>
-            }
-          />
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-            <Card className="p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[12.5px] font-semibold text-ink">Contributions vs. expenditure</p>
-                  <p className="text-[10px] text-ink-muted">USD · published demo records</p>
-                </div>
-                <div className="flex items-center gap-3 text-[9.5px] text-ink-muted">
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-pine-700" /> Contributions</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-ink/20" /> Expenditure</span>
-                </div>
-              </div>
-              <div className="mt-4 h-[250px] w-full" role="img" aria-label="Bar chart of monthly contributions and expenditure">
+      <section className="container-page pt-12">
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <Card>
+            <CardHeader
+              title="Monthly impact"
+              description="Last 6 months of contributions, recipient ad funding, published expenses and Direct Fund grants."
+              action={<Badge tone="info">USD</Badge>}
+            />
+            <CardBody className="pt-4">
+              <div
+                className="h-[250px] w-full"
+                role="img"
+                aria-label="Bar chart of monthly contributions, ad funding, published expenses and grants"
+              >
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={series} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barGap={2}>
+                  <BarChart data={monthlyChartData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEEEA" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#6B756F" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 9, fill: "#6B756F" }} axisLine={false} tickLine={false} tickFormatter={(value) => `$${Math.round(Number(value) / 1000)}k`} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 10, fill: "#6B756F" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 9, fill: "#6B756F" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
                     <Tooltip
-                      cursor={{ fill: "rgba(20,32,27,0.03)" }}
-                      contentStyle={{ borderRadius: 12, border: "1px solid #E4E6E2", fontSize: 11, boxShadow: "0 8px 24px rgba(20,32,27,0.08)" }}
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: "1px solid #E4E6E2",
+                        fontSize: 11,
+                        boxShadow: "0 8px 24px rgba(20,32,27,0.08)",
+                      }}
                       formatter={(value) => formatCurrency(Number(value))}
                     />
-                    <Bar dataKey="contributions" name="Contributions" fill="#14382B" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="expenditure" name="Expenditure" fill="#D4DAD6" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="Contributions" stackId="in" fill="#14382B" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Campaign ads (97%)" stackId="in" fill="#5C8A73" />
+                    <Bar dataKey="Direct ads (97%)" stackId="in" fill="#8AA8B8" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Expenses" fill="#C4712A" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Grants" fill="#E7AE77" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] text-ink-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#14382B]" aria-hidden="true" />
+                  Contributions
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#5C8A73]" aria-hidden="true" />
+                  Campaign ad funding (97%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#8AA8B8]" aria-hidden="true" />
+                  Direct ad funding (97%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#C4712A]" aria-hidden="true" />
+                  Published expenses
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#E7AE77]" aria-hidden="true" />
+                  Direct grants
+                </span>
+              </div>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-[11px]">
+                  <thead>
+                    <tr className="border-b border-sand text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+                      <th className="pb-2 pr-3">Month</th>
+                      <th className="pb-2 pr-3 text-right">Contributions</th>
+                      <th className="pb-2 pr-3 text-right">Campaign ads</th>
+                      <th className="pb-2 pr-3 text-right">Direct ads</th>
+                      <th className="pb-2 pr-3 text-right">Expenses</th>
+                      <th className="pb-2 pr-3 text-right">Grants</th>
+                      <th className="pb-2 text-right">Views</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {series.map((point) => (
+                      <tr key={point.key} className="border-b border-sand/60 last:border-0">
+                        <td className="py-2 pr-3 font-medium text-ink">{point.label}</td>
+                        <td className="py-2 pr-3 text-right text-ink">
+                          {formatCurrency(point.contributions)}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-pine-700">
+                          {formatCurrency(point.campaignAdFunding)}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-pine-700">
+                          {formatCurrency(point.directAdFunding)}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-ink">
+                          {formatCurrency(point.expenses)}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-ink">
+                          {formatCurrency(point.grants)}
+                        </td>
+                        <td className="py-2 text-right text-ink-muted">{point.views}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardBody>
+          </Card>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader
+                title="Published expenses by category"
+                description="Only expenses published by head organizers with a receipt reference appear here."
+              />
+              <CardBody className="pt-4">
+                {spendByCategory.length && totalExpensesPublished > 0 ? (
+                  <div className="grid gap-4 sm:grid-cols-[150px_1fr] sm:items-center">
+                    <div
+                      className="mx-auto h-[150px] w-[150px]"
+                      role="img"
+                      aria-label="Pie chart of published expenses by category"
+                    >
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={spendByCategory}
+                            dataKey="value"
+                            nameKey="name"
+                            innerRadius={38}
+                            outerRadius={66}
+                            paddingAngle={2}
+                          >
+                            {spendByCategory.map((entry, index) => (
+                              <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip
+                            contentStyle={{
+                              borderRadius: 12,
+                              border: "1px solid #E4E6E2",
+                              fontSize: 11,
+                            }}
+                            formatter={(value) => formatCurrency(Number(value))}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <ul className="space-y-2 text-[11.5px]">
+                      {spendByCategory.map((entry, index) => (
+                        <li key={entry.name} className="flex items-center justify-between gap-3">
+                          <span className="inline-flex items-center gap-2 text-ink-600">
+                            <span
+                              className="h-2.5 w-2.5 rounded-sm"
+                              style={{ background: pieColors[index % pieColors.length] }}
+                              aria-hidden="true"
+                            />
+                            {entry.name}
+                          </span>
+                          <span className="font-semibold text-ink">
+                            {formatCurrency(entry.value)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <EmptyState
+                    icon={ReceiptText}
+                    compact
+                    title="No published expenses yet"
+                    description="When a head organizer publishes a campaign expense with a receipt reference, it appears here."
+                  />
+                )}
+                <Link
+                  to="/campaigns"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-pine-700 hover:underline"
+                >
+                  See campaign pool balances
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              </CardBody>
             </Card>
 
-            <Card className="p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[12.5px] font-semibold text-ink">Where the money went</p>
-                  <p className="text-[10px] text-ink-muted">Published expenditure by category</p>
-                </div>
-                <DemoBadge label="Demo" />
-              </div>
-              <div className="mt-2 flex flex-col items-center gap-2 sm:flex-row lg:flex-col xl:flex-row">
-                <div className="h-[170px] w-full max-w-[200px]" role="img" aria-label="Donut chart of expenditure by category">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={spendByCategory} dataKey="value" nameKey="name" innerRadius={48} outerRadius={72} paddingAngle={2} stroke="none">
-                        {spendByCategory.map((entry, index) => (
-                          <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{ borderRadius: 12, border: "1px solid #E4E6E2", fontSize: 11 }}
-                        formatter={(value) => formatCurrency(Number(value))}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <ul className="w-full space-y-1.5">
-                  {spendByCategory.map((entry, index) => (
-                    <li key={entry.name} className="flex items-center justify-between gap-2 text-[10px]">
-                      <span className="flex min-w-0 items-center gap-1.5 text-ink-600">
-                        <span className="h-2 w-2 shrink-0 rounded-md" style={{ backgroundColor: pieColors[index % pieColors.length] }} />
-                        <span className="truncate">{entry.name}</span>
-                      </span>
-                      <span className="shrink-0 font-semibold text-ink">{formatCurrency(entry.value)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-3 border-t border-sand pt-2 text-[9.5px] leading-4 text-ink-muted">
-                Total published expenditure: <span className="font-semibold text-ink">{formatCurrency(totals.expenditure)}</span>
-              </div>
+            <Card>
+              <CardHeader
+                title="Platform revenue"
+                description="The 5% campaign fee, 15% Direct Fund fee and 3% ad share combined."
+                action={<Badge tone="neutral">{formatCurrency(platform.total)} total</Badge>}
+              />
+              <CardBody className="pt-4">
+                <dl className="space-y-2.5 text-[12px]">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Campaign donation fees (5%)</dt>
+                    <dd className="font-semibold text-ink">
+                      {formatCurrency(platform.campaignFees)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Direct Fund donation fees (15%)</dt>
+                    <dd className="font-semibold text-ink">{formatCurrency(platform.directFees)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Ad platform share (3%)</dt>
+                    <dd className="font-semibold text-ink">{formatCurrency(platform.adPlatform)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-pine-700/15 bg-pine-50 p-3">
+                    <dt className="font-semibold text-ink">Total platform revenue</dt>
+                    <dd className="font-semibold text-pine-700">{formatCurrency(platform.total)}</dd>
+                  </div>
+                </dl>
+              </CardBody>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Direct Fund ledger totals"
+                description="Donations at 85% and homepage ad funding at 97%, less grants."
+              />
+              <CardBody className="pt-4">
+                <dl className="grid grid-cols-2 gap-3 text-[11.5px]">
+                  <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Net donations (85%)</dt>
+                    <dd className="mt-1 font-semibold text-ink">
+                      {formatCurrency(directFund.netDonations)}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Ad funding (97%)</dt>
+                    <dd className="mt-1 font-semibold text-pine-700">
+                      {formatCurrency(directFund.adRevenue)}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Grants paid</dt>
+                    <dd className="mt-1 font-semibold text-ink">
+                      {formatCurrency(directFund.grantsTotal)}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-sand bg-cream/40 p-3">
+                    <dt className="text-ink-muted">Available</dt>
+                    <dd className="mt-1 font-semibold text-pine-700">
+                      {formatCurrency(directFund.available)}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-3 flex items-start gap-1.5 text-[10.5px] leading-5 text-ink-muted">
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-700"
+                    aria-hidden="true"
+                  />
+                  {directFund.views.toLocaleString("en-US")} qualified homepage view
+                  {directFund.views === 1 ? "" : "s"} have credited the Direct Fund in this demo.
+                </p>
+              </CardBody>
             </Card>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-10">
-          <SectionHeading
-            eyebrow="Campaign breakdown"
-            title="Follow each campaign to its essentials."
-            description="Raised amounts are calculated from completed monetary contributions. Spent amounts include only published expenditure records."
+      <section className="container-page pt-14">
+        <SectionHeading
+          eyebrow="Campaign transparency"
+          title="Where each campaign stands."
+          description="Gross campaign donations, 97% ad funding added to each private pool, published and internal expenses, and the balance left to spend."
+        />
+        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {campaignRows.map(({ campaign, stats }) => (
+            <Card key={campaign.id} className="flex flex-col p-5">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink">
+                  {campaign.title}
+                </h3>
+                <Badge tone={campaign.status === "active" ? "success" : "neutral"} dot>
+                  {campaign.status}
+                </Badge>
+              </div>
+              <p className="mt-1 text-[11px] text-ink-muted">
+                {campaign.organizationName} · {campaign.location}
+              </p>
+              <Progress
+                value={stats.progress}
+                className="mt-4"
+                size="sm"
+                label={`${campaign.title} progress`}
+              />
+              <div className="mt-2 flex items-center justify-between text-[10.5px] text-ink-muted">
+                <span>{stats.progress}% of {formatCurrency(campaign.targetAmount)} goal</span>
+                <span>Closes {formatDate(campaign.closesAt)}</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-2.5 border-t border-sand pt-4 text-[11.5px]">
+                <div>
+                  <dt className="text-ink-muted">Gross donations</dt>
+                  <dd className="mt-0.5 font-semibold text-ink">
+                    {formatCurrency(stats.grossRaised)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Ad funding (97%)</dt>
+                  <dd className="mt-0.5 font-semibold text-pine-700">
+                    {formatCurrency(stats.adRevenue)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Expenses recorded</dt>
+                  <dd className="mt-0.5 font-semibold text-ink">{formatCurrency(stats.spent)}</dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Private pool balance</dt>
+                  <dd className="mt-0.5 font-semibold text-pine-700">
+                    {formatCurrency(stats.poolBalance)}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <ButtonLink to={`/campaigns/${campaign.id}`} size="sm" variant="outline">
+                  View campaign
+                </ButtonLink>
+                <span className="text-[10px] text-ink-muted">
+                  {stats.views} qualified ad view{stats.views === 1 ? "" : "s"}
+                </span>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-page pt-14">
+        <Card>
+          <CardHeader
+            title="Public ledger & activity"
+            description="Every published contribution, ad funding batch, published campaign expense and Direct Fund grant, plus the audit trail of public actions."
             action={
-              <ButtonLink to="/campaigns" variant="outline" size="sm">
-                View campaigns
-              </ButtonLink>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={tab === "ledger" ? downloadLedger : downloadActivity}
+                  leadingIcon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+                >
+                  Download {tab === "ledger" ? "ledger" : "activity"} CSV
+                </Button>
+              </div>
             }
           />
-          <div className="mt-5 overflow-hidden rounded-xl2 border border-sand bg-white">
-            <div className="overflow-x-auto">
-              <table className="table-shell min-w-[760px]">
-                <thead>
-                  <tr>
-                    <th>Campaign</th>
-                    <th>Status</th>
-                    <th className="text-right">Raised</th>
-                    <th className="text-right">Published spend</th>
-                    <th className="text-right">Balance</th>
-                    <th>Progress</th>
-                    <th className="text-right">Items out</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {campaignRows.map(({ campaign, stats: campaignData }) => (
-                    <tr key={campaign.id}>
-                      <td>
-                        <Link to={`/campaigns/${campaign.id}`} className="group inline-flex items-center gap-1 font-semibold text-ink hover:text-ember-600">
-                          {campaign.title}
-                          <ArrowUpRight className="h-3 w-3 opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
-                        </Link>
-                        <p className="mt-0.5 text-[10px] text-ink-muted">{campaign.location}</p>
-                      </td>
-                      <td>
-                        <Badge tone={campaign.status === "active" ? "success" : "neutral"}>
-                          {campaign.status === "active" ? "Active" : campaign.status === "completed" ? "Closed" : "Paused"}
-                        </Badge>
-                      </td>
-                      <td className="text-right font-semibold text-ink">{formatCurrency(campaignData.raised)}</td>
-                      <td className="text-right text-ink-600">{formatCurrency(campaignData.spent)}</td>
-                      <td className="text-right font-semibold text-ember-600">{formatCurrency(campaignData.balance)}</td>
-                      <td>
-                        <div className="flex w-28 items-center gap-2">
-                          <Progress value={campaignData.progress} className="flex-1" />
-                          <span className="w-7 text-right text-[10px] font-semibold text-ink-muted">{campaignData.progress}%</span>
-                        </div>
-                      </td>
-                      <td className="text-right text-ink-600">{campaignData.itemsDistributed.toLocaleString("en-US")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sand bg-cream/40 px-4 py-2.5 text-[9.5px] text-ink-muted">
-              <span>{campaignRows.length} campaigns in the demo · figures update when organizers record spending.</span>
-              <span className="font-semibold text-ink">Tax receipts: not applicable in this demo</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Recorded history"
-              title="The public ledger."
-              description="A traceable trail of contributions, purchases, deliveries and organizer decisions. Donor contact details are never published."
-            />
-            <Button variant="outline" size="sm" onClick={downloadBudget} leadingIcon={<Download className="h-3.5 w-3.5" />}>
-              Export all
-            </Button>
-          </div>
-
-          <div className="mt-5 overflow-hidden rounded-xl2 border border-sand bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand px-3 pt-2 sm:px-4">
-              <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ledger categories">
-                {(Object.keys(tabLabels) as Tab[]).map((item) => (
-                  <button
-                    key={item}
-                    role="tab"
-                    aria-selected={tab === item}
-                    onClick={() => changeTab(item)}
-                    className={`rounded-t-lg px-3 py-2.5 text-[11.5px] font-semibold transition ${
-                      tab === item ? "border-b-2 border-pine-700 text-ink" : "border-b-2 border-transparent text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    {tabLabels[item]}
-                    <span className="ml-1.5 text-[9.5px] font-medium text-ink-muted">
-                      {item === "contributions"
-                        ? contributions.length
-                        : item === "expenditure"
-                          ? expenditures.length
-                          : item === "distributions"
-                            ? distributions.length
-                            : audit.length}
-                    </span>
-                  </button>
-                ))}
+          <CardBody className="pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-4">
+              <div className="flex gap-1.5" role="tablist" aria-label="Transparency views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "ledger"}
+                  onClick={() => setTab("ledger")}
+                  className={
+                    tab === "ledger"
+                      ? "inline-flex items-center gap-1.5 rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
+                  }
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  Public ledger ({ledger.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "activity"}
+                  onClick={() => setTab("activity")}
+                  className={
+                    tab === "activity"
+                      ? "inline-flex items-center gap-1.5 rounded-full bg-pine-700 px-3.5 py-1.5 text-[11.5px] font-semibold text-white"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-ink-600 transition hover:bg-cream"
+                  }
+                >
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                  Activity log ({publicActivity.length})
+                </button>
               </div>
-              <div className="flex items-center gap-2 pb-2">
-                <DemoBadge label="Demo records" />
-                {tab === "distributions" ? (
-                  <Button size="sm" variant="ghost" onClick={downloadDistributions} leadingIcon={<Download className="h-3 w-3" />}>
-                    CSV
-                  </Button>
+              {tab === "ledger" ? (
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter ledger by type">
+                  {ledgerTypeOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={ledgerType === option.value}
+                      onClick={() => {
+                        setLedgerType(option.value);
+                        setShowAllLedger(false);
+                      }}
+                      className={
+                        ledgerType === option.value
+                          ? "rounded-full bg-cream px-3 py-1 text-[10.5px] font-semibold text-pine-700"
+                          : "rounded-full px-3 py-1 text-[10.5px] font-semibold text-ink-muted transition hover:bg-cream/70 hover:text-ink"
+                      }
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {tab === "ledger" ? (
+              filteredLedger.length ? (
+                <>
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full min-w-[880px] text-left text-[11.5px]">
+                      <thead>
+                        <tr className="border-b border-sand text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+                          <th className="pb-2.5 pr-3">Date</th>
+                          <th className="pb-2.5 pr-3">Type</th>
+                          <th className="pb-2.5 pr-3">Reference</th>
+                          <th className="pb-2.5 pr-3">Description</th>
+                          <th className="pb-2.5 pr-3">Recipient</th>
+                          <th className="pb-2.5 pr-3">Status</th>
+                          <th className="pb-2.5 text-right">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleLedger.map((row) => (
+                          <tr
+                            key={`${row.reference}-${row.date}-${row.amount}`}
+                            className="border-b border-sand/70 last:border-0"
+                          >
+                            <td className="whitespace-nowrap py-2.5 pr-3 text-ink-muted">
+                              {formatDate(row.date)}
+                            </td>
+                            <td className="whitespace-nowrap py-2.5 pr-3">
+                              <Badge tone={ledgerTypeTones[row.type] ?? "neutral"}>
+                                {row.type}
+                              </Badge>
+                            </td>
+                            <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-[10.5px] text-ink-muted">
+                              {row.reference}
+                            </td>
+                            <td className="max-w-[340px] py-2.5 pr-3 text-ink-600">
+                              {row.description}
+                            </td>
+                            <td className="py-2.5 pr-3 font-medium text-ink">{row.recipient}</td>
+                            <td className="whitespace-nowrap py-2.5 pr-3 text-ink-muted">
+                              {row.status}
+                            </td>
+                            <td
+                              className={
+                                row.amount < 0
+                                  ? "whitespace-nowrap py-2.5 text-right font-semibold text-ember-600"
+                                  : "whitespace-nowrap py-2.5 text-right font-semibold text-pine-700"
+                              }
+                            >
+                              {row.amount < 0 ? "−" : "+"}
+                              {formatCurrency(Math.abs(row.amount))}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {filteredLedger.length > 12 ? (
+                    <div className="mt-4 text-center">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowAllLedger((value) => !value)}
+                      >
+                        {showAllLedger
+                          ? "Show fewer entries"
+                          : `Show all ${filteredLedger.length} entries`}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="mt-5">
+                  <EmptyState
+                    icon={FileText}
+                    compact
+                    title="No ledger entries for this filter"
+                    description="Try another entry type or reset the filter to see everything."
+                    action={
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setLedgerType("all")}
+                      >
+                        Show all entries
+                      </Button>
+                    }
+                  />
+                </div>
+              )
+            ) : publicActivity.length ? (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[760px] text-left text-[11.5px]">
+                  <thead>
+                    <tr className="border-b border-sand text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+                      <th className="pb-2.5 pr-3">When</th>
+                      <th className="pb-2.5 pr-3">Actor</th>
+                      <th className="pb-2.5 pr-3">Action</th>
+                      <th className="pb-2.5 pr-3">Detail</th>
+                      <th className="pb-2.5">Area</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {publicActivity.slice(0, 60).map((event) => (
+                      <tr key={event.id} className="border-b border-sand/70 last:border-0">
+                        <td className="whitespace-nowrap py-2.5 pr-3 text-ink-muted">
+                          {formatDateTime(event.at)}
+                        </td>
+                        <td className="whitespace-nowrap py-2.5 pr-3 font-medium text-ink">
+                          {event.actor}
+                        </td>
+                        <td className="whitespace-nowrap py-2.5 pr-3 font-semibold text-pine-700">
+                          {event.action}
+                        </td>
+                        <td className="max-w-[420px] py-2.5 pr-3 text-ink-600">{event.detail}</td>
+                        <td className="whitespace-nowrap py-2.5">
+                          <Badge tone="neutral">{event.entity}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {publicActivity.length > 60 ? (
+                  <p className="mt-3 text-[10.5px] text-ink-muted">
+                    Showing the 60 most recent public events. Download the CSV for the full log.
+                  </p>
                 ) : null}
               </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              {tab === "contributions" ? (
-                <table className="table-shell min-w-[740px]">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Reference</th>
-                      <th>Supporter</th>
-                      <th>Campaign</th>
-                      <th>Purpose</th>
-                      <th className="text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleContributions.map((donation) => (
-                      <tr key={donation.id}>
-                        <td className="whitespace-nowrap text-ink-muted">{formatDate(donation.createdAt)}</td>
-                        <td className="whitespace-nowrap font-mono text-[10px] text-ink-muted">{donation.reference}</td>
-                        <td className="font-medium text-ink">{maskName(donation.donorName)}</td>
-                        <td className="max-w-[210px] truncate text-ink-600">
-                          {db.campaigns.find((campaign) => campaign.id === donation.campaignId)?.title ?? "General fund"}
-                        </td>
-                        <td className="max-w-[220px] truncate text-ink-muted">{donation.purpose}</td>
-                        <td className="text-right font-semibold text-ink">{formatCurrency(donation.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-
-              {tab === "expenditure" ? (
-                <table className="table-shell min-w-[760px]">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Reference</th>
-                      <th>Vendor</th>
-                      <th>Category</th>
-                      <th>Campaign</th>
-                      <th>Description</th>
-                      <th className="text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleExpenditures.map((record) => (
-                      <tr key={record.id}>
-                        <td className="whitespace-nowrap text-ink-muted">{formatDate(record.date)}</td>
-                        <td className="whitespace-nowrap font-mono text-[10px] text-ink-muted">{record.reference}</td>
-                        <td className="font-medium text-ink">{record.vendor}</td>
-                        <td className="whitespace-nowrap">
-                          <Badge>{EXPENDITURE_CATEGORY_LABELS[record.category] ?? record.category}</Badge>
-                        </td>
-                        <td className="max-w-[180px] truncate text-ink-muted">
-                          {db.campaigns.find((campaign) => campaign.id === record.campaignId)?.title ?? "General fund"}
-                        </td>
-                        <td className="max-w-[240px] truncate text-ink-muted">
-                          {record.description}
-                          {record.itemQuantity ? ` · ${record.itemQuantity} items` : ""}
-                        </td>
-                        <td className="text-right font-semibold text-ink">{formatCurrency(record.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-
-              {tab === "distributions" ? (
-                <table className="table-shell min-w-[760px]">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Reference</th>
-                      <th>Items delivered</th>
-                      <th>Location</th>
-                      <th>Campaign</th>
-                      <th>Proof</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleDistributions.map((record) => (
-                      <tr key={record.id}>
-                        <td className="whitespace-nowrap text-ink-muted">{formatDate(record.date)}</td>
-                        <td className="whitespace-nowrap font-mono text-[10px] text-ink-muted">{record.reference}</td>
-                        <td className="max-w-[240px]">
-                          <p className="font-medium text-ink">
-                            {record.items.reduce((sum, item) => sum + item.quantity, 0)} items
-                          </p>
-                          <p className="truncate text-[10px] text-ink-muted">
-                            {record.items.map((item) => `${item.name} ×${item.quantity}`).join(", ")}
-                          </p>
-                        </td>
-                        <td className="text-ink-muted">{record.location}</td>
-                        <td className="max-w-[170px] truncate text-ink-muted">
-                          {db.campaigns.find((campaign) => campaign.id === record.campaignId)?.title ?? "General relief"}
-                        </td>
-                        <td className="font-mono text-[10px] text-ink-muted">{record.proofRef}</td>
-                        <td>
-                          <Badge tone={record.status === "verified" ? "success" : "amber"} dot>
-                            {record.status === "verified" ? "Verified" : "Recorded"}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-
-              {tab === "audit" ? (
-                <table className="table-shell min-w-[680px]">
-                  <thead>
-                    <tr>
-                      <th>When</th>
-                      <th>Actor</th>
-                      <th>Action</th>
-                      <th>Detail</th>
-                      <th>Area</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleAudit.map((event) => (
-                      <tr key={event.id}>
-                        <td className="whitespace-nowrap text-ink-muted">{formatDate(event.at)}</td>
-                        <td className="whitespace-nowrap font-medium text-ink">{event.actor}</td>
-                        <td className="whitespace-nowrap text-ink-600">{event.action}</td>
-                        <td className="max-w-[360px] text-[11.5px] text-ink-muted">{event.detail}</td>
-                        <td>
-                          <Badge className="capitalize">{event.entity}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-            </div>
-
-            {((tab === "contributions" && contributions.length === 0) ||
-              (tab === "expenditure" && expenditures.length === 0) ||
-              (tab === "distributions" && distributions.length === 0) ||
-              (tab === "audit" && audit.length === 0)) && (
-              <div className="p-6">
+            ) : (
+              <div className="mt-5">
                 <EmptyState
-                  icon={FileText}
-                  title="No published records yet"
-                  description="When organizers publish records for this category, they will appear here."
+                  icon={Activity}
+                  compact
+                  title="No public activity yet"
+                  description="Public actions such as approved expenses, grants and qualified ad views appear here."
                 />
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sand bg-cream/35 px-4 py-3">
-              <p className="text-[10px] text-ink-muted">
-                {showAll
-                  ? "Showing all published demo records."
-                  : "Showing the latest published records. Every row is sample data."}
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowAll((value) => !value)}
-                className="text-[11px] font-semibold text-pine-700 transition hover:text-pine-600"
-              >
-                {showAll ? "Show fewer" : "Show all"}
-              </button>
-            </div>
-          </div>
-        </section>
+            <p className="mt-4 flex items-start gap-1.5 text-[10.5px] leading-5 text-ink-muted">
+              <ShieldCheck
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600"
+                aria-hidden="true"
+              />
+              Only published campaign expenses appear in the public ledger. Private pool records
+              without a receipt reference stay visible to the campaign's head organizer only.
+            </p>
+          </CardBody>
+        </Card>
+      </section>
 
-        <section className="mt-10 grid gap-4 lg:grid-cols-2">
-          <Card className="p-5">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cream text-ink">
-                <Layers className="h-4 w-4" aria-hidden="true" />
-              </span>
+      {recentActivity.length ? (
+        <section className="container-page pt-10">
+          <Card className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-[13px] font-semibold text-ink">How the totals are calculated</h3>
-                <p className="mt-1 text-[11px] leading-5 text-ink-muted">
-                  Contributions include completed monetary donations only — not in-kind pledges.
-                  Expenditure includes published records; remaining funds are the difference. Items
-                  distributed counts published delivery lines, not purchases. There is no double
-                  counting between categories.
-                </p>
+                <p className="eyebrow">Latest published activity</p>
+                <h2 className="mt-1.5 text-[18px] font-semibold tracking-[-0.015em] text-ink">
+                  What just changed in the ledger.
+                </h2>
               </div>
+              <Layers className="h-5 w-5 text-pine-700" aria-hidden="true" />
             </div>
-          </Card>
-          <Card className="p-5">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cream text-ink">
-                <History className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-[13px] font-semibold text-ink">What gets published</h3>
-                <p className="mt-1 text-[11px] leading-5 text-ink-muted">
-                  Only records explicitly marked published appear here. Requests and volunteer
-                  applications remain private; their statuses are never exposed alongside a person's
-                  identity. Recorded changes are retained in the audit trail.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </section>
-
-        <section id="verification" className="mt-12 scroll-mt-28">
-          <SectionHeading
-            eyebrow="Verification & disclosure"
-            title="What the badges actually mean."
-            description="A verification badge should mean something. This legend distinguishes independently verified organizers from pending applications and demonstration data."
-          />
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {(Object.keys(VERIFICATION_META) as (keyof typeof VERIFICATION_META)[]).map((key) => {
-              const meta = VERIFICATION_META[key];
-              const current = key === db.organization.status;
-              return (
-                <div
-                  key={key}
-                  className={`rounded-xl2 border bg-white p-5 ${
-                    current ? "border-pine-600/40 ring-1 ring-pine-100" : "border-sand"
-                  }`}
+            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+              {recentActivity.map((event) => (
+                <li
+                  key={event.id}
+                  className="rounded-xl border border-sand bg-cream/40 px-3.5 py-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone={meta.tone} dot>
-                      {meta.label}
-                    </Badge>
-                    {current ? <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-ice-600">This workspace</span> : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[12px] font-semibold text-ink">{event.action}</p>
+                    <span className="text-[10px] text-ink-muted">{formatDateTime(event.at)}</span>
                   </div>
-                  <p className="mt-3 text-[11.5px] leading-6 text-ink-muted">{meta.description}</p>
-                  <div className="mt-3 flex items-center gap-1.5 border-t border-sand pt-2.5 text-[9.5px] text-ink-muted">
-                    {key === "verified" ? (
-                      <>
-                        <ShieldCheck className="h-3 w-3 text-pine-600" aria-hidden="true" />
-                        Requires independent document review
-                      </>
-                    ) : key === "pending" ? (
-                      <>
-                        <Info className="h-3 w-3 text-amber-600" aria-hidden="true" />
-                        Provisional — not a verified claim
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="h-3 w-3 text-ice-600" aria-hidden="true" />
-                        Sample data — no real organization
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-4 rounded-xl2 border border-sand bg-cream/50 p-5">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink ring-1 ring-sand">
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[12px] font-semibold text-ink">See the organizer's published records</p>
-                  <p className="mt-0.5 text-[10.5px] leading-5 text-ink-muted">
-                    The demo organizer role can publish expenditures, distributions and campaigns.
-                    Every published item flows directly into this ledger.
-                  </p>
-                </div>
-              </div>
-              <ButtonLink to="/login?next=%2Forganizer%2Ftransparency" variant="outline" size="sm" trailingIcon={<ExternalLink className="h-3.5 w-3.5" />}>
-                Open organizer view
-              </ButtonLink>
-            </div>
-          </div>
+                  <p className="mt-1 text-[11.5px] leading-5 text-ink-600">{event.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </section>
-      </div>
+      ) : null}
+
+      <section className="container-page pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-sand bg-cream/50 px-5 py-4">
+          <p className="flex items-center gap-2 text-[11.5px] leading-5 text-ink-600">
+            <BarChart3 className="h-4 w-4 shrink-0 text-pine-700" aria-hidden="true" />
+            All figures are generated from fictional sample records stored in your browser only.
+          </p>
+          <ButtonLink to="/organizers/apply" size="sm" variant="outline">
+            Apply to run a campaign
+          </ButtonLink>
+        </div>
+      </section>
     </div>
   );
 }

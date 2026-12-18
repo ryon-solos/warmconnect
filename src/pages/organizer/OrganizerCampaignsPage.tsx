@@ -1,35 +1,42 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
-  ArrowUpRight,
-  CalendarDays,
   CheckCircle2,
-  Edit3,
-  ExternalLink,
-  Megaphone,
+  Clock3,
+  Eye,
+  MapPin,
   Pause,
+  Pencil,
   Play,
   Plus,
-  Search,
-  ShieldCheck,
-  Target,
-  TrendingUp,
-  XCircle,
+  Sparkles,
+  Users,
 } from "lucide-react";
+import type { Campaign, CampaignCategory, CampaignStatus } from "../../types";
 import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import {
   CAMPAIGN_CATEGORY_LABELS,
   CAMPAIGN_STATUS_META,
 } from "../../lib/constants";
-import type { Campaign, CampaignCategory, CampaignStatus } from "../../types";
-import { campaignStats } from "../../lib/selectors";
-import { formatCurrency, formatDate } from "../../lib/utils";
+import { campaignPoolBalance } from "../../lib/economics";
 import {
-  Badge,
+  campaignStats,
+  organizerCampaigns,
+  organizerVolunteerApplications,
+} from "../../lib/selectors";
+import {
+  formatCurrency,
+  formatDate,
+  fromDateTimeLocal,
+  localInputDaysFromNow,
+  toDateTimeLocal,
+} from "../../lib/utils";
+import {
   Button,
   ButtonLink,
   Card,
+  CardBody,
   DemoBadge,
   EmptyState,
   FormSection,
@@ -41,7 +48,7 @@ import {
   StatCard,
   Textarea,
 } from "../../components/ui";
-import { CampaignArt } from "../../components/domain/CampaignArt";
+import { CampaignStatusBadge } from "../../components/domain/StatusBadges";
 
 interface CampaignForm {
   title: string;
@@ -52,67 +59,57 @@ interface CampaignForm {
   targetAmount: string;
   closesAt: string;
   status: CampaignStatus;
+  organizationName: string;
   essentials: string;
   story: string;
 }
 
-const blankForm = (): CampaignForm => ({
-  title: "",
-  tagline: "",
-  description: "",
-  location: "",
-  category: "mixed",
-  targetAmount: "5000",
-  closesAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 45).toISOString().slice(0, 10),
-  status: "active",
-  essentials: "",
-  story: "",
-});
+function blankForm(): CampaignForm {
+  return {
+    title: "",
+    tagline: "",
+    description: "",
+    location: "",
+    category: "mixed",
+    targetAmount: "2500",
+    closesAt: localInputDaysFromNow(45),
+    status: "active",
+    organizationName: "",
+    essentials: "Thermal blanket, Insulated winter coat",
+    story: "",
+  };
+}
 
 export function OrganizerCampaignsPage() {
-  const { db, createCampaign, updateCampaign, setCampaignStatus } = useStore();
-  const { success, error } = useToast();
-  const [searchParams] = useSearchParams();
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [statusFilter, setStatusFilter] = useState<"all" | CampaignStatus>("all");
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [editing, setEditing] = useState<Campaign | null>(null);
-  const [form, setForm] = useState<CampaignForm>(blankForm);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
-  const [closing, setClosing] = useState<Campaign | null>(null);
+  const { db, currentUser, createCampaign, updateCampaign, setCampaignStatus } = useStore();
+  const { success, error: toastError } = useToast();
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<CampaignForm>(() => blankForm());
+  const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    const nextQuery = searchParams.get("q");
-    if (nextQuery !== null) setQuery(nextQuery);
-  }, [searchParams]);
+  const campaigns = useMemo(() => organizerCampaigns(db, currentUser?.id), [db, currentUser?.id]);
+  const apps = useMemo(
+    () => organizerVolunteerApplications(db, currentUser?.id),
+    [db, currentUser?.id],
+  );
 
-  const campaigns = db.campaigns
-    .filter((campaign) => {
-      const haystack = [campaign.title, campaign.location, campaign.tagline, campaign.category]
-        .join(" ")
-        .toLowerCase();
-      return (
-        haystack.includes(query.trim().toLowerCase()) &&
-        (statusFilter === "all" || campaign.status === statusFilter)
-      );
-    })
-    .sort((a, b) => {
-      const rank = { active: 0, paused: 1, completed: 2 } as const;
-      return rank[a.status] - rank[b.status] || b.updatedAt.localeCompare(a.updatedAt);
-    });
-  const totalRaised = db.campaigns.reduce((sum, campaign) => sum + campaignStats(db, campaign).raised, 0);
-  const activeCount = db.campaigns.filter((campaign) => campaign.status === "active").length;
+  if (!currentUser) return null;
+
+  const active = campaigns.filter((campaign) => campaign.status === "active");
+  const totalPool = campaigns.reduce((sum, campaign) => sum + campaignPoolBalance(db, campaign.id), 0);
+  const totalTarget = campaigns.reduce((sum, campaign) => sum + campaign.targetAmount, 0);
+  const pendingApps = apps.filter((app) => app.status === "pending").length;
 
   function openCreate() {
-    setEditing(null);
+    setEditingId(null);
     setForm(blankForm());
-    setErrors({});
-    setEditorOpen(true);
+    setFormError("");
+    setOpen(true);
   }
 
   function openEdit(campaign: Campaign) {
-    setEditing(campaign);
+    setEditingId(campaign.id);
     setForm({
       title: campaign.title,
       tagline: campaign.tagline,
@@ -120,298 +117,423 @@ export function OrganizerCampaignsPage() {
       location: campaign.location,
       category: campaign.category,
       targetAmount: String(campaign.targetAmount),
-      closesAt: campaign.closesAt.slice(0, 10),
+      closesAt: toDateTimeLocal(campaign.closesAt),
       status: campaign.status,
+      organizationName: campaign.organizationName,
       essentials: campaign.essentials.join(", "),
       story: campaign.story.join("\n"),
     });
-    setErrors({});
-    setEditorOpen(true);
+    setFormError("");
+    setOpen(true);
   }
 
-  function setField<K extends keyof CampaignForm>(key: K, value: CampaignForm[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
-    setErrors((current) => ({ ...current, [key]: "" }));
+  function closeModal() {
+    setOpen(false);
+    setEditingId(null);
+    setFormError("");
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next: Record<string, string> = {};
-    if (form.title.trim().length < 4) next.title = "Add a campaign title.";
-    if (!form.location.trim()) next.location = "Add a delivery location.";
-    if (!form.description.trim()) next.description = "Describe the campaign.";
-    if (!Number.isFinite(Number(form.targetAmount)) || Number(form.targetAmount) < 100) next.targetAmount = "Set a target of at least $100.";
-    if (!form.closesAt) next.closesAt = "Choose a closing date.";
-    const essentials = form.essentials.split(",").map((item) => item.trim()).filter(Boolean);
-    if (essentials.length === 0) next.essentials = "List at least one essential item, separated by commas.";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    setSaving(true);
-    window.setTimeout(() => {
-      const input = {
-        title: form.title,
-        tagline: form.tagline,
-        description: form.description,
-        location: form.location,
-        category: form.category,
-        essentials,
-        targetAmount: Number(form.targetAmount),
-        closesAt: new Date(form.closesAt + "T23:59:59").toISOString(),
-        status: form.status,
-        story: parseStory(form.story),
-      };
-      const result = editing ? updateCampaign(editing.id, input) : createCampaign(input);
-      setSaving(false);
-      if (!result.ok) {
-        error("Couldn't save campaign", result.error);
-        return;
-      }
-      success(editing ? "Campaign updated" : "Campaign created", editing ? "Your changes are live in the demo workspace." : "The campaign is now visible to demo supporters.");
-      setEditorOpen(false);
-    }, 350);
-  }
-
-  function parseStory(text: string): string[] {
-    return text
-      .split(/\n+/)
-      .map((paragraph) => paragraph.trim())
+    setFormError("");
+    const target = Number(form.targetAmount);
+    const closesAt = fromDateTimeLocal(form.closesAt);
+    if (!closesAt) {
+      setFormError("Choose a valid closing date and time for the campaign.");
+      return;
+    }
+    if (!Number.isFinite(target)) {
+      setFormError("Enter a numeric funding target.");
+      return;
+    }
+    const essentials = form.essentials
+      .split(/[,\n]/)
+      .map((item) => item.trim())
       .filter(Boolean);
+    const story = form.story
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const input = {
+      title: form.title,
+      tagline: form.tagline,
+      description: form.description,
+      location: form.location,
+      category: form.category,
+      targetAmount: target,
+      closesAt,
+      status: form.status,
+      organizationName: form.organizationName,
+      essentials,
+      story,
+    };
+    const result = editingId
+      ? updateCampaign(editingId, input)
+      : createCampaign(input);
+    if (!result.ok) {
+      setFormError(result.error);
+      toastError("Couldn't save campaign", result.error);
+      return;
+    }
+    success(
+      editingId ? "Campaign updated" : "Campaign created",
+      editingId
+        ? "Your campaign details are live on the public campaign page."
+        : `“${result.data.title}” is now published and accepting support.`,
+    );
+    closeModal();
   }
 
   function changeStatus(campaign: Campaign, status: CampaignStatus) {
     const result = setCampaignStatus(campaign.id, status);
-    if (result.ok) {
-      success(
-        status === "completed" ? "Campaign closed" : "Campaign " + status,
-        campaign.title + " is now marked " + status + ".",
-      );
-    } else {
-      error("Couldn't change status", result.error);
+    if (!result.ok) {
+      toastError("Couldn't update status", result.error);
+      return;
     }
-  }
-
-  function confirmClose() {
-    if (!closing) return;
-    const result = setCampaignStatus(closing.id, "completed");
-    if (result.ok) {
-      success("Campaign closed", closing.title + " has been moved to completed. Existing records remain in the ledger.");
-      setClosing(null);
-    } else {
-      error("Couldn't close campaign", result.error);
-    }
+    success("Campaign status updated", `${campaign.title} is now ${CAMPAIGN_STATUS_META[status].label.toLowerCase()}.`);
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Campaigns"
-        title="Campaign operations"
-        description="Create, edit and close relief campaigns. Targets and progress are always calculated from recorded contributions."
-        action={<Button variant="accent" onClick={openCreate} leadingIcon={<Plus className="h-4 w-4" />}>New campaign</Button>}
+        title="Your campaigns"
+        description="Create campaigns, keep their details current, pause or complete them, and open each campaign's workspace for updates and its private pool."
+        action={
+          <Button
+            type="button"
+            variant="accent"
+            onClick={openCreate}
+            leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+          >
+            New campaign
+          </Button>
+        }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <DemoBadge label="Demo campaign controls" />
-        <ButtonLink to="/campaigns" variant="ghost" size="sm" trailingIcon={<ExternalLink className="h-3.5 w-3.5" />}>
-          View public campaigns
-        </ButtonLink>
+        <DemoBadge label="Organizer campaigns" />
+        <p className="text-[10.5px] text-ink-muted">
+          Only you, as head organizer, can edit these campaigns.
+        </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="All campaigns" value={db.campaigns.length} detail={db.campaigns.filter((campaign) => campaign.published).length + " published"} icon={Megaphone} accent="sand" />
-        <StatCard label="Active" value={activeCount} detail={db.campaigns.filter((campaign) => campaign.status === "paused").length + " paused"} icon={Play} accent="pine" />
-        <StatCard label="Raised across campaigns" value={formatCurrency(totalRaised)} detail="Completed demo contributions" icon={TrendingUp} accent="ember" />
-        <StatCard label="Total target" value={formatCurrency(db.campaigns.reduce((sum, campaign) => sum + campaign.targetAmount, 0))} detail="Across all campaigns" icon={Target} accent="ice" />
-      </div>
-
-      <Card className="p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search campaigns, locations or categories"
-              aria-label="Search campaigns"
-              className="h-11 w-full rounded-xl border border-sand bg-white pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-pine-600 focus:ring-2 focus:ring-pine-700/10"
-            />
-          </div>
-          <div className="sm:w-52">
-            <Select label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | CampaignStatus)}>
-              <option value="all">All statuses</option>
-              {(Object.keys(CAMPAIGN_STATUS_META) as CampaignStatus[]).map((status) => (
-                <option key={status} value={status}>{CAMPAIGN_STATUS_META[status].label}</option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <p className="mt-2 text-[10px] text-ink-muted">Showing {campaigns.length} of {db.campaigns.length} campaigns</p>
-      </Card>
-
-      {campaigns.length === 0 ? (
-        <EmptyState
-          icon={Megaphone}
-          title="No campaigns match"
-          description="Adjust the filters or start a new relief campaign."
-          action={<Button onClick={openCreate}>Create campaign</Button>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Active campaigns"
+          value={`${active.length}/${campaigns.length}`}
+          detail="Paused or completed campaigns stop new gifts"
+          icon={Sparkles}
+          accent="pine"
         />
-      ) : (
-        <div className="space-y-3">
+        <StatCard
+          label="Combined target"
+          value={formatCurrency(totalTarget)}
+          detail="Across all your campaigns"
+          icon={CheckCircle2}
+          accent="sand"
+        />
+        <StatCard
+          label="Private pools total"
+          value={formatCurrency(totalPool)}
+          detail="Each campaign keeps its own separate pool"
+          icon={CheckCircle2}
+          accent="ice"
+        />
+        <StatCard
+          label="Pending volunteers"
+          value={pendingApps}
+          detail="Applications awaiting your review"
+          icon={Users}
+          accent="ember"
+        />
+      </div>
+
+      {campaigns.length ? (
+        <div className="grid gap-5 lg:grid-cols-2">
           {campaigns.map((campaign) => {
             const stats = campaignStats(db, campaign);
+            const campaignApps = apps.filter((app) => app.campaignId === campaign.id);
             return (
-              <Card key={campaign.id} className="overflow-hidden">
-                <div className="flex flex-col sm:flex-row">
-                  <div className="h-36 w-full shrink-0 sm:h-auto sm:w-52">
-                    <CampaignArt campaign={campaign} />
-                  </div>
-                  <div className="flex-1 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge tone={CAMPAIGN_STATUS_META[campaign.status].tone}>{CAMPAIGN_STATUS_META[campaign.status].label}</Badge>
-                          <Badge>{CAMPAIGN_CATEGORY_LABELS[campaign.category]}</Badge>
-                          {!campaign.published ? <Badge tone="amber">Unpublished</Badge> : null}
-                        </div>
-                        <Link to={"/campaigns/" + campaign.id} className="mt-1.5 inline-flex items-start gap-1 text-[15px] font-semibold leading-6 text-ink hover:text-ember-600">
-                          {campaign.title}
-                          <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </Link>
-                        <p className="text-[10.5px] text-ink-muted">{campaign.location} · closes {formatDate(campaign.closesAt)}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => openEdit(campaign)} leadingIcon={<Edit3 className="h-3 w-3" />}>Edit</Button>
-                        {campaign.status === "active" ? (
-                          <Button size="sm" variant="ghost" onClick={() => changeStatus(campaign, "paused")} leadingIcon={<Pause className="h-3 w-3" />}>Pause</Button>
-                        ) : campaign.status === "paused" ? (
-                          <Button size="sm" variant="ghost" onClick={() => changeStatus(campaign, "active")} leadingIcon={<Play className="h-3 w-3" />}>Resume</Button>
-                        ) : null}
-                        {campaign.status !== "completed" ? (
-                          <Button size="sm" variant="ghost" onClick={() => setClosing(campaign)} leadingIcon={<XCircle className="h-3 w-3" />}>Close</Button>
-                        ) : null}
-                      </div>
+              <Card key={campaign.id} className="flex flex-col p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink">
+                        {campaign.title}
+                      </h2>
+                      <CampaignStatusBadge status={campaign.status} />
                     </div>
+                    <p className="mt-1 text-[12px] leading-5 text-ink-muted">{campaign.tagline}</p>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3 w-3" aria-hidden="true" />
+                        {campaign.location}
+                      </span>
+                      <span>·</span>
+                      <span>{CAMPAIGN_CATEGORY_LABELS[campaign.category]}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock3 className="h-3 w-3" aria-hidden="true" />
+                        Closes {formatDate(campaign.closesAt)}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[12px] font-semibold text-pine-700">{stats.progress}%</p>
+                    <p className="text-[10px] text-ink-muted">of {formatCurrency(campaign.targetAmount)}</p>
+                  </div>
+                </div>
 
-                    <div className="mt-3 grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
-                      <div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="font-semibold text-ink">{formatCurrency(stats.raised)} raised</span>
-                          <span className="text-ink-muted">{stats.progress}%</span>
-                        </div>
-                        <Progress value={stats.progress} className="mt-1.5" />
-                        <p className="mt-1 text-[9px] text-ink-muted">Target {formatCurrency(campaign.targetAmount)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[9px] uppercase tracking-wide text-ink-muted">Supporters</p>
-                        <p className="mt-0.5 text-[13px] font-semibold text-ink">{stats.supporterCount}</p>
-                        <p className="text-[9px] text-ink-muted">{stats.donorCount} unique donors</p>
-                      </div>
-                      <div>
-                        <p className="text-[9px] uppercase tracking-wide text-ink-muted">Published spend</p>
-                        <p className="mt-0.5 text-[13px] font-semibold text-ink">{formatCurrency(stats.spent)}</p>
-                        <p className="text-[9px] text-ink-muted">Balance {formatCurrency(stats.balance)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[9px] uppercase tracking-wide text-ink-muted">Items delivered</p>
-                        <p className="mt-0.5 text-[13px] font-semibold text-ink">{stats.itemsDistributed.toLocaleString("en-US")}</p>
-                        <p className="text-[9px] text-ink-muted">{stats.daysLeft > 0 ? stats.daysLeft + " days left" : "Closing date passed"}</p>
-                      </div>
-                    </div>
+                <Progress
+                  value={stats.progress}
+                  className="mt-4"
+                  label={`${campaign.title} funding progress`}
+                />
+
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-[11px] sm:grid-cols-4">
+                  <div className="rounded-lg bg-cream/50 px-3 py-2">
+                    <dt className="text-ink-muted">Gross raised</dt>
+                    <dd className="mt-0.5 font-semibold text-ink">{formatCurrency(stats.grossRaised)}</dd>
                   </div>
+                  <div className="rounded-lg bg-cream/50 px-3 py-2">
+                    <dt className="text-ink-muted">Private pool</dt>
+                    <dd className="mt-0.5 font-semibold text-pine-700">{formatCurrency(stats.poolBalance)}</dd>
+                  </div>
+                  <div className="rounded-lg bg-cream/50 px-3 py-2">
+                    <dt className="text-ink-muted">Ad views</dt>
+                    <dd className="mt-0.5 flex items-center gap-1 font-semibold text-ink">
+                      <Eye className="h-3 w-3 text-ink-muted" aria-hidden="true" />
+                      {stats.views}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg bg-cream/50 px-3 py-2">
+                    <dt className="text-ink-muted">Volunteers</dt>
+                    <dd className="mt-0.5 font-semibold text-ink">
+                      {stats.pendingVolunteerApplications} pending / {campaignApps.length}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <ButtonLink to={`/organizer/campaigns/${campaign.id}`} size="sm">
+                    Open workspace
+                  </ButtonLink>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openEdit(campaign)}
+                    leadingIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Edit
+                  </Button>
+                  {campaign.status === "active" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => changeStatus(campaign, "paused")}
+                      leadingIcon={<Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                    >
+                      Pause
+                    </Button>
+                  ) : null}
+                  {campaign.status === "paused" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => changeStatus(campaign, "active")}
+                      leadingIcon={<Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                    >
+                      Resume
+                    </Button>
+                  ) : null}
+                  {campaign.status !== "completed" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => changeStatus(campaign, "completed")}
+                      leadingIcon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    >
+                      Mark completed
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => changeStatus(campaign, "active")}
+                      leadingIcon={<Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                    >
+                      Reopen
+                    </Button>
+                  )}
+                  <Link
+                    to={`/campaigns/${campaign.id}`}
+                    className="inline-flex h-9 items-center px-2 text-[12px] font-semibold text-pine-700 hover:text-pine-600"
+                  >
+                    View public page
+                  </Link>
                 </div>
               </Card>
             );
           })}
         </div>
+      ) : (
+        <Card>
+          <CardBody>
+            <EmptyState
+              icon={Sparkles}
+              title="No campaigns yet"
+              description="Create your first campaign with a funding target, closing date and essentials list. It will appear publicly right away."
+              action={
+                <Button type="button" onClick={openCreate} leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
+                  Create a campaign
+                </Button>
+              }
+            />
+          </CardBody>
+        </Card>
       )}
 
       <Modal
-        open={editorOpen}
-        onClose={() => setEditorOpen(false)}
-        title={editing ? "Edit campaign" : "Create a campaign"}
-        description={editing ? "Changes are visible on the public campaign page immediately." : "Start with a clear need, target and delivery plan. It will be published immediately in this demo."}
+        open={open}
+        onClose={closeModal}
+        title={editingId ? "Edit campaign" : "Create a campaign"}
+        description={
+          editingId
+            ? "Update the public story, goal, closing date or status for this campaign."
+            : "Your campaign goes live on the public site immediately and accepts contributions and volunteer applications while active."
+        }
         size="lg"
         footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setEditorOpen(false)}>Cancel</Button>
-            <Button size="sm" variant="accent" type="submit" form="campaign-form" loading={saving}>
-              {editing ? "Save changes" : "Create campaign"}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={closeModal}>
+              Cancel
+            </Button>
+            <Button type="submit" form="campaign-form" variant="accent">
+              {editingId ? "Save changes" : "Publish campaign"}
             </Button>
           </div>
         }
       >
-        <form id="campaign-form" onSubmit={submit} noValidate className="space-y-5">
-          <FormSection title="The need">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Campaign title" required value={form.title} onChange={(event) => setField("title", event.target.value)} error={errors.title} placeholder="e.g. Northside Winter Bedding" />
-              <Input label="Location" required value={form.location} onChange={(event) => setField("location", event.target.value)} error={errors.location} placeholder="e.g. Northside, Minneapolis, MN" />
-            </div>
-            <Input label="Short tagline" optional value={form.tagline} onChange={(event) => setField("tagline", event.target.value)} placeholder="A clear sentence shown under the campaign title" maxLength={140} />
-            <Textarea label="Campaign description" required value={form.description} onChange={(event) => setField("description", event.target.value)} error={errors.description} placeholder="What will this campaign fund, and who will it reach?" maxLength={600} />
-          </FormSection>
-
-          <FormSection title="Target and timing">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Select label="Category" value={form.category} onChange={(event) => setField("category", event.target.value as CampaignCategory)}>
-                {(Object.keys(CAMPAIGN_CATEGORY_LABELS) as CampaignCategory[]).map((category) => (
-                  <option key={category} value={category}>{CAMPAIGN_CATEGORY_LABELS[category]}</option>
-                ))}
-              </Select>
-              <Select label="Status" value={form.status} onChange={(event) => setField("status", event.target.value as CampaignStatus)}>
-                {(Object.keys(CAMPAIGN_STATUS_META) as CampaignStatus[]).map((status) => (
-                  <option key={status} value={status}>{CAMPAIGN_STATUS_META[status].label}</option>
-                ))}
-              </Select>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Funding target (USD)" type="number" min="100" step="50" required value={form.targetAmount} onChange={(event) => setField("targetAmount", event.target.value)} error={errors.targetAmount} />
-              <Input label="Closes on" type="date" required value={form.closesAt} onChange={(event) => setField("closesAt", event.target.value)} error={errors.closesAt} hint="Choose a realistic collection window." />
-            </div>
-            <Input label="Essential items" required value={form.essentials} onChange={(event) => setField("essentials", event.target.value)} error={errors.essentials} placeholder="Thermal blanket, Sleeping bag, Wool socks" hint="Separate items with commas." />
-          </FormSection>
-
-          <FormSection title="The story" description="One or more short paragraphs for the public campaign page. Each line break creates a new paragraph.">
-            <Textarea label="Campaign story" optional value={form.story} onChange={(event) => setField("story", event.target.value)} placeholder="Why this campaign matters, how items will be purchased and how they will reach people." className="min-h-[120px]" maxLength={1400} />
-          </FormSection>
-
-          <div className="rounded-xl border border-ice-100 bg-ice-50/40 p-3">
-            <p className="flex items-start gap-1.5 text-[10px] leading-4 text-ink-muted">
-              <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-              New campaigns publish immediately. Closing a campaign keeps its contribution and spending history in the ledger.
+        <form id="campaign-form" onSubmit={submit} className="space-y-5" noValidate>
+          {formError ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A]"
+            >
+              {formError}
             </p>
-          </div>
-        </form>
-      </Modal>
+          ) : null}
+          <FormSection title="Campaign basics" description="What supporters see first on the campaign card and detail page.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Campaign title"
+                required
+                value={form.title}
+                onChange={(event) => setForm({ ...form, title: event.target.value })}
+                placeholder="e.g. Northside Winter Coat Drive"
+                error={!form.title.trim() && formError ? "Add a campaign title." : undefined}
+              />
+              <Input
+                label="Organization name"
+                optional
+                value={form.organizationName}
+                onChange={(event) => setForm({ ...form, organizationName: event.target.value })}
+                placeholder="Shown as the campaign lead"
+              />
+            </div>
+            <Input
+              label="Tagline"
+              optional
+              value={form.tagline}
+              onChange={(event) => setForm({ ...form, tagline: event.target.value })}
+              placeholder="One line on what this campaign will do"
+            />
+            <Textarea
+              label="Description"
+              optional
+              value={form.description}
+              onChange={(event) => setForm({ ...form, description: event.target.value })}
+              placeholder="Describe the local need and how the campaign will respond."
+              rows={3}
+            />
+          </FormSection>
 
-      <Modal
-        open={Boolean(closing)}
-        onClose={() => setClosing(null)}
-        title="Close this campaign?"
-        description="The campaign will stop accepting new demo contributions."
-        size="sm"
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setClosing(null)}>Keep open</Button>
-            <Button variant="danger" size="sm" onClick={confirmClose} leadingIcon={<XCircle className="h-3.5 w-3.5" />}>Close campaign</Button>
-          </div>
-        }
-      >
-        <div className="space-y-3 text-[12.5px] leading-6 text-ink-muted">
-          <p>
-            <span className="font-semibold text-ink">{closing?.title}</span> will be marked as completed.
-            Contributions already recorded remain untouched and the public campaign page will show the
-            final total.
-          </p>
-          <p className="flex items-center gap-1.5 rounded-xl bg-cream/60 p-3 text-[10.5px]">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
-            Spending and distribution records stay available for audit.
-          </p>
-          <p className="flex items-center gap-1.5 text-[10px]">
-            <CalendarDays className="h-3 w-3" aria-hidden="true" /> Closing date was {closing ? formatDate(closing.closesAt) : "not set"}.
-          </p>
-        </div>
+          <FormSection title="Goal, location and timing">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Location"
+                required
+                value={form.location}
+                onChange={(event) => setForm({ ...form, location: event.target.value })}
+                placeholder="Neighbourhood, city"
+              />
+              <Input
+                label="Funding target (USD)"
+                type="number"
+                min={100}
+                step={50}
+                required
+                value={form.targetAmount}
+                onChange={(event) => setForm({ ...form, targetAmount: event.target.value })}
+              />
+              <Select
+                label="Category"
+                value={form.category}
+                onChange={(event) =>
+                  setForm({ ...form, category: event.target.value as CampaignCategory })
+                }
+              >
+                {Object.entries(CAMPAIGN_CATEGORY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                label="Status"
+                value={form.status}
+                onChange={(event) => setForm({ ...form, status: event.target.value as CampaignStatus })}
+              >
+                {(Object.keys(CAMPAIGN_STATUS_META) as CampaignStatus[]).map((value) => (
+                  <option key={value} value={value}>
+                    {CAMPAIGN_STATUS_META[value].label}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                label="Closes at"
+                type="datetime-local"
+                required
+                value={form.closesAt}
+                onChange={(event) => setForm({ ...form, closesAt: event.target.value })}
+              />
+            </div>
+          </FormSection>
+
+          <FormSection title="Essentials and story">
+            <Input
+              label="Essentials"
+              required
+              value={form.essentials}
+              onChange={(event) => setForm({ ...form, essentials: event.target.value })}
+              hint="Separate each item with a comma, e.g. Thermal blanket, Insulated gloves, Wool socks."
+            />
+            <Textarea
+              label="Story paragraphs"
+              optional
+              value={form.story}
+              onChange={(event) => setForm({ ...form, story: event.target.value })}
+              hint="One paragraph per line. Shown on the public campaign page."
+              rows={4}
+            />
+          </FormSection>
+        </form>
       </Modal>
     </div>
   );

@@ -22,6 +22,8 @@ const widths = {
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md" }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = useId();
   const descriptionId = useId();
 
@@ -32,7 +34,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     const previousFocus = document.activeElement as HTMLElement | null;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
       if (event.key !== "Tab") return;
       const focusable = panelRef.current?.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
@@ -62,7 +64,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       document.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

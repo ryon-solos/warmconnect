@@ -1,71 +1,75 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
-  Banknote,
+  BarChart3,
   Check,
-  ClipboardList,
-  Flame,
-  Footprints,
-  Gift,
+  ClipboardCheck,
+  Eye,
   HandHeart,
+  HeartHandshake,
   Layers,
   Megaphone,
-  PackageCheck,
-  ReceiptText,
   ShieldCheck,
-  Shirt,
-  Users,
+  Sparkles,
+  Wallet,
 } from "lucide-react";
-import type { AssistanceCategory } from "../types";
 import { useStore } from "../context/StoreContext";
-import { ASSISTANCE_CATEGORIES } from "../lib/constants";
-import { computeTotals } from "../lib/selectors";
+import { findServeableAd } from "../lib/economics";
+import {
+  computeTotals,
+  latestActivity,
+  platformRevenue,
+  publicLedger,
+} from "../lib/selectors";
 import { formatCurrency } from "../lib/utils";
-import { Button, ButtonLink, DemoBadge, Modal, SectionHeading } from "../components/ui";
-import { AdSlot } from "../components/domain/AdSlot";
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  DemoBadge,
+  SectionHeading,
+} from "../components/ui";
 import { CampaignCard } from "../components/domain/CampaignCard";
+import { WatchAdButton } from "../components/domain/WatchAdModal";
 import { HeroIllustration } from "../components/illustrations/HeroIllustration";
+import { DemoAdArt } from "../components/illustrations/DemoAdArt";
 
-const needsIcons: Record<AssistanceCategory, typeof Layers> = {
-  blankets: Layers,
-  warm_clothing: Shirt,
-  winter_footwear: Footprints,
-  heating: Flame,
-  emergency_kits: Gift,
-  other: HandHeart,
-};
-
-const steps = [
+const flowSteps = [
   {
-    title: "Ask for what you actually need",
-    body: "Tell us who it's for, where you are and how urgent it is. It takes a couple of minutes, and nobody else sees your details.",
+    title: "Donors back one specific campaign",
+    body: "Choose a campaign and see its goal, story and spending. 95% of every contribution goes into that campaign's private pool; 5% supports the platform.",
   },
   {
-    title: "Someone nearby picks it up",
-    body: "An organizer reads it, checks what's in stock or what's been donated, and matches it with a volunteer who can get it to you.",
+    title: "Organizers run the response locally",
+    body: "Each campaign has a head organizer who spends its private pool, posts updates and reviews volunteer applications for that campaign only.",
   },
   {
-    title: "You can follow along",
-    body: "Keep your request number. You'll see it move from “received” to “delivered” — no need to chase anyone by phone.",
+    title: "Advertisers pre-fund sponsor pools",
+    body: "Advertisers top up a prepaid wallet, fund a pool against a campaign or the Direct Fund, and set a cost per qualified view.",
   },
   {
-    title: "It's all written down",
-    body: "Money in, stuff bought, things handed over. It's on the public ledger, in plain language, so you don't have to take our word for it.",
+    title: "Watch an ad — see exactly where it went",
+    body: "Every qualified view shows its cost and split on screen: 97% to the campaign or Direct Fund, 3% to WarmConnect. Pools can never be overspent.",
   },
 ];
 
 export function HomePage() {
   const { db } = useStore();
-  const [adsInfoOpen, setAdsInfoOpen] = useState(false);
-  const totals = computeTotals(db, true);
+  const totals = useMemo(() => computeTotals(db), [db]);
+  const platform = useMemo(() => platformRevenue(db), [db]);
+  const ledger = useMemo(() => publicLedger(db), [db]);
+  const activity = useMemo(() => latestActivity(db, 5, true), [db]);
   const featured = db.campaigns
     .filter((campaign) => campaign.published && campaign.status === "active")
     .slice(0, 3);
-  const allocation = totals.contributions
-    ? Math.min(100, Math.round((totals.expenditure / totals.contributions) * 100))
-    : 0;
+  const homepageOffer = useMemo(() => findServeableAd(db, "direct"), [db]);
+  const directSummary = totals.directFund;
+  const fundedShare =
+    totals.totalContributions > 0
+      ? Math.min(100, Math.round((totals.recipientAdFunding / totals.totalContributions) * 100))
+      : 0;
 
   return (
     <>
@@ -73,54 +77,52 @@ export function HomePage() {
       <section className="relative">
         <div className="container-page grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-20">
           <div className="animate-fade-up">
-            <p className="eyebrow">Neighbours helping neighbours</p>
-
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="eyebrow">Organizer-led winter relief</p>
+              <DemoBadge label="Demo workspace" />
+            </div>
             <h1 className="mt-5 text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[60px]">
-              No one should have to face winter alone.
+              Fund a campaign. Watch every dollar land.
             </h1>
-
             <p className="mt-6 max-w-xl text-[17px] leading-8 text-ink-600">
-              WarmConnect is a simple way for people who need blankets, warm clothes or heating
-              help to ask for it — and for neighbours to chip in. Everything that comes in and goes
-              out is written down where everyone can check it.
+              Local organizers run campaigns for their own neighbours. Donors back a specific
+              campaign or the WarmConnect Direct Fund. Advertisers pre-fund sponsor pools, and each
+              watched ad adds real money to the recipient — written down in the open ledger.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ButtonLink
-                to="/request-help"
+                to="/campaigns"
                 size="lg"
                 trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
               >
-                Get help
+                Explore campaigns
               </ButtonLink>
               <ButtonLink
                 to="/donate"
                 size="lg"
                 variant="outline"
-                leadingIcon={<Banknote className="h-4 w-4" aria-hidden="true" />}
+                leadingIcon={<HandHeart className="h-4 w-4" aria-hidden="true" />}
               >
-                Give a bit
+                Donate to a campaign
               </ButtonLink>
-              <ButtonLink
-                to="/ad-support"
+              <WatchAdButton
+                target="direct"
                 size="lg"
                 variant="ghost"
-                leadingIcon={<Megaphone className="h-4 w-4" aria-hidden="true" />}
-              >
-                Support via a sponsor
-              </ButtonLink>
+                label="Watch ad · fund the Direct Fund"
+              />
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-600">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
-                Your details stay private
+                95% of campaign gifts reach its private pool
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
-                Every dollar on the public ledger
+                97% of every ad view goes to the recipient
               </span>
-              <DemoBadge label="Demo workspace" />
             </div>
           </div>
 
@@ -134,7 +136,7 @@ export function HomePage() {
       <section aria-label="Demo figures" className="border-y border-sand bg-cream/60">
         <div className="container-page py-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex max-w-[260px] flex-col gap-2">
+            <div className="flex max-w-[250px] flex-col gap-2">
               <DemoBadge label="Demo figures" className="w-fit" />
               <p className="text-[12px] leading-5 text-ink-muted">
                 Counted up from the sample records stored in this browser. Not real donations.
@@ -142,10 +144,10 @@ export function HomePage() {
             </div>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:gap-x-14">
               {[
-                { label: "Put in", value: formatCurrency(totals.contributions) },
-                { label: "Active drives", value: String(totals.activeCampaigns) },
-                { label: "Requests sorted", value: String(totals.requestsFulfilled) },
-                { label: "Items handed out", value: totals.itemsDistributed.toLocaleString("en-US") },
+                { label: "Given by donors", value: formatCurrency(totals.totalContributions) },
+                { label: "Active campaigns", value: String(totals.campaignsActive) },
+                { label: "Qualified ad views", value: totals.adViews.toLocaleString("en-US") },
+                { label: "Ad money to recipients", value: formatCurrency(totals.recipientAdFunding) },
               ].map((stat) => (
                 <div key={stat.label}>
                   <dd className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink">
@@ -161,134 +163,64 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Sample sponsor */}
-      <section aria-label="Sample sponsor placement" className="container-page pt-8">
+      {/* Homepage sponsor placement */}
+      <section aria-label="Homepage sponsor placement" className="container-page pt-10">
         <div className="mx-auto max-w-4xl">
-          <AdSlot format="banner" onInfo={() => setAdsInfoOpen(true)} />
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="section-space">
-        <div className="container-page grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
-          <div>
-            <SectionHeading
-              eyebrow="How it works"
-              title="Four steps. No forms in triplicate."
-              description="Ask, get matched, follow it home, check the books. That's the whole thing."
-            />
-            <ol className="mt-9">
-              {steps.map((step, i) => (
-                <li key={step.title} className="flex gap-5 border-t border-sand py-6">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream font-mono text-[12px] font-semibold text-pine-700">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 max-w-md text-[14px] leading-6 text-ink-600">{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <aside className="h-fit lg:sticky lg:top-28">
-            <div className="rounded-2xl border border-sand bg-cream/60 p-6">
-              <p className="text-[16px] font-semibold tracking-[-0.01em] text-ink">
-                Not sure where to start?
-              </p>
-              <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
-                If you've already made a request, your number is all you need. If you haven't,
-                asking takes about two minutes and you can say no to anything that doesn't fit.
-              </p>
-              <div className="mt-5 grid gap-2.5">
-                <ButtonLink
-                  to="/track"
-                  size="sm"
-                  variant="primary"
-                  leadingIcon={<ReceiptText className="h-4 w-4" aria-hidden="true" />}
-                >
-                  I have a request number
-                </ButtonLink>
-                <ButtonLink
-                  to="/request-help"
-                  size="sm"
-                  variant="outline"
-                  leadingIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Ask for something
-                </ButtonLink>
+          <div className="overflow-hidden rounded-2xl border border-sand bg-white">
+            <div className="grid gap-0 sm:grid-cols-[240px_1fr]">
+              <div className="h-40 sm:h-full">
+                <DemoAdArt className="h-full w-full" />
               </div>
-              <p className="mt-5 flex items-start gap-2 border-t border-sand pt-4 text-[12px] leading-5 text-ink-muted">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
-                We never share your name or number with anyone else. Full stop.
-              </p>
+              <div className="flex flex-col gap-3 p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                    <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+                    Sponsored · homepage placement
+                  </span>
+                  <DemoBadge label="Prepaid ad pool" />
+                </div>
+                <div>
+                  <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-ink">
+                    Watch a 15-second sponsor message. 97% of the view goes to the Direct Fund.
+                  </h2>
+                  <p className="mt-1.5 text-[13px] leading-6 text-ink-600">
+                    Sponsor pools are prepaid by advertisers and hard-capped. Each qualified view
+                    shows the exact amount billed, the 97% sent to vetted organizations and the 3%
+                    platform share. You are never charged.
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap items-center gap-2.5">
+                  <WatchAdButton
+                    target="direct"
+                    size="md"
+                    variant="primary"
+                    label="Watch ad · 97% to Direct Fund"
+                  />
+                  <ButtonLink to="/direct-fund" variant="ghost" size="sm" trailingIcon={<ArrowUpRight className="h-3.5 w-3.5" />}>
+                    How the Direct Fund works
+                  </ButtonLink>
+                </div>
+                <p className="text-[10.5px] leading-4 text-ink-muted">
+                  {homepageOffer
+                    ? "A Direct Fund pool is active right now. Every qualified view is billed once and recorded in the advertiser's statement."
+                    : "No Direct Fund pool is serving this placement right now. You can still donate directly to the fund."}
+                </p>
+              </div>
             </div>
-          </aside>
+          </div>
         </div>
       </section>
 
-      {/* What people ask for */}
-      <section className="border-y border-sand bg-cream/50">
-        <div className="container-page section-space">
-          <SectionHeading
-            eyebrow="What people ask for"
-            title="The basics, mostly."
-            description="Pick one or a few. If it's not on this list, choose “other” and just say it plainly — that's fine too."
-            action={
-              <ButtonLink
-                to="/request-help"
-                variant="outline"
-                trailingIcon={<ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
-              >
-                Start a request
-              </ButtonLink>
-            }
-          />
-          <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ASSISTANCE_CATEGORIES.map((category) => {
-              const Icon = needsIcons[category.value];
-              return (
-                <li key={category.value}>
-                  <Link
-                    to={`/request-help?category=${category.value}`}
-                    className="group flex h-full items-start gap-4 rounded-xl2 border border-sand bg-white p-5 transition hover:border-pine-600/30 hover:shadow-soft"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cream text-pine-700">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold leading-snug text-ink">
-                        {category.label}
-                      </span>
-                      <span className="mt-1 block text-[12.5px] leading-5 text-ink-muted">
-                        {category.description}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-pine-700"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Drives near you */}
+      {/* Featured campaigns */}
       <section className="section-space">
         <div className="container-page">
           <SectionHeading
-            eyebrow="Drives near you"
-            title="Neighbours are organising these."
-            description="Schools, shelters and a church hall or two, mostly. In this demo they're sample drives — the real ones will look much the same."
+            eyebrow="Campaigns open now"
+            title="Neighbours are organizing these drives."
+            description="Every campaign is run by a head organizer, has its own private pool and shows its published spending. Pick the one you want to back."
             action={
               <ButtonLink to="/campaigns" variant="outline" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-                See them all
+                See all campaigns
               </ButtonLink>
             }
           />
@@ -300,13 +232,53 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Three ways to help */}
-      <section className="pb-16">
+      {/* How it works */}
+      <section className="border-y border-sand bg-cream/50">
+        <div className="container-page section-space">
+          <SectionHeading
+            eyebrow="How v3 works"
+            title="Organizers lead. Donors choose. Sponsors fund. Everyone can check."
+            description="No public help intake and no standalone volunteer programme — campaigns are led by organizers who know their own area, and every campaign has its own scoped volunteer applications and private money pool."
+          />
+          <ol className="mt-9 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {flowSteps.map((step, index) => (
+              <li key={step.title} className="rounded-xl2 border border-sand bg-white p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-cream font-mono text-[11px] font-semibold text-pine-700">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-[12.5px] leading-6 text-ink-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            {[
+              { label: "Campaign donation fee", value: "5%", detail: "95% to that campaign's private pool" },
+              { label: "Direct Fund donation fee", value: "15%", detail: "85% to vetted organizations" },
+              { label: "Ad view split", value: "97 / 3", detail: "97% recipient · 3% platform" },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-white px-4 py-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">{item.label}</p>
+                  <p className="mt-0.5 text-[11.5px] text-ink-600">{item.detail}</p>
+                </div>
+                <p className="font-mono text-[20px] font-semibold text-pine-700">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Three ways to take part */}
+      <section className="section-space">
         <div className="container-page">
           <SectionHeading
-            eyebrow="Three ways to help"
-            title="Give what you can spare."
-            description="Money, an hour of your time, or just letting a sponsor carry the cost. Pick whichever is easiest today."
+            eyebrow="Three ways to take part"
+            title="Give, organize, or sponsor a view."
+            description="Whichever fits today, the money is tracked from the moment it enters to the moment a campaign publishes what it paid for."
           />
           <div className="mt-9 grid items-stretch gap-5 lg:grid-cols-3">
             <Link
@@ -314,14 +286,14 @@ export function HomePage() {
               className="group relative flex flex-col rounded-2xl bg-pine-700 p-6 text-white transition hover:bg-pine-600 sm:p-7"
             >
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-300">
-                <Banknote className="h-4 w-4" aria-hidden="true" /> Money
+                <HandHeart className="h-4 w-4" aria-hidden="true" /> Donors
               </p>
               <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
-                Even a tenner buys real warmth.
+                Pick a campaign, or the Direct Fund.
               </h3>
               <p className="mt-2 text-[13.5px] leading-6 text-white/65">
-                Blankets, boots, heating credit. Choose a drive or the general pot, and you'll see
-                exactly where it lands in the ledger. (Demo checkout — no card is charged.)
+                Campaign gifts send 95% straight into that campaign's private pool. Direct Fund
+                gifts send 85% to vetted organizations and are allocated by the WarmConnect team.
               </p>
               <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold">
                 Open the donation page <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
@@ -329,112 +301,135 @@ export function HomePage() {
             </Link>
 
             <Link
-              to="/volunteer"
+              to="/organizers/apply"
               className="group flex flex-col rounded-2xl border border-sand bg-white p-6 transition hover:border-pine-600/30 hover:shadow-soft sm:p-7"
             >
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-600">
-                <Users className="h-4 w-4" aria-hidden="true" /> Your time
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" /> Organizers
               </p>
               <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">
-                A few hours, now and then.
+                Run a campaign in your own community.
               </h3>
               <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
-                Sorting donations, driving a route, keeping a hall organised. Tell us when you're
-                free and we'll only ring when there's something worth ringing about.
+                Apply through the organizer portal. The WarmConnect team reviews every application,
+                schedules a video call or sends an email, and activates your organizer account on
+                approval.
               </p>
               <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold text-pine-700">
-                See what's involved <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                Apply as an organizer <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
 
             <Link
-              to="/ad-support"
+              to="/advertise"
               className="group flex flex-col rounded-2xl border border-sand bg-cream/60 p-6 transition hover:border-pine-600/30 hover:bg-cream sm:p-7"
             >
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ember-600">
-                  <Megaphone className="h-4 w-4" aria-hidden="true" /> A sponsor
+                  <Megaphone className="h-4 w-4" aria-hidden="true" /> Advertisers
                 </p>
-                <DemoBadge label="Sample ad" />
+                <DemoBadge label="Prepaid CPV" />
               </div>
               <h3 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink">
-                Can't give? A sponsor can do it for you.
+                Sponsor views with a hard-capped pool.
               </h3>
               <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
-                There are labelled sponsored spots on this site. Right now it's a sample ad for a
-                made-up coffee company — click it and see how it works. No rewards, no tricks.
+                Fund a prepaid wallet, create pools against campaigns or the Direct Fund, and set a
+                cost per qualified view. Larger daily budgets reach more viewers and unlock longer
+                creative runtimes.
               </p>
               <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13.5px] font-semibold text-pine-700">
-                How the sponsor thing works <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                Advertiser portal & pacing <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* The ledger */}
+      {/* Ledger preview */}
       <section className="bg-pine-700 text-white">
         <div className="container-page section-space">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
             <div>
               <p className="eyebrow !text-ember-300">The ledger — open to anyone</p>
               <h2 className="mt-3 max-w-md text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
-                If we say it was bought, the line is in the book.
+                Money in, money out, and the split in between.
               </h2>
               <p className="mt-4 max-w-md text-[14.5px] leading-7 text-white/65">
-                Money in, things bought, things handed over — tied together so you can follow a
-                blanket from donation to doorstep. Demo records are labelled as demo records.
-                Nothing is rounded up to look better.
+                Contributions show their platform fee and net amount. Ad funding is grouped by pool
+                and day. Published campaign expenses and Direct Fund grants name the organizer or
+                organization they went to.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <ButtonLink to="/transparency" size="md" className="bg-white text-pine-700 hover:bg-cream">
-                  Read the ledger
+                  Read the public ledger
                 </ButtonLink>
                 <ButtonLink
-                  to="/transparency#verification"
+                  to="/direct-fund"
                   variant="outline"
                   size="md"
                   className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10"
                 >
-                  Who's in charge, anyway?
+                  Explore the Direct Fund
                 </ButtonLink>
               </div>
-              <p className="mt-6 flex items-center gap-2 text-[12.5px] text-white/50">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
-                Demo organizer. Not verified — and we say so, right on the page it belongs on.
-              </p>
+              <div className="mt-7 flex items-start gap-2.5 border-t border-white/10 pt-5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ember-300" aria-hidden="true" />
+                <p className="max-w-md text-[11px] leading-5 text-white/45">
+                  Demo records only. Every entry is stored in this browser and clearly labelled as
+                  sample data — no real payments, ads or grants occur here.
+                </p>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 sm:p-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <p className="text-[15px] font-semibold text-white">So far, in the demo book</p>
+                <p className="text-[15px] font-semibold text-white">So far in the demo book</p>
                 <DemoBadge label="Demo records" className="border-white/15 bg-white/5 text-white/60" />
               </div>
-              <dl className="divide-y divide-white/10">
-                {[
-                  { label: "Put in", value: formatCurrency(totals.contributions), tone: "text-white" },
-                  { label: "Spent (published)", value: `− ${formatCurrency(totals.expenditure)}`, tone: "text-white/70" },
-                  { label: "Still in the pot", value: formatCurrency(totals.remaining), tone: "text-ember-300" },
-                  { label: "Items handed out", value: totals.itemsDistributed.toLocaleString("en-US"), tone: "text-white/70" },
-                ].map((row) => (
-                  <div key={row.label} className="flex items-baseline justify-between gap-4 py-3.5">
-                    <dt className="text-[13px] text-white/55">{row.label}</dt>
-                    <dd className={`font-mono text-[16px] font-semibold ${row.tone}`}>{row.value}</dd>
-                  </div>
-                ))}
+              <dl className="grid grid-cols-2 gap-4 border-b border-white/10 py-4 sm:grid-cols-4">
+                <div>
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-white/45">Campaign gifts</dt>
+                  <dd className="mt-1 font-mono text-[17px] font-semibold text-white">{formatCurrency(totals.campaignGross)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-white/45">Direct Fund gifts</dt>
+                  <dd className="mt-1 font-mono text-[17px] font-semibold text-white">{formatCurrency(totals.directGross)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-white/45">Ad funding sent</dt>
+                  <dd className="mt-1 font-mono text-[17px] font-semibold text-ember-300">{formatCurrency(totals.recipientAdFunding)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-white/45">Platform fees</dt>
+                  <dd className="mt-1 font-mono text-[17px] font-semibold text-white">{formatCurrency(platform.total)}</dd>
+                </div>
               </dl>
-              <div className="border-t border-white/10 pt-4">
-                <div className="flex items-center justify-between text-[11.5px] font-semibold">
-                  <span className="text-white/60">Share of money already turned into supplies</span>
-                  <span className="font-mono text-white">{allocation}%</span>
+              <div className="mt-4">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-white/70">
+                  <span>Ad funding as a share of total incoming money</span>
+                  <span className="font-mono text-white">{fundedShare}%</span>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-ember-400" style={{ width: `${allocation}%` }} />
+                  <div className="h-full rounded-full bg-ember-400" style={{ width: `${fundedShare}%` }} />
                 </div>
-                <p className="mt-2 text-[10.5px] leading-4 text-white/40">
-                  Worked out from {db.expenditures.filter((record) => record.published).length}{" "}
-                  published spending records. Sample data only.
-                </p>
+              </div>
+              <div className="mt-5 space-y-2">
+                {ledger.slice(0, 4).map((row) => (
+                  <div key={`${row.type}-${row.reference}-${row.date}`} className="flex items-start justify-between gap-3 rounded-xl bg-white/[0.06] px-3.5 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-[12px] font-semibold text-white">
+                        {row.recipient}
+                      </p>
+                      <p className="mt-0.5 truncate text-[10px] text-white/45">
+                        {row.type} · {row.reference}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono text-[12px] font-semibold text-white/85">
+                      {row.amount >= 0 ? "+" : "−"}{formatCurrency(Math.abs(row.amount))}
+                    </span>
+                  </div>
+                ))}
               </div>
               <Link
                 to="/transparency"
@@ -448,146 +443,108 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Volunteers */}
+      {/* Organizer application + Direct Fund snapshot */}
       <section className="section-space">
-        <div className="container-page">
-          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-            <div>
-              <p className="eyebrow">The noticeboard</p>
-              <h2 className="mt-3 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[40px]">
-                It's mostly people, in the end.
-              </h2>
-              <p className="mt-4 max-w-lg text-[15px] leading-7 text-ink-600">
-                The website is the easy bit. The bit that matters is somebody showing up with a box
-                of blankets and knowing which door to knock on. Here's the sort of thing volunteers
-                actually do — no experience needed, just turn up and be useful.
-              </p>
-              <ul className="mt-7 space-y-4">
-                {[
-                  { icon: PackageCheck, title: "Deliveries", body: "Take a kit to an address, knock, done. The satisfying bit." },
-                  { icon: ClipboardList, title: "Running a hub", body: "Keep the lists straight and the kettle on at a collection point." },
-                  { icon: HandHeart, title: "Sorting", body: "Count jumpers, pair gloves, label bags. Ordinary, oddly comforting work." },
-                  { icon: Megaphone, title: "Spreading the word", body: "Put a poster up, tell the group chat, that sort of thing." },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.title} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cream text-pine-700">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <p className="text-[14px] leading-6 text-ink-600">
-                        <span className="font-semibold text-ink">{item.title}.</span> {item.body}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <ButtonLink to="/volunteer" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-                  Put your name down
-                </ButtonLink>
-                <ButtonLink to="/campaigns" variant="ghost">
-                  or just browse the drives
-                </ButtonLink>
+        <div className="container-page grid gap-6 lg:grid-cols-2">
+          <Card className="p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <p className="eyebrow">WarmConnect Direct Fund</p>
+              <Badge tone="success" dot>Vetted organizations</Badge>
+            </div>
+            <h2 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-ink">
+              Give where local vetted groups know the need best.
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-6 text-ink-600">
+              Direct Fund donations carry a 15% platform fee (85% to the fund). Advertiser views on
+              homepage placements add 97% of the view cost to the same fund. The WarmConnect team
+              allocates grants to vetted organizations and publishes every grant.
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-sand bg-cream/60 p-4">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Available now</p>
+                <p className="mt-1 text-[20px] font-semibold tracking-tight text-ink">{formatCurrency(directSummary.available)}</p>
+              </div>
+              <div className="rounded-xl border border-sand bg-cream/60 p-4">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Ad revenue (97%)</p>
+                <p className="mt-1 text-[20px] font-semibold tracking-tight text-ink">{formatCurrency(directSummary.adRevenue)}</p>
+              </div>
+              <div className="rounded-xl border border-sand bg-cream/60 p-4">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">Grants made</p>
+                <p className="mt-1 text-[20px] font-semibold tracking-tight text-ink">{formatCurrency(directSummary.grantsTotal)}</p>
               </div>
             </div>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <ButtonLink to="/donate?destination=direct" variant="accent" leadingIcon={<HeartHandshake className="h-4 w-4" />}>
+                Donate to the Direct Fund
+              </ButtonLink>
+              <ButtonLink to="/direct-fund" variant="outline">
+                See vetted organizations
+              </ButtonLink>
+              <WatchAdButton target="direct" size="md" variant="ghost" label="Watch ad · fund the Direct Fund" />
+            </div>
+          </Card>
 
-            <div className="rounded-2xl border border-sand bg-cream/50 p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <p className="text-[15px] font-semibold text-ink">Latest from the board</p>
-                <DemoBadge label="Demo notes" />
-              </div>
-              <div className="mt-4 space-y-3">
-                {db.activity
-                  .filter((item) => item.published)
-                  .slice(0, 4)
-                  .map((item) => (
-                    <div key={item.id} className="rounded-xl border border-sand bg-white p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ember-600">
-                          {item.action}
-                        </p>
-                        <DemoBadge label="Demo" className="py-0 text-[8.5px]" />
-                      </div>
-                      <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-5 text-ink-600">{item.detail}</p>
-                    </div>
-                  ))}
-              </div>
-              <figure className="mt-4 rounded-xl border border-sand bg-white p-4">
-                <blockquote className="text-[14.5px] leading-7 text-ink">
-                  “I only signed up to drive, but the ledger is what kept me coming back. You can
-                  literally see the blanket you paid for arrive.”
-                </blockquote>
-                <figcaption className="mt-3 flex items-center gap-2 text-[11px] font-semibold text-ink-muted">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-pine-100 text-[9px] font-bold text-pine-700">
-                    SV
-                  </span>
-                  A sample volunteer, in this demo. The real quotes will be messier.
-                </figcaption>
-              </figure>
+          <Card className="flex flex-col p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <p className="eyebrow">Latest activity</p>
+              <DemoBadge label="Sample events" />
             </div>
-          </div>
+            <h2 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-ink">
+              A quiet record of what moved.
+            </h2>
+            <div className="mt-5 flex-1 space-y-2.5">
+              {activity.map((item) => (
+                <div key={item.id} className="rounded-xl border border-sand bg-cream/40 px-4 py-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ember-600">{item.action}</p>
+                    <span className="text-[10px] text-ink-muted">{item.actor}</span>
+                  </div>
+                  <p className="mt-1 text-[12px] leading-5 text-ink-600">{item.detail}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <ButtonLink to="/organizers/apply" leadingIcon={<Layers className="h-4 w-4" />}>
+                Apply as an organizer
+              </ButtonLink>
+              <ButtonLink to="/advertise" variant="outline" leadingIcon={<BarChart3 className="h-4 w-4" />}>
+                Advertise with purpose
+              </ButtonLink>
+              <ButtonLink to="/companion" variant="ghost" leadingIcon={<Sparkles className="h-4 w-4" />}>
+                Field companion
+              </ButtonLink>
+            </div>
+          </Card>
         </div>
       </section>
 
-      {/* Last word */}
-      <section className="container-page pb-16 pt-4 sm:pb-20">
+      {/* Closing CTA */}
+      <section className="container-page pb-16 pt-2 sm:pb-20">
         <div className="rounded-2xl border border-sand bg-cream/60 px-6 py-12 text-center sm:px-10 sm:py-14">
-          <p className="eyebrow justify-center">Cold tonight?</p>
-          <h2 className="mx-auto mt-3 max-w-xl text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[42px]">
-            Ask now. Sort the rest tomorrow.
+          <p className="eyebrow justify-center">Pick a campaign</p>
+          <h2 className="mx-auto mt-3 max-w-2xl text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[42px]">
+            A blanket, a coat, a warm room — one drive at a time.
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-[15px] leading-7 text-ink-600">
-            If you need help, ask — that's what it's for. If you can give a little, give a little.
-            Either way, you'll be able to see what happened to it.
+            Back the campaign that means something to you, or watch a sponsor message to add 97% of
+            its cost to a campaign pool or the Direct Fund.
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink to="/request-help" size="lg" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-              Request assistance
+            <ButtonLink to="/campaigns" size="lg" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
+              Find a campaign
             </ButtonLink>
-            <ButtonLink to="/donate" variant="outline" size="lg">
-              Support a drive
+            <ButtonLink to="/donate" variant="outline" size="lg" leadingIcon={<Wallet className="h-4 w-4" aria-hidden="true" />}>
+              Make a contribution
+            </ButtonLink>
+            <ButtonLink to="/advertise" variant="ghost" size="lg" leadingIcon={<Eye className="h-4 w-4" aria-hidden="true" />}>
+              Sponsor a pool
             </ButtonLink>
           </div>
           <p className="mt-5 text-[12px] text-ink-muted">
-            Still a demo, by the way — no real help or money moves through this site yet.
+            Demo workspace only — no real money, ads or assistance move through this site.
           </p>
         </div>
       </section>
-
-      <Modal
-        open={adsInfoOpen}
-        onClose={() => setAdsInfoOpen(false)}
-        title="About that sample ad"
-        description="It's a picture, basically. Here's the honest version of how it works."
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setAdsInfoOpen(false)}>
-              Close
-            </Button>
-            <ButtonLink to="/ad-support" size="sm" onClick={() => setAdsInfoOpen(false)}>
-              Read more
-            </ButtonLink>
-          </div>
-        }
-      >
-        <div className="space-y-3 text-[13.5px] leading-6 text-ink-600">
-          <p>
-            The banner is a <strong>sample ad</strong>: a simple drawing for a fictional coffee
-            company, Northline. Click it and you'll land on a sample advertiser page, just to show
-            the whole flow. Nothing is tracked, nothing is sold, and no money changes hands.
-          </p>
-          <p>
-            Nobody gets paid, entered into a draw, or asked to click anything in exchange for
-            support. We never guess at ad earnings, and campaign totals only ever count recorded
-            contributions.
-          </p>
-          <p className="rounded-lg border border-sand bg-cream p-3 text-[12px] leading-5">
-            Sponsored stuff always sits on its own, says “Sponsored” on the tin, and never affects
-            who gets help.
-          </p>
-        </div>
-      </Modal>
     </>
   );
 }

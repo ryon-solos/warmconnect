@@ -2,25 +2,34 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
+  BarChart3,
   Banknote,
-  ClipboardList,
+  ClipboardCheck,
+  CreditCard,
   Globe2,
   HandCoins,
   HeartHandshake,
   LayoutDashboard,
+  Layers,
   LogOut,
+  Megaphone,
   Menu,
-  PackageCheck,
   Settings,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
+import { ROLE_LABELS } from "../../lib/constants";
+import {
+  advertiserForUser,
+  organizerVolunteerApplications,
+} from "../../lib/selectors";
 import { cn } from "../../lib/utils";
 import { Avatar } from "../ui";
 import { BrandMark } from "./BrandMark";
@@ -28,40 +37,69 @@ import { DemoBanner } from "./DemoBanner";
 import { NotificationCenter } from "./NotificationCenter";
 import { UniversalSearch } from "../search/UniversalSearch";
 
+type WorkspaceVariant = "donor" | "organizer" | "advertiser" | "admin";
+
 interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
   end?: boolean;
+  badge?: "organizerApps" | "adReview" | "volunteerApps" | "advertiserAds";
 }
 
-const userNav: NavItem[] = [
+const donorNav: NavItem[] = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/dashboard/requests", label: "My requests", icon: ClipboardList },
   { to: "/dashboard/donations", label: "Contributions", icon: Banknote },
-  { to: "/dashboard/volunteer", label: "Volunteering", icon: HeartHandshake },
   { to: "/dashboard/campaigns", label: "Supported campaigns", icon: Sparkles },
+  { to: "/dashboard/volunteer", label: "Volunteer applications", icon: HeartHandshake },
   { to: "/dashboard/settings", label: "Account settings", icon: Settings },
 ];
 
 const organizerNav: NavItem[] = [
   { to: "/organizer", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/organizer/requests", label: "Request management", icon: ClipboardList },
-  { to: "/organizer/donations", label: "Contributions & spending", icon: Banknote },
-  { to: "/organizer/campaigns", label: "Campaigns", icon: Sparkles },
-  { to: "/organizer/volunteers", label: "Volunteers", icon: Users },
-  { to: "/organizer/distributions", label: "Distributions", icon: PackageCheck },
-  { to: "/organizer/automation", label: "Automation & payouts", icon: HandCoins },
+  { to: "/organizer/campaigns", label: "Campaigns", icon: Sparkles, end: true },
+  { to: "/organizer/pool", label: "Private pool", icon: Wallet },
+  { to: "/organizer/contributions", label: "Contributions", icon: Banknote },
+  { to: "/organizer/volunteer-applications", label: "Volunteer applications", icon: Users, badge: "volunteerApps" },
   { to: "/organizer/transparency", label: "Transparency", icon: Globe2 },
 ];
 
-export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) {
-  const { currentUser, logout, isOrganizer, db } = useStore();
+const advertiserNav: NavItem[] = [
+  { to: "/advertiser", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/advertiser/pools", label: "Ad pools", icon: Layers },
+  { to: "/advertiser/ads", label: "Ad creatives", icon: Megaphone, badge: "advertiserAds" },
+  { to: "/advertiser/reporting", label: "Reporting", icon: BarChart3 },
+  { to: "/advertiser/wallet", label: "Prepaid wallet", icon: CreditCard },
+];
+
+const adminNav: NavItem[] = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/admin/organizer-applications", label: "Organizer applications", icon: ClipboardCheck, badge: "organizerApps" },
+  { to: "/admin/ad-review", label: "Ad review", icon: Megaphone, badge: "adReview" },
+  { to: "/admin/direct-fund", label: "Direct Fund", icon: HandCoins },
+];
+
+const workspaceNames: Record<WorkspaceVariant, string> = {
+  donor: "Community dashboard",
+  organizer: "Organizer workspace",
+  advertiser: "Advertiser portal",
+  admin: "WarmConnect team",
+};
+
+export function DashboardLayout({ variant }: { variant: WorkspaceVariant }) {
+  const { currentUser, logout, db } = useStore();
   const { info } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const organizer = variant === "organizer";
-  const nav = organizer ? organizerNav : userNav;
+  const dark = variant === "organizer" || variant === "admin";
+  const nav =
+    variant === "organizer"
+      ? organizerNav
+      : variant === "advertiser"
+        ? advertiserNav
+        : variant === "admin"
+          ? adminNav
+          : donorNav;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -81,26 +119,35 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
     info("Signed out", "You have been signed out of the demo workspace.");
   }
 
-  const pendingRequests = db.requests.filter(
-    (request) => request.status === "submitted" || request.status === "under_review",
-  ).length;
-  const pendingVolunteers = db.volunteers.filter((volunteer) => volunteer.status === "pending").length;
-  const pendingPayouts = db.fundPayments.filter(
-    (payment) => payment.status === "pending_approval" || payment.status === "flagged",
-  ).length;
+  const badges: Record<NonNullable<NavItem["badge"]>, number> = {
+    organizerApps: db.organizerApplications.filter(
+      (application) => application.status === "submitted" || application.status === "in_review",
+    ).length,
+    adReview: db.ads.filter((ad) => ad.status === "in_review").length,
+    volunteerApps: organizerVolunteerApplications(db, currentUser?.id).filter(
+      (application) => application.status === "pending",
+    ).length,
+    advertiserAds: (() => {
+      const advertiser = advertiserForUser(db, currentUser);
+      if (!advertiser) return 0;
+      return db.ads.filter(
+        (ad) => ad.advertiserId === advertiser.id && ad.status === "in_review",
+      ).length;
+    })(),
+  };
 
   const SidebarContent = (
     <>
       <div className="flex items-center justify-between px-5 pt-5">
         <Link to="/" aria-label="WarmConnect home">
-          <BrandMark inverted={organizer} />
+          <BrandMark inverted={dark} />
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
           className={cn(
             "rounded-lg p-2 lg:hidden",
-            organizer ? "text-white/60 hover:bg-white/10" : "text-ink-muted hover:bg-cream",
+            dark ? "text-white/60 hover:bg-white/10" : "text-ink-muted hover:bg-cream",
           )}
           aria-label="Close dashboard menu"
         >
@@ -108,37 +155,41 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         </button>
       </div>
 
-      <div className={cn("mx-4 mt-5 rounded-xl p-3.5", organizer ? "border border-white/10 bg-white/5" : "border border-sand bg-cream")}>
+      <div
+        className={cn(
+          "mx-4 mt-5 rounded-xl p-3.5",
+          dark ? "border border-white/10 bg-white/5" : "border border-sand bg-cream",
+        )}
+      >
         <div className="flex items-center gap-2.5">
           <Avatar name={currentUser?.name ?? "Guest"} size="sm" />
           <div className="min-w-0">
-            <p className={cn("truncate text-[13px] font-semibold", organizer ? "text-white" : "text-ink")}>
+            <p className={cn("truncate text-[13px] font-semibold", dark ? "text-white" : "text-ink")}>
               {currentUser?.name}
             </p>
-            <p className={cn("truncate text-[10.5px]", organizer ? "text-white/45" : "text-ink-muted")}>
-              {organizer ? "Organizer workspace" : "Community member"}
+            <p className={cn("truncate text-[10.5px]", dark ? "text-white/45" : "text-ink-muted")}>
+              {workspaceNames[variant]}
             </p>
           </div>
         </div>
-        {organizer ? (
-          <div className="mt-3 flex items-center gap-1.5 border-t border-white/10 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ember-300">
-            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-            Signed in with organizer role
-          </div>
-        ) : null}
+        <div
+          className={cn(
+            "mt-3 flex items-center gap-1.5 border-t pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.12em]",
+            dark ? "border-white/10 text-ember-300" : "border-sand text-pine-700",
+          )}
+        >
+          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+          Role: {currentUser ? ROLE_LABELS[currentUser.role] : ""}
+        </div>
       </div>
 
-      <nav aria-label={organizer ? "Organizer navigation" : "Dashboard navigation"} className="mt-4 flex-1 space-y-0.5 px-2.5">
+      <nav
+        aria-label={`${workspaceNames[variant]} navigation`}
+        className="mt-4 flex-1 space-y-0.5 px-2.5"
+      >
         {nav.map((item) => {
           const Icon = item.icon;
-          const badge =
-            organizer && item.to === "/organizer/requests"
-              ? pendingRequests
-              : organizer && item.to === "/organizer/volunteers"
-                ? pendingVolunteers
-                : organizer && item.to === "/organizer/automation"
-                  ? pendingPayouts
-                  : 0;
+          const badge = item.badge ? badges[item.badge] : 0;
           return (
             <NavLink
               key={item.to}
@@ -147,7 +198,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition",
-                  organizer
+                  dark
                     ? isActive
                       ? "bg-white font-semibold text-pine-700"
                       : "text-white/65 hover:bg-white/[0.07] hover:text-white"
@@ -158,13 +209,13 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
                 )
               }
             >
-              <Icon className={cn("h-4 w-4", organizer ? "opacity-80" : "text-ink-muted")} aria-hidden="true" />
+              <Icon className={cn("h-4 w-4", dark ? "opacity-80" : "text-ink-muted")} aria-hidden="true" />
               <span className="flex-1">{item.label}</span>
               {badge > 0 ? (
                 <span
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                    organizer ? "bg-ember-500 text-white" : "bg-ember-100 text-ember-700",
+                    dark ? "bg-ember-500 text-white" : "bg-ember-100 text-ember-700",
                   )}
                 >
                   {badge}
@@ -175,40 +226,30 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         })}
       </nav>
 
-      <div className={cn("m-3 space-y-0.5 border-t pt-3", organizer ? "border-white/10" : "border-sand")}>
-        {isOrganizer && !organizer ? (
+      <div className={cn("m-3 space-y-0.5 border-t pt-3", dark ? "border-white/10" : "border-sand")}>
+        {variant === "organizer" ? (
           <Link
-            to="/organizer"
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-pine-700 transition hover:bg-cream"
-          >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Organizer workspace
-          </Link>
-        ) : null}
-        {isOrganizer && organizer ? (
-          <Link
-            to="/dashboard"
+            to="/companion"
             className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-white/65 transition hover:bg-white/[0.07] hover:text-white"
           >
-            <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            My personal dashboard
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            Field companion app
           </Link>
         ) : null}
-        <Link
-          to="/companion"
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
-            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
-          )}
-        >
-          <Smartphone className="h-4 w-4" aria-hidden="true" />
-          Field companion app
-        </Link>
+        {variant === "advertiser" ? (
+          <Link
+            to="/advertise"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium text-ink-600 transition hover:bg-cream"
+          >
+            <Megaphone className="h-4 w-4" aria-hidden="true" />
+            Advertiser guide & pacing
+          </Link>
+        ) : null}
         <Link
           to="/"
           className={cn(
             "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
-            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
+            dark ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
           )}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -218,14 +259,19 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
           type="button"
           onClick={handleLogout}
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
-            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
+            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12.5px] font-medium transition",
+            dark ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
           )}
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Sign out
         </button>
-        <p className={cn("px-3 pb-1 pt-2 text-[9.5px] leading-4", organizer ? "text-white/30" : "text-ink-muted/70")}>
+        <p
+          className={cn(
+            "px-3 pb-1 pt-2 text-[9.5px] leading-4",
+            dark ? "text-white/30" : "text-ink-muted/70",
+          )}
+        >
           Demo mode · local browser storage
         </p>
       </div>
@@ -239,7 +285,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
         <aside
           className={cn(
             "sticky top-0 hidden h-[calc(100vh-36px)] w-[258px] shrink-0 flex-col border-r lg:flex",
-            organizer ? "border-white/10 bg-pine-700" : "border-sand bg-white",
+            dark ? "border-white/10 bg-pine-700" : "border-sand bg-white",
           )}
         >
           {SidebarContent}
@@ -256,7 +302,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
             <aside
               className={cn(
                 "relative flex h-full w-[286px] flex-col overflow-y-auto rounded-r-2xl border-r border-sand shadow-lift animate-fade-in",
-                organizer ? "border-white/10 bg-pine-700" : "bg-white",
+                dark ? "border-white/10 bg-pine-700" : "bg-white",
               )}
             >
               {SidebarContent}
@@ -278,7 +324,7 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               <BrandMark />
             </div>
             <div className="flex items-center gap-2">
-              <NotificationCenter scope={variant} />
+              <NotificationCenter role={variant} />
               <Avatar name={currentUser?.name ?? "Guest"} size="sm" />
             </div>
           </header>
@@ -292,20 +338,23 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
             </div>
             <div className="ml-auto flex items-center gap-2">
               <span className="hidden items-center gap-1.5 rounded-lg bg-cream px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted xl:inline-flex">
-                {organizer ? "Organizer workspace" : "Community dashboard"}
+                {workspaceNames[variant]}
               </span>
-              <NotificationCenter scope={variant} />
+              <NotificationCenter role={variant} />
             </div>
           </div>
 
-          <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
+          <main
+            id="main-content"
+            className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9"
+          >
             <Outlet />
           </main>
 
           <footer className="border-t border-sand px-4 py-4 text-center text-[10.5px] text-ink-muted sm:px-6">
             WarmConnect demo workspace · You are signed in as{" "}
-            <span className="font-semibold text-ink-600">{currentUser?.role}</span> · All data is local
-            and fictional.
+            <span className="font-semibold text-ink-600">{currentUser?.role}</span> · All data is
+            local and fictional.
           </footer>
         </div>
       </div>

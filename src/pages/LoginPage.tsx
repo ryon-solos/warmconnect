@@ -5,19 +5,32 @@ import { useStore } from "../context/StoreContext";
 import { useToast } from "../context/ToastContext";
 import { AuthShell } from "../components/layout/AuthShell";
 import { Button, DemoBadge, Input } from "../components/ui";
+import { roleHomePath } from "../lib/utils";
 
 const demoAccounts = [
   {
-    role: "Community member",
+    role: "Donor",
     name: "Maya Thompson",
     email: "donor@warmconnect.demo",
-    description: "Requests, contributions, volunteering and profile.",
+    description: "Contribution history, supported campaigns and volunteer applications.",
   },
   {
     role: "Organizer",
     name: "Nadia Osei",
     email: "organizer@warmconnect.demo",
-    description: "Full request, campaign, volunteer and ledger controls.",
+    description: "Campaigns, private pool expenses, contributions and volunteer approvals.",
+  },
+  {
+    role: "Advertiser",
+    name: "Daniel Reyes",
+    email: "advertiser@warmconnect.demo",
+    description: "Prepaid wallet, ad pools with pacing, creatives and daily statements.",
+  },
+  {
+    role: "WarmConnect team",
+    name: "Priya Shah",
+    email: "admin@warmconnect.demo",
+    description: "Organizer applications, ad review and Direct Fund grants.",
   },
 ];
 
@@ -28,7 +41,7 @@ function safeNext(next: string | null): string | null {
 }
 
 export function LoginPage() {
-  const { login, currentUser, isOrganizer } = useStore();
+  const { login, currentUser } = useStore();
   const { success, error } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -41,7 +54,7 @@ export function LoginPage() {
   const [quickFilled, setQuickFilled] = useState<string | null>(null);
 
   if (currentUser) {
-    return <Navigate to={next ?? (isOrganizer ? "/organizer" : "/dashboard")} replace />;
+    return <Navigate to={next ?? roleHomePath(currentUser.role)} replace />;
   }
 
   function fillDemo(accountEmail: string) {
@@ -69,31 +82,29 @@ export function LoginPage() {
       error("Sign-in failed", result.error);
       return;
     }
-    success("Welcome back", `Signed in as ${result.data.name}.`);
-    navigate(next ?? (result.data.role === "organizer" ? "/organizer" : "/dashboard"), {
-      replace: true,
-    });
+    success("Welcome back", `Signed in as ${result.data.name} (${result.data.role}).`);
+    navigate(next ?? roleHomePath(result.data.role), { replace: true });
   }
 
   return (
     <AuthShell>
       <div className="mb-6 flex items-center gap-2">
         <DemoBadge label="Demo sign-in" />
-        <span className="text-[10.5px] text-ink-muted">Use one of the sample accounts below.</span>
+        <span className="text-[10.5px] text-ink-muted">Pick a sample role below or type credentials.</span>
       </div>
       <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
         Welcome back.
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
-        Sign in to manage your requests, contributions and volunteer work — or open the organizer
-        workspace.
+        Each demo account opens a different workspace: donor dashboard, organizer workspace,
+        advertiser portal or the WarmConnect team admin.
       </p>
       <p className="mt-2 text-[11px] leading-5 text-ink-muted">
-        Volunteer or organizer in the field?{" "}
+        Organizer in the field?{" "}
         <Link to="/companion" className="font-semibold text-pine-700 hover:text-pine-600 hover:underline">
-          Open the companion app
+          Open the field companion
         </Link>{" "}
-        for alerts and approvals only.
+        for alerts and application approvals.
       </p>
 
       {next ? (
@@ -147,7 +158,7 @@ export function LoginPage() {
           </button>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[11px] text-ink-muted">Demo passwords are intentionally public.</span>
+          <span className="text-[11px] text-ink-muted">All demo accounts use password demo1234.</span>
           <Link to="/register" className="text-[11.5px] font-semibold text-pine-700 hover:text-pine-600">
             Need an account?
           </Link>
@@ -190,9 +201,11 @@ export function LoginPage() {
                   <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{account.email}</p>
                   <p className="mt-1 text-[10px] leading-4 text-ink-muted/80">{account.description}</p>
                 </div>
-                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
-                  quickFilled === account.email ? "bg-pine-700 text-white" : "bg-cream text-ink-muted"
-                }`}>
+                <span
+                  className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
+                    quickFilled === account.email ? "bg-pine-700 text-white" : "bg-cream text-ink-muted"
+                  }`}
+                >
                   {quickFilled === account.email ? "Filled" : "Use"}
                 </span>
               </div>
@@ -207,7 +220,7 @@ export function LoginPage() {
         ) : (
           <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-ink-muted">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-            Both demo accounts use the password <span className="font-mono font-semibold">demo1234</span>.
+            All four demo accounts use the password <span className="font-mono font-semibold">demo1234</span>.
           </p>
         )}
       </div>
@@ -215,8 +228,13 @@ export function LoginPage() {
       <p className="mt-6 text-center text-[11px] text-ink-muted">
         New here?{" "}
         <Link to="/register" className="font-semibold text-pine-700 hover:text-pine-600">
-          Create a community account
+          Create a supporter account
+        </Link>{" "}
+        or{" "}
+        <Link to="/organizers/apply" className="font-semibold text-pine-700 hover:text-pine-600">
+          apply as an organizer
         </Link>
+        .
       </p>
     </AuthShell>
   );

@@ -2,54 +2,54 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Bell,
-  Check,
   CheckCheck,
   ClipboardCheck,
-  HandCoins,
-  MapPin,
-  ShieldAlert,
-  UserCheck,
+  HeartHandshake,
+  Megaphone,
+  Sparkles,
   Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
-import { useToast } from "../../context/ToastContext";
 import {
+  NOTIFICATION_KIND_LABELS,
   dashboardNotifications,
   notificationTarget,
 } from "../../lib/notifications";
 import { cn, timeAgo } from "../../lib/utils";
-import type { AppNotification } from "../../types";
+import type { AppNotification, Role } from "../../types";
 
 const kindIcons: Record<AppNotification["kind"], LucideIcon> = {
-  dispatch: MapPin,
-  approval: ClipboardCheck,
+  application: ClipboardCheck,
+  ad: Megaphone,
   fund: Wallet,
-  risk: ShieldAlert,
-  request: Bell,
+  volunteer: HeartHandshake,
+  campaign: Sparkles,
   system: Bell,
 };
 
-export function NotificationCenter({ scope }: { scope: "user" | "organizer" }) {
+const workspaceLabels: Record<Role, string> = {
+  donor: "Your notifications",
+  organizer: "Organizer notifications",
+  advertiser: "Advertiser notifications",
+  admin: "WarmConnect team notifications",
+};
+
+export function NotificationCenter({ role }: { role: Role }) {
   const {
     db,
     currentUser,
-    isOrganizer,
-    respondToDispatch,
-    setVolunteerStatus,
-    reviewFundPayment,
     markNotificationRead,
     markNotificationsRead,
   } = useStore();
-  const { success, error } = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const notifications = useMemo(
-    () => dashboardNotifications(db, currentUser, isOrganizer),
-    [db, currentUser, isOrganizer],
+    () => dashboardNotifications(db, currentUser),
+    [db, currentUser],
   );
   const unread = notifications.filter((notification) => !notification.read);
   const unreadCount = unread.length;
@@ -72,70 +72,10 @@ export function NotificationCenter({ scope }: { scope: "user" | "organizer" }) {
 
   function openNotification(notification: AppNotification) {
     markNotificationRead(notification.id, true);
-    const target = notificationTarget(notification, scope);
+    const target = notificationTarget(notification, role);
     if (target) {
       navigate(target);
       setOpen(false);
-    }
-  }
-
-  function handleDispatch(notification: AppNotification, accept: boolean) {
-    const dispatch = db.dispatches.find(
-      (item) =>
-        item.requestId === notification.entityId &&
-        item.volunteerId === notification.recipientId &&
-        item.status === "notified",
-    );
-    if (!dispatch) {
-      markNotificationRead(notification.id, true);
-      error("Dispatch already handled", "This nearby request has already been answered or reassigned.");
-      return;
-    }
-    const result = respondToDispatch(dispatch.id, accept);
-    if (!result.ok) {
-      error("Couldn't respond to dispatch", result.error);
-      return;
-    }
-    success(
-      accept ? "Dispatch accepted" : "Dispatch declined",
-      accept
-        ? "The request is now assigned to you. Open the field app for details."
-        : "Automation will alert the next nearest suitable volunteer.",
-    );
-  }
-
-  function handleApproveVolunteer(notification: AppNotification) {
-    if (!notification.entityId) return;
-    const result = setVolunteerStatus(notification.entityId, "approved");
-    if (result.ok) {
-      success("Volunteer approved", `${result.data.name} can now be matched to nearby requests.`);
-      markNotificationRead(notification.id, true);
-    } else {
-      error("Couldn't approve volunteer", result.error);
-    }
-  }
-
-  function handlePaymentReview(notification: AppNotification, decision: "approve" | "reject") {
-    if (!notification.entityId) return;
-    const payment = db.fundPayments.find((item) => item.id === notification.entityId);
-    if (!payment) return;
-    const result = reviewFundPayment(
-      notification.entityId,
-      decision,
-      decision === "approve" && payment.status === "flagged"
-        ? "Organizer overrode the automated risk hold."
-        : undefined,
-    );
-    if (result.ok) {
-      success(
-        decision === "approve" ? "Payout approved" : "Payout rejected",
-        decision === "approve"
-          ? "The volunteer can now send the UPI payment from the field app."
-          : "The payout is blocked and the record remains visible to organizers.",
-      );
-      markNotificationRead(notification.id, true);
-    } else {
-      error("Couldn't update payout", result.error);
     }
   }
 
@@ -162,11 +102,9 @@ export function NotificationCenter({ scope }: { scope: "user" | "organizer" }) {
           <div className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(74vh,620px)] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-sand bg-white shadow-lift animate-fade-up">
             <div className="flex items-start justify-between gap-3 border-b border-sand px-4 py-3.5">
               <div>
-                <p className="text-[13px] font-semibold text-ink">
-                  {scope === "organizer" ? "Organizer notifications" : "Your notifications"}
-                </p>
+                <p className="text-[13px] font-semibold text-ink">{workspaceLabels[role]}</p>
                 <p className="mt-0.5 text-[10.5px] text-ink-muted">
-                  {unreadCount ? `${unreadCount} unread · automation alerts appear here` : "You're all caught up"}
+                  {unreadCount ? `${unreadCount} unread · click to open the related record` : "You're all caught up"}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -198,172 +136,82 @@ export function NotificationCenter({ scope }: { scope: "user" | "organizer" }) {
                   </span>
                   <p className="mt-3 text-[12.5px] font-semibold text-ink">Nothing needs your attention</p>
                   <p className="mt-1 text-[11px] leading-5 text-ink-muted">
-                    Nearby volunteer matches, approvals and risk alerts will show up here.
+                    New applications, ad reviews, contributions and fund updates will show up here.
                   </p>
                 </div>
               ) : (
                 <div className="divide-y divide-sand/70">
                   {notifications.map((notification) => {
                     const Icon = kindIcons[notification.kind];
-                    const dispatch =
-                      notification.audience === "volunteer" && notification.action === "accept_dispatch"
-                        ? db.dispatches.find(
-                            (item) =>
-                              item.requestId === notification.entityId &&
-                              item.volunteerId === notification.recipientId &&
-                              item.status === "notified",
-                          )
-                        : undefined;
-                    const payment =
-                      notification.audience === "organizer" && notification.entityId && notification.entityType === "payment"
-                        ? db.fundPayments.find((item) => item.id === notification.entityId)
-                        : undefined;
-                    const volunteer =
-                      notification.audience === "organizer" && notification.entityType === "volunteer" && notification.entityId
-                        ? db.volunteers.find((item) => item.id === notification.entityId)
-                        : undefined;
-                    const canReviewPayment =
-                      payment &&
-                      (payment.status === "pending_approval" || payment.status === "flagged") &&
-                      (notification.action === "approve_fund" || notification.action === "review_risk");
-                    const canPay = payment && payment.status === "approved" && notification.action === "pay_upi";
+                    const target = notificationTarget(notification, role);
                     return (
-                      <div
+                      <button
                         key={notification.id}
+                        type="button"
                         onClick={() => openNotification(notification)}
                         className={cn(
-                          "cursor-pointer px-4 py-3.5 transition hover:bg-cream/50",
+                          "flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-cream/50",
                           !notification.read && "bg-cream/35",
                         )}
                       >
-                        <div className="flex items-start gap-3">
-                          <span
-                            className={cn(
-                              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                              notification.kind === "risk" || notification.priority === "critical"
-                                ? "bg-[#FDECEA] text-[#B42318]"
-                                : notification.kind === "fund"
-                                  ? "bg-pine-50 text-pine-700"
-                                  : notification.kind === "dispatch"
-                                    ? "bg-ember-50 text-ember-600"
-                                    : "bg-cream text-ink-muted",
-                            )}
-                          >
-                            <Icon className="h-4 w-4" aria-hidden="true" />
+                        <span
+                          className={cn(
+                            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                            notification.priority === "critical"
+                              ? "bg-[#FDECEA] text-[#B42318]"
+                              : notification.kind === "fund"
+                                ? "bg-pine-50 text-pine-700"
+                                : notification.kind === "ad" || notification.kind === "application"
+                                  ? "bg-ember-50 text-ember-600"
+                                  : "bg-cream text-ink-muted",
+                          )}
+                        >
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-start justify-between gap-2">
+                            <span
+                              className={cn(
+                                "text-[12px] leading-5 text-ink",
+                                !notification.read ? "font-semibold" : "font-medium",
+                              )}
+                            >
+                              {notification.title}
+                            </span>
+                            {!notification.read ? (
+                              <span
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember-500"
+                                aria-label="Unread"
+                              />
+                            ) : null}
                           </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-2">
-                              <p className={cn("text-[12px] leading-5 text-ink", !notification.read ? "font-semibold" : "font-medium")}>
-                                {notification.title}
-                              </p>
-                              {!notification.read ? (
-                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember-500" aria-label="Unread" />
-                              ) : null}
-                            </div>
-                            <p className="mt-0.5 text-[11px] leading-[1.45] text-ink-muted">{notification.body}</p>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9.5px] text-ink-muted">
-                              <span className="font-semibold uppercase tracking-[0.08em]">
-                                {notification.audience === "volunteer" ? "Volunteer alert" : notification.kind}
+                          <span className="mt-0.5 block text-[11px] leading-[1.45] text-ink-muted">
+                            {notification.body}
+                          </span>
+                          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9.5px] text-ink-muted">
+                            <span className="font-semibold uppercase tracking-[0.08em]">
+                              {NOTIFICATION_KIND_LABELS[notification.kind]}
+                            </span>
+                            <span>·</span>
+                            <span>{timeAgo(notification.createdAt)}</span>
+                            {notification.priority === "high" || notification.priority === "critical" ? (
+                              <span className="rounded-full bg-ember-50 px-1.5 py-0.5 font-semibold uppercase tracking-[0.06em] text-ember-700">
+                                {notification.priority}
                               </span>
-                              <span>·</span>
-                              <span>{timeAgo(notification.createdAt)}</span>
-                            </div>
-
-                            {notification.action === "accept_dispatch" && notification.audience === "volunteer" && dispatch ? (
-                              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                <button
-                                  type="button"
-                                  data-action="dispatch-accept"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleDispatch(notification, true);
-                                  }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-pine-700 px-3 text-[11px] font-semibold text-white transition hover:bg-pine-600"
-                                >
-                                  <Check className="h-3 w-3" aria-hidden="true" /> Accept
-                                </button>
-                                <button
-                                  type="button"
-                                  data-action="dispatch-decline"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleDispatch(notification, false);
-                                  }}
-                                  className="inline-flex h-8 items-center rounded-lg border border-sand bg-white px-3 text-[11px] font-semibold text-ink transition hover:bg-cream"
-                                >
-                                  Decline
-                                </button>
-                              </div>
                             ) : null}
-
-                            {notification.action === "approve_volunteer" && notification.audience === "organizer" && volunteer?.status === "pending" ? (
-                              <div className="mt-2.5">
-                                <button
-                                  type="button"
-                                  data-action="approve-volunteer"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleApproveVolunteer(notification);
-                                  }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-pine-700 px-3 text-[11px] font-semibold text-white transition hover:bg-pine-600"
-                                >
-                                  <UserCheck className="h-3 w-3" aria-hidden="true" /> Approve volunteer
-                                </button>
-                              </div>
+                            {target ? (
+                              <span className="font-semibold text-pine-700">Open →</span>
                             ) : null}
-
-                            {canReviewPayment ? (
-                              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                <button
-                                  type="button"
-                                  data-action="approve-payment"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handlePaymentReview(notification, "approve");
-                                  }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-pine-700 px-3 text-[11px] font-semibold text-white transition hover:bg-pine-600"
-                                >
-                                  <HandCoins className="h-3 w-3" aria-hidden="true" /> Approve payout
-                                </button>
-                                <button
-                                  type="button"
-                                  data-action="reject-payment"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handlePaymentReview(notification, "reject");
-                                  }}
-                                  className="inline-flex h-8 items-center rounded-lg border border-sand bg-white px-3 text-[11px] font-semibold text-ink transition hover:bg-cream"
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            ) : null}
-
-                            {canPay && payment ? (
-                              <div className="mt-2.5">
-                                <button
-                                  type="button"
-                                  data-action="record-payment"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    openNotification(notification);
-                                  }}
-                                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-pine-700 px-3 text-[11px] font-semibold text-white transition hover:bg-pine-600"
-                                >
-                                  <Wallet className="h-3 w-3" aria-hidden="true" /> Record UPI payment
-                                </button>
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
+                          </span>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
               )}
             </div>
             <div className="border-t border-sand px-4 py-2.5 text-[10px] text-ink-muted">
-              Click a notification to jump to the related record. Automation only routes alerts to the right person.
+              Notifications only route to records your role can access.
             </div>
           </div>
         </>

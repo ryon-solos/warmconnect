@@ -4,24 +4,21 @@ import { useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
-  BadgeCheck,
   Banknote,
-  ClipboardList,
+  ClipboardCheck,
   CornerDownLeft,
   FileText,
   HandCoins,
-  MapPin,
-  PackageCheck,
+  Layers,
+  Megaphone,
   Search,
   Sparkles,
   UserRound,
-  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
 import {
-  SEARCH_GROUP_LABELS,
   SEARCH_TYPE_LABELS,
   recentSearchCandidates,
   searchDatabase,
@@ -32,32 +29,67 @@ import {
 import { cn } from "../../lib/utils";
 
 const typeIcons: Record<SearchResultType, LucideIcon> = {
-  request: ClipboardList,
   campaign: Sparkles,
   donation: Banknote,
-  volunteer: UserRound,
-  distribution: PackageCheck,
-  expenditure: FileText,
-  payment: Wallet,
-  dispatch: MapPin,
+  volunteer_application: UserRound,
+  pool_entry: FileText,
+  ad_pool: Layers,
+  ad: Megaphone,
+  organizer_application: ClipboardCheck,
+  grant: HandCoins,
   activity: Activity,
 };
 
-const organizerShortcuts: { label: string; path: string; icon: LucideIcon }[] = [
-  { label: "Review assistance requests", path: "/organizer/requests", icon: ClipboardList },
-  { label: "Automation & UPI payouts", path: "/organizer/automation", icon: HandCoins },
-  { label: "Volunteers", path: "/organizer/volunteers", icon: UserRound },
-  { label: "Contributions & spending", path: "/organizer/donations", icon: Banknote },
-  { label: "Field companion app", path: "/companion", icon: BadgeCheck },
-];
+interface Shortcut {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+}
 
-const userShortcuts: { label: string; path: string; icon: LucideIcon }[] = [
-  { label: "My requests", path: "/dashboard/requests", icon: ClipboardList },
-  { label: "My contributions", path: "/dashboard/donations", icon: Banknote },
-  { label: "Volunteering & field payouts", path: "/dashboard/volunteer", icon: UserRound },
-  { label: "Supported campaigns", path: "/dashboard/campaigns", icon: Sparkles },
-  { label: "Field companion app", path: "/companion", icon: BadgeCheck },
-];
+const shortcutsByScope: Record<SearchScope, Shortcut[]> = {
+  donor: [
+    { label: "Make a contribution", path: "/donate", icon: Banknote },
+    { label: "My contributions", path: "/dashboard/donations", icon: FileText },
+    { label: "Supported campaigns", path: "/dashboard/campaigns", icon: Sparkles },
+    { label: "My volunteer applications", path: "/dashboard/volunteer", icon: UserRound },
+    { label: "Explore campaigns", path: "/campaigns", icon: Sparkles },
+  ],
+  organizer: [
+    { label: "Your campaigns", path: "/organizer/campaigns", icon: Sparkles },
+    { label: "Private pool & expenses", path: "/organizer/pool", icon: Banknote },
+    { label: "Contributions", path: "/organizer/contributions", icon: FileText },
+    { label: "Volunteer applications", path: "/organizer/volunteer-applications", icon: UserRound },
+    { label: "Organizer transparency", path: "/organizer/transparency", icon: ClipboardCheck },
+  ],
+  advertiser: [
+    { label: "Ad pools & pacing", path: "/advertiser/pools", icon: Layers },
+    { label: "Ad creatives", path: "/advertiser/ads", icon: Megaphone },
+    { label: "Daily statements", path: "/advertiser/reporting", icon: FileText },
+    { label: "Prepaid wallet", path: "/advertiser/wallet", icon: Banknote },
+    { label: "Advertiser guide", path: "/advertise", icon: Sparkles },
+  ],
+  admin: [
+    { label: "Organizer applications", path: "/admin/organizer-applications", icon: ClipboardCheck },
+    { label: "Ad creative review", path: "/admin/ad-review", icon: Megaphone },
+    { label: "Direct Fund & grants", path: "/admin/direct-fund", icon: HandCoins },
+    { label: "Public campaigns", path: "/campaigns", icon: Sparkles },
+    { label: "Public ledger", path: "/transparency", icon: FileText },
+  ],
+};
+
+const placeholderByScope: Record<SearchScope, string> = {
+  donor: "Search campaigns, contributions, volunteer applications…",
+  organizer: "Search campaigns, pool entries, donors, applicants…",
+  advertiser: "Search your ad pools, creatives, campaigns…",
+  admin: "Search applications, ads, grants, pools, campaigns…",
+};
+
+const scopeLabels: Record<SearchScope, string> = {
+  donor: "Your records",
+  organizer: "Organizer",
+  advertiser: "Advertiser",
+  admin: "WarmConnect team",
+};
 
 export function UniversalSearch({ scope }: { scope: SearchScope }) {
   const { db, currentUser } = useStore();
@@ -66,7 +98,6 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -106,19 +137,8 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
     () => (query.trim() ? [] : recentSearchCandidates(db, scope, currentUser)),
     [db, query, scope, currentUser],
   );
-  const shortcuts = scope === "organizer" ? organizerShortcuts : userShortcuts;
-  const navigable = query.trim() ? results : shortcuts;
-  const totalNavigable = navigable.length;
-
-  const groupedResults = useMemo(() => {
-    const groups: { type: SearchResultType; label: string; items: SearchResult[] }[] = [];
-    for (const result of results) {
-      const existing = groups.find((group) => group.type === result.type);
-      if (existing) existing.items.push(result);
-      else groups.push({ type: result.type, label: SEARCH_GROUP_LABELS[result.type], items: [result] });
-    }
-    return groups;
-  }, [results]);
+  const shortcuts = shortcutsByScope[scope];
+  const totalNavigable = query.trim() ? results.length : shortcuts.length;
 
   function close() {
     setOpen(false);
@@ -149,12 +169,57 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
     }
   }
 
-  function selectResultByIndex(flatIndex: number) {
-    const result = results[flatIndex];
-    if (result) choosePath(result.path);
+  function ResultRow({
+    result,
+    index,
+    active,
+  }: {
+    result: SearchResult;
+    index?: number;
+    active?: boolean;
+  }) {
+    const Icon = typeIcons[result.type];
+    const content = (
+      <>
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold text-ink">{result.title}</span>
+          <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-4 text-ink-muted">
+            {result.subtitle}
+          </span>
+        </span>
+        <span className="mt-1 shrink-0 rounded-md bg-cream px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-ink-muted">
+          {SEARCH_TYPE_LABELS[result.type]}
+        </span>
+      </>
+    );
+    if (index !== undefined) {
+      return (
+        <button
+          type="button"
+          onMouseEnter={() => setActiveIndex(index)}
+          onClick={() => choosePath(result.path)}
+          className={cn(
+            "flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition",
+            active ? "bg-cream" : "hover:bg-cream/60",
+          )}
+        >
+          {content}
+        </button>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => choosePath(result.path)}
+        className="flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-cream/60"
+      >
+        {content}
+      </button>
+    );
   }
-
-  let flatIndex = query.trim() ? 0 : -1;
 
   return (
     <>
@@ -165,11 +230,7 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
         aria-label="Open universal search"
       >
         <Search className="h-4 w-4 shrink-0 text-ink-muted transition group-hover:text-pine-700" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">
-          {scope === "organizer"
-            ? "Search requests, volunteers, payouts, UPI IDs…"
-            : "Search your requests, campaigns, contributions…"}
-        </span>
+        <span className="min-w-0 flex-1 truncate">{placeholderByScope[scope]}</span>
         <kbd className="hidden shrink-0 items-center gap-0.5 rounded-md border border-sand bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline-flex">
           ⌘K
         </kbd>
@@ -198,17 +259,13 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={onInputKeyDown}
-                    placeholder={
-                      scope === "organizer"
-                        ? "Try a request ID, volunteer, vendor, UPI ID, or “flagged”…"
-                        : "Try a request ID, campaign, contribution reference…"
-                    }
+                    placeholder={placeholderByScope[scope]}
                     className="h-8 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-muted/70"
                     autoComplete="off"
                     spellCheck={false}
                   />
                   <span className="hidden shrink-0 rounded-md bg-cream px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted sm:inline">
-                    {scope === "organizer" ? "Organizer" : "Your records"}
+                    {scopeLabels[scope]}
                   </span>
                   <button
                     type="button"
@@ -220,7 +277,7 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                   </button>
                 </div>
 
-                <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-3">
+                <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-3">
                   {!query.trim() ? (
                     <div className="space-y-4">
                       <div>
@@ -244,7 +301,9 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
                                   <Icon className="h-4 w-4" aria-hidden="true" />
                                 </span>
-                                <span className="flex-1 text-[13px] font-medium text-ink">{shortcut.label}</span>
+                                <span className="flex-1 text-[13px] font-medium text-ink">
+                                  {shortcut.label}
+                                </span>
                                 <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                               </button>
                             );
@@ -257,28 +316,9 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                             Recent records to jump back into
                           </p>
                           <div className="mt-1.5 space-y-0.5">
-                            {recents.map((result) => {
-                              const Icon = typeIcons[result.type];
-                              return (
-                                <button
-                                  key={`recent-${result.type}-${result.id}`}
-                                  type="button"
-                                  onClick={() => choosePath(result.path)}
-                                  className="flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-cream/60"
-                                >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cream text-ink-muted">
-                                    <Icon className="h-4 w-4" aria-hidden="true" />
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-[13px] font-medium text-ink">{result.title}</span>
-                                    <span className="mt-0.5 block truncate text-[11px] text-ink-muted">{result.subtitle}</span>
-                                  </span>
-                                  <span className="mt-1 shrink-0 rounded-md bg-cream px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-ink-muted">
-                                    {SEARCH_TYPE_LABELS[result.type]}
-                                  </span>
-                                </button>
-                              );
-                            })}
+                            {recents.map((result) => (
+                              <ResultRow key={`recent-${result.type}-${result.id}`} result={result} />
+                            ))}
                           </div>
                         </div>
                       ) : null}
@@ -290,50 +330,21 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                       </span>
                       <p className="mt-3 text-sm font-semibold text-ink">No matches for “{query.trim()}”</p>
                       <p className="mx-auto mt-1 max-w-sm text-[12px] leading-5 text-ink-muted">
-                        {scope === "organizer"
-                          ? "Search by request ID, person, vendor, UPI ID, campaign, receipt or payment reference."
-                          : "Search your own requests, contributions, supported campaigns and volunteer payouts."}
+                        Search by campaign name, reference, donor, applicant, pool or vendor.
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      {groupedResults.map((group) => (
-                        <div key={group.type}>
-                          <p className="flex items-center justify-between px-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-                            <span>{group.label}</span>
-                            <span className="font-mono text-[9px] text-ink-muted/70">{group.items.length}</span>
-                          </p>
-                          <div className="mt-1.5 space-y-0.5">
-                            {group.items.map((result) => {
-                              const Icon = typeIcons[result.type];
-                              const index = flatIndex;
-                              flatIndex += 1;
-                              return (
-                                <button
-                                  key={`${result.type}-${result.id}`}
-                                  type="button"
-                                  onMouseEnter={() => setActiveIndex(index)}
-                                  onClick={() => selectResultByIndex(index)}
-                                  className={cn(
-                                    "flex w-full items-start gap-3 rounded-xl px-2.5 py-2.5 text-left transition",
-                                    activeIndex === index ? "bg-cream" : "hover:bg-cream/60",
-                                  )}
-                                >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-pine-700 ring-1 ring-sand">
-                                    <Icon className="h-4 w-4" aria-hidden="true" />
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-[13px] font-semibold text-ink">{result.title}</span>
-                                    <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-4 text-ink-muted">{result.subtitle}</span>
-                                  </span>
-                                  <span className="mt-1 shrink-0 rounded-md bg-cream px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-ink-muted">
-                                    {SEARCH_TYPE_LABELS[result.type]}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
+                    <div className="space-y-0.5">
+                      <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                        Results · {results.length}
+                      </p>
+                      {results.map((result, index) => (
+                        <ResultRow
+                          key={`${result.type}-${result.id}`}
+                          result={result}
+                          index={index}
+                          active={activeIndex === index}
+                        />
                       ))}
                     </div>
                   )}
@@ -353,9 +364,7 @@ export function UniversalSearch({ scope }: { scope: SearchScope }) {
                       <kbd className="rounded border border-sand bg-white px-1 font-mono">esc</kbd> close
                     </span>
                   </div>
-                  <span className="hidden truncate sm:inline">
-                    Searches {scope === "organizer" ? "requests, campaigns, donations, volunteers, distributions, expenditures, payouts & automation" : "your requests, donations, campaigns and volunteer payouts"}
-                  </span>
+                  <span className="hidden truncate sm:inline">Searches only records this role can access</span>
                 </div>
               </div>
             </div>,

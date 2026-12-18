@@ -8,8 +8,24 @@ if [[ -z "$SDK" ]]; then
   exit 1
 fi
 JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}"
-BT="$SDK/build-tools/34.0.0"
-PLATFORM="$SDK/platforms/android-34/android.jar"
+BT_VERSION="${BUILD_TOOLS_VERSION:-}"
+if [[ -z "$BT_VERSION" ]]; then
+  if [[ -d "$SDK/build-tools/34.0.0" ]]; then
+    BT_VERSION="34.0.0"
+  else
+    BT_VERSION="$(ls "$SDK/build-tools" | sort -V | tail -n 1)"
+  fi
+fi
+PLATFORM_VERSION="${PLATFORM_VERSION:-}"
+if [[ -z "$PLATFORM_VERSION" ]]; then
+  if [[ -d "$SDK/platforms/android-34" ]]; then
+    PLATFORM_VERSION="android-34"
+  else
+    PLATFORM_VERSION="$(ls "$SDK/platforms" | sort -V | tail -n 1)"
+  fi
+fi
+BT="$SDK/build-tools/$BT_VERSION"
+PLATFORM="$SDK/platforms/$PLATFORM_VERSION/android.jar"
 OUT="$ROOT/android/build"
 SRC="$ROOT/android/app/src/main"
 
@@ -26,8 +42,8 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
   --java "$OUT/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 2 \
-  --version-name 1.1.0 \
+  --version-code 3 \
+  --version-name 1.2.0 \
   --auto-add-overlay
 
 find "$OUT/gen" "$SRC/java" -name '*.java' > "$OUT/sources.txt"

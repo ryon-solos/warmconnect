@@ -1,26 +1,30 @@
 # WarmConnect Field — Android companion wrapper
 
 A tiny WebView wrapper around `https://ryon-solos.github.io/warmconnect/companion`.
-The APK shows only notifications and approvals (no dashboards or navigation), and exposes a
-JavaScript bridge so the web companion can trigger native Android notifications and UPI
-payment intents.
+The app is a focused field kit for head organizers: campaign alerts, campaign-scoped volunteer
+applications, private pool balances, and the Android APK download link. Full dashboards
+(donor, organizer, advertiser, admin) stay on the web app.
+
+Because the wrapper loads the deployed `/companion` page, web-only companion updates appear without
+rebuilding the APK. Rebuild when native wrapper code, permissions, metadata, or offline copy change.
 
 ## What the bridge provides
 
 The companion page calls `window.AndroidField`:
 
 - `notify(title, body)` — posts a native Android notification that opens the companion.
-- `openUpi(uri)` — launches the device's UPI app with the `upi://pay?...` intent.
 
-If no UPI app is installed, the app shows a short toast instead of crashing. In a normal browser
-the companion falls back to a copyable UPI link.
+External links open in the device browser; anything not on `ryon-solos.github.io` is handed off
+with an Android `VIEW` intent.
 
 ## Build
 
-The APK is built without Gradle, using only the Android command-line tools:
+The APK is built without Gradle, using only the Android command-line tools.
 
-Requires JDK 17 and Android SDK Platform 34 + Build-Tools 34.0.0 (`ANDROID_HOME` or
-`ANDROID_SDK_ROOT`).
+Requires JDK 17+ and Android SDK Platform 34+ with matching Build-Tools (`ANDROID_HOME` or
+`ANDROID_SDK_ROOT`). By default the script uses Build-Tools 34.0.0 / Platform `android-34` when
+present, otherwise it selects the newest installed versions. Override with `BUILD_TOOLS_VERSION`
+and `PLATFORM_VERSION` if needed.
 
 ```bash
 JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk ./android/scripts/build.sh

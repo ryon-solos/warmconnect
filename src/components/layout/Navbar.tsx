@@ -4,31 +4,31 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ChevronDown,
-  HeartHandshake,
   LayoutDashboard,
   LogOut,
   Menu,
+  Megaphone,
   ShieldCheck,
   UserRound,
   X,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
-import { cn } from "../../lib/utils";
+import { ROLE_LABELS } from "../../lib/constants";
+import { cn, roleHomePath } from "../../lib/utils";
 import { Avatar, ButtonLink } from "../ui";
 import { BrandMark } from "./BrandMark";
 
 const links = [
-  { to: "/", label: "Home", end: true },
-  { to: "/request-help", label: "Get help" },
   { to: "/campaigns", label: "Campaigns" },
-  { to: "/donate", label: "Donate" },
-  { to: "/volunteer", label: "Volunteer" },
+  { to: "/direct-fund", label: "Direct Fund" },
+  { to: "/advertise", label: "Advertise" },
+  { to: "/organizers/apply", label: "For organizers" },
   { to: "/transparency", label: "Transparency" },
 ];
 
 export function Navbar() {
-  const { currentUser, isOrganizer, logout } = useStore();
+  const { currentUser, logout } = useStore();
   const { info } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -86,7 +86,9 @@ export function Navbar() {
     navigate("/");
   }
 
-  const dashboardHref = isOrganizer ? "/organizer" : "/dashboard";
+  const dashboardHref = currentUser ? roleHomePath(currentUser.role) : "/login";
+  const roleLabel = currentUser ? ROLE_LABELS[currentUser.role] : "";
+  const WorkspaceIcon = currentUser?.role === "advertiser" ? Megaphone : currentUser?.role === "organizer" || currentUser?.role === "admin" ? ShieldCheck : UserRound;
 
   return (
     <header
@@ -102,15 +104,14 @@ export function Navbar() {
           <BrandMark />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
           {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.end}
               className={({ isActive }) =>
                 cn(
-                  "relative flex h-[72px] items-center px-3 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30",
+                  "relative flex h-[72px] items-center px-2.5 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-700/30 xl:px-3 xl:text-[14px]",
                   isActive
                     ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:bg-pine-700"
                     : "font-medium text-ink-600 hover:text-ink",
@@ -143,26 +144,21 @@ export function Navbar() {
                 <span className="text-[13px] font-semibold text-ink">
                   {currentUser.name.split(" ")[0]}
                 </span>
-                <ChevronDown className={cn("h-3.5 w-3.5 text-ink-muted transition", menuOpen && "rotate-180")} aria-hidden="true" />
+                <ChevronDown
+                  className={cn("h-3.5 w-3.5 text-ink-muted transition", menuOpen && "rotate-180")}
+                  aria-hidden="true"
+                />
               </button>
               {menuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-sand bg-white p-1.5 shadow-lift animate-fade-in"
+                  className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-sand bg-white p-1.5 shadow-lift animate-fade-in"
                 >
                   <div className="border-b border-sand px-3 py-2.5">
                     <p className="truncate text-[13px] font-semibold text-ink">{currentUser.name}</p>
                     <p className="truncate text-[11px] text-ink-muted">{currentUser.email}</p>
                     <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-pine-600">
-                      {isOrganizer ? (
-                        <>
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Organizer
-                        </>
-                      ) : (
-                        <>
-                          <UserRound className="h-3 w-3" aria-hidden="true" /> Community member
-                        </>
-                      )}
+                      <WorkspaceIcon className="h-3 w-3" aria-hidden="true" /> {roleLabel}
                     </p>
                   </div>
                   <Link
@@ -171,25 +167,21 @@ export function Navbar() {
                     className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                   >
                     <LayoutDashboard className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-                    {isOrganizer ? "Organizer workspace" : "Your dashboard"}
+                    {currentUser.role === "organizer"
+                      ? "Organizer workspace"
+                      : currentUser.role === "advertiser"
+                        ? "Advertiser portal"
+                        : currentUser.role === "admin"
+                          ? "WarmConnect admin"
+                          : "Your dashboard"}
                   </Link>
-                  {isOrganizer ? (
-                    <Link
-                      role="menuitem"
-                      to="/dashboard"
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
-                    >
-                      <UserRound className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-                      My personal dashboard
-                    </Link>
-                  ) : null}
                   <Link
                     role="menuitem"
-                    to="/volunteer"
+                    to="/companion"
                     className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-600 transition hover:bg-cream hover:text-ink"
                   >
-                    <HeartHandshake className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-                    Volunteer with us
+                    <ShieldCheck className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                    Organizer field companion
                   </Link>
                   <button
                     role="menuitem"
@@ -211,7 +203,11 @@ export function Navbar() {
               Log in
             </Link>
           )}
-          <ButtonLink to="/donate" size="md" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
+          <ButtonLink
+            to="/donate"
+            size="md"
+            trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+          >
             Donate
           </ButtonLink>
         </div>
@@ -246,64 +242,69 @@ export function Navbar() {
               style={{ top: mobileTop }}
               className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto border-t border-sand bg-white px-4 pb-8 pt-4 animate-fade-in lg:hidden"
             >
-          <nav aria-label="Mobile navigation" className="space-y-0.5">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
-                    isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
-                  )
-                }
-              >
-                {link.label}
-                <span className="text-ink-muted" aria-hidden="true">→</span>
-              </NavLink>
-            ))}
-            <NavLink
-              to="/ad-support"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
-                  isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
-                )
-              }
-            >
-              Ad-to-support
-              <span className="text-ink-muted" aria-hidden="true">→</span>
-            </NavLink>
-            {currentUser ? (
-              <NavLink
-                to={dashboardHref}
-                className="flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] font-medium text-ink-600 transition hover:text-ink"
-              >
-                {isOrganizer ? "Organizer workspace" : "Your dashboard"}
-                <span className="text-ink-muted" aria-hidden="true">→</span>
-              </NavLink>
-            ) : null}
-          </nav>
-          <div className="mt-6 grid gap-2.5">
-            <ButtonLink to="/donate" size="lg" fullWidth trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-              Make a difference
-            </ButtonLink>
-            {currentUser ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-sand bg-white text-sm font-semibold text-ink transition hover:bg-cream"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign out
-              </button>
-            ) : (
-              <ButtonLink to="/login" variant="outline" size="lg" fullWidth>
-                Log in to your account
-              </ButtonLink>
-            )}
-          </div>
+              <nav aria-label="Mobile navigation" className="space-y-0.5">
+                <NavLink
+                  to="/"
+                  end
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
+                      isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
+                    )
+                  }
+                >
+                  Home
+                  <span className="text-ink-muted" aria-hidden="true">→</span>
+                </NavLink>
+                {links.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] transition",
+                        isActive ? "font-semibold text-pine-700" : "font-medium text-ink-600 hover:text-ink",
+                      )
+                    }
+                  >
+                    {link.label}
+                    <span className="text-ink-muted" aria-hidden="true">→</span>
+                  </NavLink>
+                ))}
+                {currentUser ? (
+                  <NavLink
+                    to={dashboardHref}
+                    className="flex items-center justify-between border-b border-sand px-2 py-3.5 text-[16px] font-medium text-ink-600 transition hover:text-ink"
+                  >
+                    {roleLabel} workspace
+                    <span className="text-ink-muted" aria-hidden="true">→</span>
+                  </NavLink>
+                ) : null}
+              </nav>
+              <div className="mt-6 grid gap-2.5">
+                <ButtonLink
+                  to="/donate"
+                  size="lg"
+                  fullWidth
+                  trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Donate to a campaign
+                </ButtonLink>
+                {currentUser ? (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-sand bg-white text-sm font-semibold text-ink transition hover:bg-cream"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    Sign out
+                  </button>
+                ) : (
+                  <ButtonLink to="/login" variant="outline" size="lg" fullWidth>
+                    Log in to your account
+                  </ButtonLink>
+                )}
+              </div>
               <p className="mt-auto pt-8 text-center text-[11px] leading-5 text-ink-muted">
                 WarmConnect is a demonstration product. Sample data only.
               </p>

@@ -49,8 +49,9 @@ export function ResetDemo({ className }: { className?: string }) {
         }
       >
         <p className="text-[13px] leading-6 text-ink-muted">
-          You will be signed out. Requests, contributions, campaigns, volunteer applications and
-          ledger entries created during this session will be removed. This action cannot be undone.
+          You will be signed out. Campaigns, contributions, pool entries, ad pools, organizer
+          applications and notifications created during this session will be removed. This action
+          cannot be undone.
         </p>
       </Modal>
     </>

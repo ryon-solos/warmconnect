@@ -1,81 +1,18 @@
 import type {
-  AssistanceCategory,
+  AdPoolTarget,
+  AdStatus,
   CampaignCategory,
   CampaignStatus,
-  RequestStatus,
-  Urgency,
-  VolunteerActivity,
-  VolunteerStatus,
-  VerificationStatus,
+  DonationDestination,
+  OrganizerApplicationStatus,
+  PoolExpenseCategory,
+  PoolEntryKind,
   Role,
+  VerificationStatus,
+  VolunteerApplicationStatus,
 } from "../types";
 
 export type Tone = "neutral" | "info" | "amber" | "success" | "danger" | "ember";
-
-export const REQUEST_STATUS_META: Record<
-  RequestStatus,
-  { label: string; tone: Tone; description: string }
-> = {
-  submitted: {
-    label: "Submitted",
-    tone: "neutral",
-    description: "Your request has been received and is waiting in the review queue.",
-  },
-  under_review: {
-    label: "Under review",
-    tone: "info",
-    description: "An organizer is reviewing the details and checking eligibility.",
-  },
-  approved: {
-    label: "Approved",
-    tone: "amber",
-    description: "Your request has been approved and is being matched with supplies.",
-  },
-  assigned: {
-    label: "Assistance assigned",
-    tone: "ember",
-    description: "A volunteer and a supply bundle have been assigned to your request.",
-  },
-  fulfilled: {
-    label: "Fulfilled",
-    tone: "success",
-    description: "The requested essentials have been delivered.",
-  },
-  declined: {
-    label: "Declined",
-    tone: "danger",
-    description: "This request could not be approved. Contact the team for support.",
-  },
-};
-
-export const REQUEST_STATUS_ORDER: RequestStatus[] = [
-  "submitted",
-  "under_review",
-  "approved",
-  "assigned",
-  "fulfilled",
-];
-
-export const URGENCY_META: Record<Urgency, { label: string; tone: Tone; description: string }> = {
-  low: { label: "Low", tone: "neutral", description: "Stable for now — routine support." },
-  medium: { label: "Medium", tone: "info", description: "Needs support within the next two weeks." },
-  high: { label: "High", tone: "amber", description: "Needs support within a few days." },
-  critical: { label: "Critical", tone: "danger", description: "Immediate safety or health concern." },
-};
-
-export const ASSISTANCE_CATEGORIES: {
-  value: AssistanceCategory;
-  label: string;
-  short: string;
-  description: string;
-}[] = [
-  { value: "blankets", label: "Thermal blankets", short: "Blankets", description: "Bedding, sleeping bags and thermal layers." },
-  { value: "warm_clothing", label: "Warm clothing", short: "Clothing", description: "Insulated coats, hats, gloves and socks." },
-  { value: "winter_footwear", label: "Winter footwear", short: "Footwear", description: "Waterproof boots and warm everyday shoes." },
-  { value: "heating", label: "Heating essentials", short: "Heating", description: "Space heaters, fuel vouchers and heat-retaining kits." },
-  { value: "emergency_kits", label: "Emergency winter kits", short: "Emergency kits", description: "A complete kit for sudden cold-weather emergencies." },
-  { value: "other", label: "Other essential supplies", short: "Other supplies", description: "Hygiene, medicine storage or other winter basics." },
-];
 
 export const CAMPAIGN_CATEGORY_LABELS: Record<CampaignCategory, string> = {
   blankets: "Blankets & bedding",
@@ -86,41 +23,75 @@ export const CAMPAIGN_CATEGORY_LABELS: Record<CampaignCategory, string> = {
   mixed: "Mixed essentials",
 };
 
-export const CAMPAIGN_STATUS_META: Record<CampaignStatus, { label: string; tone: Tone }> = {
-  active: { label: "Active", tone: "success" },
-  completed: { label: "Completed", tone: "neutral" },
-  paused: { label: "Paused", tone: "amber" },
+export const CAMPAIGN_STATUS_META: Record<
+  CampaignStatus,
+  { label: string; tone: Tone; description: string }
+> = {
+  active: { label: "Active", tone: "success", description: "Accepting donations and ad support." },
+  completed: { label: "Completed", tone: "neutral", description: "This campaign has finished." },
+  paused: { label: "Paused", tone: "amber", description: "Organizer has paused new support." },
 };
 
-export const VOLUNTEER_ACTIVITIES: { value: VolunteerActivity; label: string; description: string }[] = [
-  {
-    value: "community_coordination",
-    label: "Community coordination",
-    description: "Help neighbourhood partners and local hubs stay connected.",
-  },
-  {
-    value: "supply_collection",
-    label: "Supply collection",
-    description: "Sort, count and prepare donated winter essentials.",
-  },
-  {
-    value: "distribution",
-    label: "Distribution assistance",
-    description: "Deliver bundles and support distribution days.",
-  },
-  {
-    value: "promotion",
-    label: "Campaign promotion",
-    description: "Share accurate campaign stories with your community.",
-  },
-  { value: "other", label: "Other support", description: "Tell us where your skills can help." },
-];
+export const VOLUNTEER_APPLICATION_STATUS_META: Record<
+  VolunteerApplicationStatus,
+  { label: string; tone: Tone }
+> = {
+  pending: { label: "Pending head organizer", tone: "amber" },
+  approved: { label: "Approved by organizer", tone: "success" },
+  declined: { label: "Not selected", tone: "neutral" },
+};
 
-export const VOLUNTEER_STATUS_META: Record<VolunteerStatus, { label: string; tone: Tone }> = {
-  pending: { label: "Pending review", tone: "amber" },
-  approved: { label: "Approved", tone: "info" },
+export const POOL_EXPENSE_CATEGORY_LABELS: Record<PoolExpenseCategory, string> = {
+  supplies: "Supplies & goods",
+  logistics: "Logistics & transport",
+  operations: "Operations & compliance",
+  other: "Other",
+};
+
+export const POOL_ENTRY_KIND_LABELS: Record<PoolEntryKind, string> = {
+  donation: "Donation",
+  ad_revenue: "Ad revenue",
+  expense: "Expense",
+  payout: "Payout",
+  adjustment: "Adjustment",
+};
+
+export const AD_STATUS_META: Record<AdStatus, { label: string; tone: Tone }> = {
+  in_review: { label: "In review", tone: "amber" },
   active: { label: "Active", tone: "success" },
-  inactive: { label: "Inactive", tone: "neutral" },
+  paused: { label: "Paused", tone: "neutral" },
+  rejected: { label: "Rejected", tone: "danger" },
+};
+
+export const AD_POOL_STATUS_META: Record<
+  "active" | "paused" | "completed",
+  { label: string; tone: Tone }
+> = {
+  active: { label: "Active", tone: "success" },
+  paused: { label: "Paused", tone: "amber" },
+  completed: { label: "Budget spent", tone: "neutral" },
+};
+
+export const AD_TARGET_LABELS: Record<AdPoolTarget, string> = {
+  campaign: "Campaign pool",
+  direct: "WarmConnect Direct Fund",
+};
+
+export const ORGANIZER_APPLICATION_STATUS_META: Record<
+  OrganizerApplicationStatus,
+  { label: string; tone: Tone }
+> = {
+  submitted: { label: "Submitted", tone: "neutral" },
+  in_review: { label: "In review", tone: "info" },
+  video_call: { label: "Video call scheduled", tone: "amber" },
+  email_sent: { label: "Email sent", tone: "amber" },
+  approved: { label: "Approved", tone: "success" },
+  declined: { label: "Declined", tone: "danger" },
+};
+
+export const DONATION_DESTINATION_LABELS: Record<DonationDestination, string> = {
+  campaign: "Campaign",
+  direct: "WarmConnect Direct Fund",
 };
 
 export const VERIFICATION_META: Record<
@@ -130,31 +101,25 @@ export const VERIFICATION_META: Record<
   verified: {
     label: "Verified organizer",
     tone: "success",
-    description: "Governance documents, bank details and annual accounts have been independently checked.",
+    description: "Governance documents, bank details and annual accounts have been reviewed.",
   },
   pending: {
     label: "Verification pending",
     tone: "amber",
-    description: "Documents have been submitted and are with the review partner. Records are provisional.",
+    description: "Documents are with the review team. Records are provisional.",
   },
   demo: {
     label: "Demo organizer",
     tone: "info",
-    description:
-      "This is demonstration data inside a local browser. It is not a registered relief organization and nothing here is a real financial record.",
+    description: "This is demonstration data stored in a local browser. Nothing here is a real financial record.",
   },
 };
 
-export const EXPENDITURE_CATEGORY_LABELS: Record<string, string> = {
-  supplies: "Supplies & goods",
-  logistics: "Logistics & transport",
-  operations: "Operations & compliance",
-  other: "Other",
-};
-
 export const ROLE_LABELS: Record<Role, string> = {
-  user: "Community member",
-  organizer: "Organizer",
+  donor: "Supporter",
+  organizer: "Campaign organizer",
+  advertiser: "Advertiser",
+  admin: "WarmConnect team",
 };
 
 export const AVAILABILITY_OPTIONS = [
@@ -179,4 +144,14 @@ export const ESSENTIAL_LIBRARY = [
   "Electric space heater",
   "Emergency winter kit",
   "Emergency blanket",
+];
+
+export const ORGANIZATION_TYPES = [
+  "Community collective",
+  "Neighbourhood association",
+  "Local charity / nonprofit",
+  "School or parent group",
+  "Faith or community centre",
+  "Mutual aid group",
+  "Other grassroots group",
 ];

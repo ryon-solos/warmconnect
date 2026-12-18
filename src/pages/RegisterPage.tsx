@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Megaphone, UserRound } from "lucide-react";
 import { useStore } from "../context/StoreContext";
 import { useToast } from "../context/ToastContext";
 import { AuthShell } from "../components/layout/AuthShell";
 import { Button, Checkbox, DemoBadge, Input } from "../components/ui";
-import { isEmail } from "../lib/utils";
+import { isEmail, roleHomePath } from "../lib/utils";
+
+type AccountKind = "donor" | "advertiser";
 
 function safeNext(next: string | null): string | null {
   if (next && next.startsWith("/") && !next.startsWith("//")) return next;
@@ -13,12 +15,17 @@ function safeNext(next: string | null): string | null {
 }
 
 export function RegisterPage() {
-  const { register, currentUser, isOrganizer } = useStore();
+  const { register, registerAdvertiser, currentUser } = useStore();
   const { success, error } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = safeNext(searchParams.get("next"));
+  const [kind, setKind] = useState<AccountKind>(
+    searchParams.get("as") === "advertiser" ? "advertiser" : "donor",
+  );
   const [name, setName] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [website, setWebsite] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,13 +35,16 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (currentUser) {
-    return <Navigate to={next ?? (isOrganizer ? "/organizer" : "/dashboard")} replace />;
+    return <Navigate to={next ?? roleHomePath(currentUser.role)} replace />;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (name.trim().length < 2) nextErrors.name = "Enter your full name.";
+    if (kind === "advertiser" && companyName.trim().length < 2) {
+      nextErrors.companyName = "Enter your business or brand name.";
+    }
     if (!isEmail(email)) nextErrors.email = "Enter a valid email address.";
     if (password.length < 8) nextErrors.password = "Use at least 8 characters.";
     if (confirmPassword !== password) nextErrors.confirmPassword = "Passwords do not match.";
@@ -43,15 +53,23 @@ export function RegisterPage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
-    const result = await register({ name, email, password });
+    const result =
+      kind === "advertiser"
+        ? await registerAdvertiser({ name, email, password, companyName, website })
+        : await register({ name, email, password });
     setSubmitting(false);
     if (!result.ok) {
       setErrors({ form: result.error });
       error("We couldn't create that account", result.error);
       return;
     }
-    success("Account created", "Welcome to the WarmConnect demo community.");
-    navigate(next ?? "/dashboard", { replace: true });
+    success(
+      kind === "advertiser" ? "Advertiser account created" : "Account created",
+      kind === "advertiser"
+        ? "Your prepaid wallet starts at $0. Top it up to fund a sponsor pool."
+        : "Welcome to your WarmConnect supporter workspace.",
+    );
+    navigate(next ?? roleHomePath(result.data.role), { replace: true });
   }
 
   const strength = password.length === 0 ? 0 : password.length >= 12 ? 3 : password.length >= 8 ? 2 : 1;
@@ -63,14 +81,48 @@ export function RegisterPage() {
         <span className="text-[10.5px] text-ink-muted">Stored only in this browser.</span>
       </div>
       <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-        Make an account — takes a minute.
+        Create an account.
       </h1>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
-        Create a community account to keep track of requests, contributions and volunteering in one
-        place. Organizer access is managed separately.
+        Supporter accounts track contributions and campaign volunteer applications. Advertiser
+        accounts get a prepaid wallet and sponsor pool tools.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-cream p-1.5">
+        {(
+          [
+            { value: "donor", label: "Supporter / donor", icon: UserRound, note: "Give to campaigns or the Direct Fund" },
+            { value: "advertiser", label: "Advertiser", icon: Megaphone, note: "Prepay and sponsor qualified views" },
+          ] as const
+        ).map((option) => {
+          const Icon = option.icon;
+          const active = kind === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                setKind(option.value);
+                setErrors({});
+              }}
+              aria-pressed={active}
+              className={`rounded-xl px-3 py-2.5 text-left text-[12px] font-semibold transition ${
+                active ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <span className="flex items-center gap-1.5">
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {option.label}
+              </span>
+              <span className="mt-0.5 block text-[9.5px] font-normal leading-4 text-ink-muted">
+                {option.note}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         {errors.form ? (
           <div role="alert" className="rounded-xl border border-[#F2CFC9] bg-[#FDF5F3] px-3.5 py-2.5 text-[12px] font-medium text-[#8C231A]">
             {errors.form}
@@ -88,6 +140,33 @@ export function RegisterPage() {
           error={errors.name}
           placeholder="e.g. Alex Rivera"
         />
+        {kind === "advertiser" ? (
+          <>
+            <Input
+              label="Business or brand name"
+              required
+              value={companyName}
+              onChange={(event) => {
+                setCompanyName(event.target.value);
+                setErrors((current) => ({ ...current, companyName: "", form: "" }));
+              }}
+              error={errors.companyName}
+              placeholder="e.g. Northline Coffee Roasters"
+            />
+            <Input
+              label="Website"
+              optional
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+              placeholder="https://example.com"
+            />
+            <p className="rounded-xl border border-sand bg-cream/60 px-3.5 py-2.5 text-[10.5px] leading-5 text-ink-muted">
+              Advertisers pre-fund a wallet, create a pool against a campaign or the Direct Fund,
+              and submit a creative for WarmConnect review. 97% of every qualified view goes to the
+              recipient, 3% to the platform.
+            </p>
+          </>
+        ) : null}
         <Input
           label="Email address"
           type="email"
@@ -157,8 +236,8 @@ export function RegisterPage() {
         <Checkbox
           label={
             <>
-              I understand WarmConnect is a demonstration and no real assistance or payments are
-              processed. <span className="text-ember-500">*</span>
+              I understand WarmConnect is a demonstration and no real payments, advertising or
+              grants are processed. <span className="text-ember-500">*</span>
             </>
           }
           checked={terms}
@@ -176,15 +255,29 @@ export function RegisterPage() {
           loading={submitting}
           trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
         >
-          {submitting ? "Creating account" : "Create community account"}
+          {submitting
+            ? "Creating account"
+            : kind === "advertiser"
+              ? "Create advertiser account"
+              : "Create supporter account"}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[11px] text-ink-muted">
         Already have an account?{" "}
-        <Link to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-pine-700 hover:text-pine-600">
+        <Link
+          to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+          className="font-semibold text-pine-700 hover:text-pine-600"
+        >
           Sign in
         </Link>
+      </p>
+      <p className="mt-2 text-center text-[10.5px] leading-5 text-ink-muted">
+        Want to run campaigns?{" "}
+        <Link to="/organizers/apply" className="font-semibold text-pine-700 hover:text-pine-600">
+          Apply through the organizer portal
+        </Link>
+        .
       </p>
     </AuthShell>
   );

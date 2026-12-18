@@ -18,12 +18,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <BrandMark inverted />
           </Link>
           <div className="mt-16 max-w-md">
-            <p className="eyebrow !text-ember-300">Together, winters are warmer</p>
+            <p className="eyebrow !text-ember-300">Organizer-led winter relief</p>
             <h2 className="mt-4 text-[42px] font-semibold leading-[1.05] tracking-[-0.035em] text-white xl:text-[48px]">
-              No one should face winter alone.
+              Fund a campaign. Watch where it went.
             </h2>
             <p className="mt-4 text-[14px] leading-7 text-white/55">
-              One place for asking, giving and checking what actually got delivered — written down where anyone can see it.
+              Donors back a specific campaign or the WarmConnect Direct Fund. Organizers run the
+              campaign and its private pool. Advertisers pre-fund sponsor pools that pay 97% to the
+              recipient.
             </p>
           </div>
         </div>
@@ -32,26 +34,29 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80">
               <Sparkles className="h-3.5 w-3.5 text-ember-300" aria-hidden="true" />
-              Sample ledger snapshot
+              v3 fee rules
             </p>
             <DemoBadge label="Demo data" className="border-white/15 bg-white/5 text-white/55" />
           </div>
           <dl className="mt-4 space-y-2.5">
             {[
-              ["Contributions recorded", "$42,350"],
-              ["Published expenditure", "− $35,200"],
-              ["Remaining relief funds", "$7,150"],
-              ["Essential items distributed", "2,457"],
+              ["Campaign donation → private pool", "95%"],
+              ["Direct Fund donation → vetted orgs", "85%"],
+              ["Campaign ad view → campaign pool", "97%"],
+              ["Homepage / Direct ad view → Direct Fund", "97%"],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-2.5 last:border-0 last:pb-0">
+              <div
+                key={label}
+                className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-2.5 last:border-0 last:pb-0"
+              >
                 <dt className="text-[11px] text-white/45">{label}</dt>
                 <dd className="font-mono text-[14px] font-semibold text-white/90">{value}</dd>
               </div>
             ))}
           </dl>
           <p className="mt-4 text-[9.5px] leading-4 text-white/30">
-            Illustrative opening figures from the demo workspace. Your own changes will be reflected
-            in the live ledger.
+            Illustrative rules from the demo workspace. All accounts, campaigns and figures are
+            sample data stored in this browser.
           </p>
         </div>
 
@@ -59,7 +64,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ice-300" aria-hidden="true" />
           <p className="max-w-sm text-[10.5px] leading-5 text-white/35">
             This is a demonstration product. Data is stored locally in your browser, and no real
-            assistance, payments or communications are processed.
+            payments, advertising or communications are processed.
           </p>
         </div>
       </aside>

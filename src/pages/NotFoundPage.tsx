@@ -37,11 +37,11 @@ export function NotFoundPage() {
             </ButtonLink>
           </div>
           <Link
-            to="/request-help"
+            to="/organizers/apply"
             className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-pine-700"
           >
             <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
-            Need help instead? Start a request.
+            Run a winter drive? Apply as an organizer.
           </Link>
         </div>
       </main>

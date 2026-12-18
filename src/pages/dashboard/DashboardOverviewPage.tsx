@@ -1,24 +1,32 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   Banknote,
-  CalendarDays,
-  ClipboardList,
+  Eye,
+  HandHeart,
   HeartHandshake,
-  MapPin,
-  Package,
-  Sparkles,
+  Megaphone,
   ShieldCheck,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
-import { ASSISTANCE_CATEGORIES, VOLUNTEER_ACTIVITIES } from "../../lib/constants";
-import { campaignStats, supportedCampaigns } from "../../lib/selectors";
-import { formatCurrency, formatDate, timeAgo } from "../../lib/utils";
 import {
+  campaignName,
+  campaignStats,
+  supportedCampaigns,
+  userDonations,
+  userVolunteerApplications,
+} from "../../lib/selectors";
+import { DONATION_DESTINATION_LABELS } from "../../lib/constants";
+import { formatCurrency, formatDate } from "../../lib/utils";
+import {
+  Badge,
   ButtonLink,
   Card,
+  CardBody,
+  CardHeader,
   DemoBadge,
   EmptyState,
   PageHeader,
@@ -26,329 +34,313 @@ import {
   StatCard,
 } from "../../components/ui";
 import {
-  RequestStatusBadge,
-  UrgencyBadge,
-  VolunteerStatusBadge,
+  DonationStatusBadge,
+  VolunteerApplicationStatusBadge,
 } from "../../components/domain/StatusBadges";
-import { RequestProgress } from "../../components/domain/RequestTimeline";
 
 export function DashboardOverviewPage() {
-  const { db, currentUser, isOrganizer } = useStore();
+  const { db, currentUser } = useStore();
+
+  const donations = useMemo(
+    () => userDonations(db, currentUser?.id, currentUser?.email),
+    [db, currentUser?.id, currentUser?.email],
+  );
+  const supported = useMemo(
+    () => supportedCampaigns(db, currentUser?.id, currentUser?.email),
+    [db, currentUser?.id, currentUser?.email],
+  );
+  const applications = useMemo(
+    () => userVolunteerApplications(db, currentUser?.id, currentUser?.email),
+    [db, currentUser?.id, currentUser?.email],
+  );
+
   if (!currentUser) return null;
 
-  const myRequests = db.requests
-    .filter(
-      (request) =>
-        request.userId === currentUser.id ||
-        request.email.toLowerCase() === currentUser.email.toLowerCase(),
-    )
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const myDonations = db.donations
-    .filter(
-      (donation) =>
-        donation.userId === currentUser.id ||
-        donation.donorEmail.toLowerCase() === currentUser.email.toLowerCase(),
-    )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const volunteer = db.volunteers.find(
-    (record) =>
-      record.userId === currentUser.id ||
-      record.email.toLowerCase() === currentUser.email.toLowerCase(),
-  );
-  const supported = supportedCampaigns(db, currentUser.id, currentUser.email);
-  const totalGiven = myDonations
-    .filter((donation) => donation.type === "monetary" && donation.status === "completed")
+  const completed = donations.filter((donation) => donation.status === "completed");
+  const totalGiven = completed.reduce((sum, donation) => sum + donation.amount, 0);
+  const directGiven = completed
+    .filter((donation) => donation.destination === "direct")
     .reduce((sum, donation) => sum + donation.amount, 0);
-  const inKindItems = myDonations
-    .filter((donation) => donation.type === "items")
-    .reduce(
-      (sum, donation) => sum + (donation.items?.reduce((itemSum, item) => itemSum + item.quantity, 0) ?? 0),
-      0,
-    );
-  const openRequests = myRequests.filter(
-    (request) => request.status !== "fulfilled" && request.status !== "declined",
-  ).length;
-  const latestRequest = myRequests[0];
-  const firstName = currentUser.name.split(" ")[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const communityUpdates = [...db.activity]
-    .filter((event) => event.published)
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 4);
+  const pendingApps = applications.filter((app) => app.status === "pending").length;
+  const recentDonations = donations.slice(0, 4);
+  const recentApplications = applications.slice(0, 3);
+  const firstName = currentUser.name.split(" ")[0] ?? currentUser.name;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
-        eyebrow="Your dashboard"
-        title={`${greeting}, ${firstName}.`}
-        description="A calm view of your requests, giving and volunteer work — all in one place."
+        eyebrow="Supporter dashboard"
+        title={`Welcome back, ${firstName}.`}
+        description="Your contributions, the campaigns you chose to back and the volunteer applications you sent to campaign organizers."
         action={
-          <ButtonLink to="/request-help" variant="accent" leadingIcon={<ClipboardList className="h-4 w-4" />}>
-            Request help
+          <ButtonLink to="/campaigns" trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
+            Explore campaigns
           </ButtonLink>
         }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <DemoBadge label="Sample account data" />
-        {isOrganizer ? (
-          <Link
-            to="/organizer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft transition hover:border-ink/20"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-ember-500" aria-hidden="true" />
-            Open organizer workspace
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        ) : null}
+        <DemoBadge label="Local demo account" />
+        <p className="flex items-center gap-1.5 text-[10.5px] text-ink-muted">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          No real money moves in this demo workspace.
+        </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Open requests"
-          value={openRequests}
-          detail={myRequests.length ? `${myRequests.length} total request${myRequests.length === 1 ? "" : "s"}` : "No requests submitted yet"}
-          icon={ClipboardList}
+          label="Total contributed"
+          value={formatCurrency(totalGiven)}
+          detail={`${completed.length} completed contribution${completed.length === 1 ? "" : "s"}`}
+          icon={HandHeart}
           accent="ember"
         />
         <StatCard
-          label="Given in this demo"
-          value={formatCurrency(totalGiven)}
-          detail={inKindItems > 0 ? `Plus ${inKindItems} donated items` : "Across recorded demo contributions"}
-          icon={Banknote}
-          accent="sand"
-        />
-        <StatCard
-          label="Volunteer status"
-          value={volunteer ? volunteer.status === "pending" ? "In review" : volunteer.status === "active" ? "Active" : volunteer.status === "approved" ? "Approved" : "Inactive" : "Not applied"}
-          detail={
-            volunteer ? (
-              <Link to="/dashboard/volunteer" className="font-semibold text-ember-600 hover:underline">
-                View volunteer profile
-              </Link>
-            ) : (
-              <Link to="/volunteer" className="font-semibold text-ember-600 hover:underline">
-                Offer some time
-              </Link>
-            )
-          }
-          icon={HeartHandshake}
+          label="Campaigns backed"
+          value={supported.length}
+          detail="Each gift is tied to one specific campaign"
+          icon={Sparkles}
           accent="pine"
         />
         <StatCard
-          label="Campaigns supported"
-          value={supported.length}
-          detail={supported.length ? "See your campaign impact" : "Find a campaign to back"}
-          icon={Sparkles}
+          label="Direct Fund gifts"
+          value={formatCurrency(directGiven)}
+          detail="85% to vetted organizations, 15% platform fee"
+          icon={HeartHandshake}
           accent="ice"
+        />
+        <StatCard
+          label="Volunteer applications"
+          value={applications.length}
+          detail={
+            applications.length
+              ? `${pendingApps} waiting on a head organizer`
+              : "Apply from any campaign page"
+          }
+          icon={Users}
+          accent="sand"
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-        <Card className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Latest request</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Where things stand</h2>
-            </div>
-            {latestRequest ? <RequestStatusBadge status={latestRequest.status} /> : null}
-          </div>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          {
+            icon: HandHeart,
+            title: "Give to a campaign",
+            body: "Pick one campaign. 95% of your gift goes to its private pool and 5% supports the platform.",
+            to: "/campaigns",
+            cta: "Browse campaigns",
+          },
+          {
+            icon: HeartHandshake,
+            title: "Support the Direct Fund",
+            body: "Unrestricted gifts for vetted local organizations, allocated as published grants.",
+            to: "/direct-fund",
+            cta: "About the fund",
+          },
+          {
+            icon: Megaphone,
+            title: "Watch a sponsored ad",
+            body: "Every qualified view adds 97% of the prepaid view cost to a campaign or the Direct Fund.",
+            to: "/",
+            cta: "Find an ad on home",
+          },
+          {
+            icon: Eye,
+            title: "Follow the ledger",
+            body: "See all contributions, ad funding, published expenses and grants in the open ledger.",
+            to: "/transparency",
+            cta: "Open transparency",
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Card key={item.title} className="flex flex-col p-5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-pine-700">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 text-[14px] font-semibold text-ink">{item.title}</h2>
+              <p className="mt-1.5 flex-1 text-[12px] leading-5 text-ink-muted">{item.body}</p>
+              <Link
+                to={item.to}
+                className="mt-3 inline-flex items-center gap-1 text-[11.5px] font-semibold text-pine-700 hover:text-pine-600"
+              >
+                {item.cta}
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            </Card>
+          );
+        })}
+      </section>
 
-          {latestRequest ? (
-            <div className="mt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-cream px-2 py-1 font-mono text-[10.5px] font-semibold text-ink">
-                  {latestRequest.id}
-                </span>
-                <UrgencyBadge urgency={latestRequest.urgency} />
-                <span className="text-[10.5px] text-ink-muted">Updated {timeAgo(latestRequest.updatedAt)}</span>
-              </div>
-              <p className="mt-3 text-[12px] leading-6 text-ink-600">
-                {ASSISTANCE_CATEGORIES.filter((category) => latestRequest.categories.includes(category.value))
-                  .map((category) => category.label)
-                  .join(" · ")}{" "}
-                for {latestRequest.peopleCount} {latestRequest.peopleCount === 1 ? "person" : "people"} in{" "}
-                {latestRequest.location}.
-              </p>
-              <div className="mt-4 rounded-xl border border-sand bg-cream/40 p-4">
-                <RequestProgress request={latestRequest} />
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-sand/80 pt-3">
-                  <p className="text-[11px] leading-5 text-ink-muted">
-                    {latestRequest.timeline[latestRequest.timeline.length - 1]?.note}
-                  </p>
-                  <span className="ml-auto text-[10px] text-ink-muted/80">{formatDate(latestRequest.updatedAt)}</span>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ButtonLink to="/dashboard/requests" size="sm" variant="outline" trailingIcon={<ArrowRight className="h-3.5 w-3.5" />}>
-                  View my requests
-                </ButtonLink>
-                <ButtonLink to={`/track/${latestRequest.id}`} size="sm" variant="ghost">
-                  Public tracking
-                </ButtonLink>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4">
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <Card>
+          <CardHeader
+            title="Recent contributions"
+            description="Campaign gifts carry a 5% fee; Direct Fund gifts carry a 15% fee."
+            action={
+              <Link
+                to="/dashboard/donations"
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-pine-700 hover:text-pine-600"
+              >
+                View all
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <CardBody className="pt-4">
+            {recentDonations.length ? (
+              <ul className="divide-y divide-sand">
+                {recentDonations.map((donation) => {
+                  const recipient =
+                    donation.destination === "campaign"
+                      ? campaignName(db, donation.campaignId)
+                      : "WarmConnect Direct Fund";
+                  return (
+                    <li key={donation.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-ink">{recipient}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
+                          {formatDate(donation.createdAt)} · {DONATION_DESTINATION_LABELS[donation.destination]} ·{" "}
+                          {donation.reference}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <DonationStatusBadge status={donation.status} />
+                          <Badge tone={donation.destination === "campaign" ? "info" : "amber"}>
+                            Fee {(donation.feeRate * 100).toFixed(0)}% · {formatCurrency(donation.feeAmount)}
+                          </Badge>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[14px] font-semibold text-ink">{formatCurrency(donation.amount)}</p>
+                        <p className="text-[10.5px] text-pine-700">
+                          {formatCurrency(donation.netAmount)} to recipient
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
               <EmptyState
-                icon={ClipboardList}
+                icon={Banknote}
                 compact
-                title="No assistance request yet"
-                description="If winter essentials would make a difference this season, you can ask for help privately and track every step."
+                title="No contributions yet"
+                description="Choose a campaign or the Direct Fund to make your first simulated contribution."
                 action={
-                  <ButtonLink to="/request-help" size="sm" variant="primary">
-                    Request help
+                  <ButtonLink to="/campaigns" size="sm">
+                    Find a campaign
                   </ButtonLink>
                 }
               />
-            </div>
-          )}
+            )}
+          </CardBody>
         </Card>
 
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Your giving</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Warmth shared</h2>
-            </div>
-            <Banknote className="h-5 w-5 text-ember-500" aria-hidden="true" />
-          </div>
-          {myDonations.length ? (
-            <>
-              <p className="mt-4 text-[34px] font-semibold leading-none tracking-tight text-ink">
-                {formatCurrency(totalGiven)}
-              </p>
-              <p className="mt-1 text-[11px] text-ink-muted">recorded in this demo workspace</p>
-              <div className="mt-4 space-y-2.5 border-t border-sand pt-4">
-                {myDonations.slice(0, 3).map((donation) => (
-                  <div key={donation.id} className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-[11.5px] font-semibold text-ink">
-                        {donation.type === "monetary" ? donation.purpose : "In-kind contribution"}
-                      </p>
-                      <p className="text-[9.5px] text-ink-muted">{formatDate(donation.createdAt)}</p>
-                    </div>
-                    <p className="shrink-0 text-[11.5px] font-semibold text-ink">
-                      {donation.type === "monetary"
-                        ? formatCurrency(donation.amount)
-                        : `${donation.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0} items`}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <Link to="/dashboard/donations" className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-ember-600 hover:underline">
-                Full contribution history <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </Link>
-            </>
-          ) : (
-            <EmptyState
-              icon={Package}
-              compact
-              title="No contributions yet"
-              description="Give money or winter essentials to a campaign you care about."
+        <div className="space-y-6">
+          <Card>
+            <CardHeader
+              title="Volunteer applications"
+              description="Scoped to one campaign and reviewed by its head organizer."
               action={
-                <ButtonLink to="/donate" size="sm">
-                  Make a contribution
-                </ButtonLink>
+                <Link
+                  to="/dashboard/volunteer"
+                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-pine-700 hover:text-pine-600"
+                >
+                  View all
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
               }
             />
-          )}
-        </Card>
+            <CardBody className="pt-4">
+              {recentApplications.length ? (
+                <ul className="space-y-3">
+                  {recentApplications.map((app) => (
+                    <li key={app.id} className="rounded-xl border border-sand bg-cream/40 p-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[12.5px] font-semibold text-ink">
+                          {campaignName(db, app.campaignId)}
+                        </p>
+                        <VolunteerApplicationStatusBadge status={app.status} />
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-5 text-ink-muted">
+                        {app.availability} · applied {formatDate(app.createdAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  compact
+                  title="No applications yet"
+                  description="Open a campaign and use “Apply as volunteer” to reach that campaign's head organizer."
+                  action={
+                    <ButtonLink to="/campaigns" size="sm" variant="outline">
+                      Browse campaigns
+                    </ButtonLink>
+                  }
+                />
+              )}
+            </CardBody>
+          </Card>
+
+          <Card className="p-5">
+            <p className="eyebrow">Campaign pool rule</p>
+            <p className="mt-2 text-[12.5px] leading-5 text-ink-600">
+              Campaign donations are never pooled across campaigns. Each campaign has its own
+              private pool that only its head organizer can spend, with every published expense
+              shown in the transparency ledger.
+            </p>
+          </Card>
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Volunteering</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Your time, offered</h2>
-            </div>
-            <VolunteerStatusBadge status={volunteer?.status ?? "inactive"} />
-          </div>
-          {volunteer ? (
-            <div className="mt-4">
-              <p className="text-[12px] leading-6 text-ink-600">
-                {VOLUNTEER_ACTIVITIES.find((activity) => activity.value === volunteer.activity)?.label} ·{" "}
-                {volunteer.availability} · {volunteer.location}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Link to="/dashboard/volunteer" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
-                  <Users className="h-3.5 w-3.5" aria-hidden="true" /> Manage profile
-                </Link>
-                <Link to="/campaigns" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-[10.5px] font-semibold text-ink transition hover:bg-sand">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Find a campaign
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-[11.5px] leading-5 text-ink-muted">
-                Sorting donations, delivering bundles or lending a skill — every hour helps.
-              </p>
-              <ButtonLink to="/volunteer" size="sm" variant="outline">
-                Apply
-              </ButtonLink>
-            </div>
-          )}
-        </Card>
-
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Community pulse</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Recent updates</h2>
-            </div>
-            <CalendarDays className="h-5 w-5 text-ice-600" aria-hidden="true" />
-          </div>
-          <ul className="mt-4 space-y-3">
-            {communityUpdates.map((event) => (
-              <li key={event.id} className="flex gap-3">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-md bg-ember-400" aria-hidden="true" />
-                <div className="min-w-0">
-                  <p className="text-[11.5px] font-medium leading-5 text-ink">{event.action}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[10px] leading-4 text-ink-muted">{event.detail}</p>
-                  <p className="mt-0.5 text-[9px] text-ink-muted/80">{timeAgo(event.at)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-
-      {supported.length > 0 ? (
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Your campaigns</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">The causes you backed</h2>
-            </div>
-            <Link to="/dashboard/campaigns" className="text-[11px] font-semibold text-ember-600 hover:underline">
-              View all
-            </Link>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {supported.slice(0, 2).map((campaign) => {
-              const stats = campaignStats(db, campaign);
-              return (
-                <Link key={campaign.id} to={`/campaigns/${campaign.id}`} className="group rounded-xl border border-sand p-4 transition hover:border-ink/20 hover:bg-cream/30">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-[12.5px] font-semibold leading-5 text-ink group-hover:text-ember-600">{campaign.title}</p>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+      {supported.length ? (
+        <Card>
+          <CardHeader
+            title="Campaigns you support"
+            description="Live progress from the campaigns you have contributed to."
+            action={
+              <Link
+                to="/dashboard/campaigns"
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-pine-700 hover:text-pine-600"
+              >
+                See all
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <CardBody className="pt-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              {supported.slice(0, 4).map((campaign) => {
+                const stats = campaignStats(db, campaign);
+                return (
+                  <div key={campaign.id} className="rounded-xl border border-sand p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[13px] font-semibold text-ink">{campaign.title}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">{campaign.location}</p>
+                      </div>
+                      <span className="text-[11px] font-semibold text-pine-700">{stats.progress}%</span>
+                    </div>
+                    <Progress value={stats.progress} className="mt-3" size="sm" label={`${campaign.title} progress`} />
+                    <p className="mt-2 text-[11px] text-ink-muted">
+                      {formatCurrency(stats.grossRaised)} raised of {formatCurrency(campaign.targetAmount)} ·{" "}
+                      {stats.donorCount} donor{stats.donorCount === 1 ? "" : "s"}
+                    </p>
+                    <Link
+                      to={`/campaigns/${campaign.id}`}
+                      className="mt-2.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-pine-700 hover:text-pine-600"
+                    >
+                      View campaign
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
                   </div>
-                  <p className="mt-1 flex items-center gap-1 text-[10px] text-ink-muted">
-                    <MapPin className="h-3 w-3" aria-hidden="true" />
-                    {campaign.location}
-                  </p>
-                  <div className="mt-3 flex items-center justify-between text-[10px]">
-                    <span className="font-semibold text-ink">{formatCurrency(stats.raised)} raised</span>
-                    <span className="text-ink-muted">{stats.progress}%</span>
-                  </div>
-                  <Progress value={stats.progress} className="mt-1.5" />
-                </Link>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </CardBody>
         </Card>
       ) : null}
     </div>

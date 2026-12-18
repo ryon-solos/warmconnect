@@ -1,27 +1,30 @@
 import type {
-  AssistanceCategory,
-  AssistanceRequest,
-  Campaign,
-  DatabaseState,
-  Donation,
-  Expenditure,
-  RequestStatus,
-  TimelineEvent,
-  Volunteer,
   ActivityEvent,
-  AutomationSettings,
+  Ad,
+  AdPool,
+  Advertiser,
+  AdView,
   AppNotification,
-  Dispatch,
-  FundPayment,
+  Campaign,
+  CampaignPoolEntry,
+  CampaignVolunteerApplication,
+  DatabaseState,
+  DirectGrant,
+  Donation,
+  DonationDestination,
+  OrganizerApplication,
+  PoolExpenseCategory,
+  User,
+  VettedOrganization,
+  WalletEntry,
 } from "../types";
-import { REQUEST_STATUS_META } from "./constants";
+import { DEMO_PASSWORD_HASH } from "./hash";
+import { splitAdView, splitDonation, utcDayKey } from "./economics";
 
 /**
- * Every record generated below is fictional demonstration data.
- * It exists so the product can be explored end-to-end without a backend.
+ * Every record generated below is fictional demonstration data stored only in
+ * the visitor's browser. It exists so the v3 workflow can be explored end to end.
  */
-const DEMO_PASSWORD_HASH =
-  "d79e840af7a74261ea7ef9915e9f17e53168810c68f8ccd87ab4ce7a9a7b9aab";
 
 const DAY = 86_400_000;
 const BASE_NOW = Date.now();
@@ -32,44 +35,61 @@ function day(offset: number, hour = 10): string {
   return date.toISOString();
 }
 
-function past(daysAgo: number): string {
-  return day(-daysAgo);
-}
+const past = (daysAgo: number) => day(-daysAgo);
+const future = (daysAhead: number) => day(daysAhead);
 
-function future(daysAhead: number): string {
-  return day(daysAhead);
-}
-
-function makeTimeline(
-  status: RequestStatus,
-  createdAt: string,
-  updatedAt: string,
-): TimelineEvent[] {
-  const sequence: RequestStatus[] =
-    status === "declined"
-      ? ["submitted", "under_review", "declined"]
-      : (["submitted", "under_review", "approved", "assigned", "fulfilled"] as RequestStatus[]).slice(
-          0,
-          ["submitted", "under_review", "approved", "assigned", "fulfilled"].indexOf(status) + 1,
-        );
-
-  const start = new Date(createdAt).getTime();
-  const end = new Date(updatedAt).getTime();
-
-  return sequence.map((step, index) => {
-    const at =
-      index === 0
-        ? start
-        : index === sequence.length - 1
-          ? end
-          : start + ((end - start) * index) / (sequence.length - 1);
-    return {
-      status: step,
-      at: new Date(at).toISOString(),
-      note: REQUEST_STATUS_META[step].description,
-    };
-  });
-}
+const users: User[] = [
+  {
+    id: "usr-donor",
+    name: "Maya Thompson",
+    email: "donor@warmconnect.demo",
+    passwordHash: DEMO_PASSWORD_HASH,
+    role: "donor",
+    phone: "+1 (503) 555-0142",
+    location: "Riverside, Portland, OR",
+    createdAt: past(120),
+  },
+  {
+    id: "usr-organizer",
+    name: "Nadia Osei",
+    email: "organizer@warmconnect.demo",
+    passwordHash: DEMO_PASSWORD_HASH,
+    role: "organizer",
+    phone: "+1 (503) 555-0188",
+    location: "Riverside, Portland, OR",
+    createdAt: past(200),
+  },
+  {
+    id: "usr-advertiser",
+    name: "Daniel Reyes",
+    email: "advertiser@warmconnect.demo",
+    passwordHash: DEMO_PASSWORD_HASH,
+    role: "advertiser",
+    phone: "+1 (503) 555-0161",
+    location: "Portland, OR",
+    createdAt: past(60),
+  },
+  {
+    id: "usr-admin",
+    name: "Priya Shah",
+    email: "admin@warmconnect.demo",
+    passwordHash: DEMO_PASSWORD_HASH,
+    role: "admin",
+    phone: "+1 (503) 555-0100",
+    location: "Portland, OR",
+    createdAt: past(240),
+  },
+  {
+    id: "usr-organizer-2",
+    name: "Tomasz Zielinski",
+    email: "tomasz@warmsteps.demo",
+    passwordHash: DEMO_PASSWORD_HASH,
+    role: "organizer",
+    phone: "+1 (216) 555-0174",
+    location: "Cleveland, OH",
+    createdAt: past(9),
+  },
+];
 
 const campaigns: Campaign[] = [
   {
@@ -88,10 +108,12 @@ const campaigns: Campaign[] = [
     updatedAt: past(6),
     cover: "blanket",
     published: true,
+    organizerId: "usr-organizer",
+    organizationName: "Riverside Warmth Collective",
     story: [
       "On the coldest nights, the Riverside shelter network runs 40 extra beds — but it has never had enough bedding to fill them. Guests are often offered a thin fleece and a chair.",
-      "This campaign buys high-loft thermal blankets and cold-rated sleeping bags directly from a regional textile co-op, then delivers them through trained volunteers who already work with the shelters.",
-      "The drive runs until the end of the season. Every purchase, receipt reference and distribution is published in our transparency ledger.",
+      "This campaign buys high-loft thermal blankets and cold-rated sleeping bags directly from a regional textile co-op, then delivers them through people who already work with the shelters.",
+      "Every purchase, receipt reference and published expense is recorded in the transparency ledger. The campaign's private pool and ad revenue are managed by the head organizer.",
     ],
     updates: [
       {
@@ -105,6 +127,12 @@ const campaigns: Campaign[] = [
         at: past(6),
         title: "Sleeping bag stock secured",
         body: "Sixty cold-rated sleeping bags are now in the Riverside storage hub, ready for the next intake night.",
+      },
+      {
+        id: "upd-03",
+        at: past(1),
+        title: "Hearth & Home funds a week of warmth",
+        body: "A prepaid sponsor pool is now running on this campaign. Each qualified view adds 97% of its cost directly to the campaign pool.",
       },
     ],
   },
@@ -124,14 +152,16 @@ const campaigns: Campaign[] = [
     updatedAt: past(4),
     cover: "coat",
     published: true,
+    organizerId: "usr-organizer",
+    organizationName: "Riverside Warmth Collective",
     story: [
       "School social workers on the Northside identified 180 children and caregivers who are sharing coats or going without. Sizes were collected privately by the schools — never published here.",
-      "WarmConnect partners with a local garment works that sells at cost and can deliver within a week. The team then runs fitting sessions at two community centres.",
+      "We buy from a local garment works that sells at cost and can deliver within a week. Fitting sessions happen at two community centres.",
       "This campaign also subsidises wool socks and gloves, because a coat alone is not enough when the wind drops below freezing.",
     ],
     updates: [
       {
-        id: "upd-03",
+        id: "upd-04",
         at: past(35),
         title: "160 coats sorted by size",
         body: "The first coat order has arrived and been sorted by size at the Northside community centre.",
@@ -154,17 +184,19 @@ const campaigns: Campaign[] = [
     updatedAt: past(8),
     cover: "heating",
     published: true,
+    organizerId: "usr-organizer",
+    organizationName: "Riverside Warmth Collective",
     story: [
-      "Eastgate's community health team sends us referrals from home visits. Many older neighbours live in older buildings where heating is expensive or unreliable.",
-      "We only supply space heaters that pass a basic electrical safety check, and each one is delivered with a thermal blanket and an emergency kit. Volunteers give a short setup and safety briefing.",
-      "No referral details are published. You'll only see aggregate counts, categories and locations in the public ledger.",
+      "Eastgate's community health team sends referrals from home visits. Many older neighbours live in older buildings where heating is expensive or unreliable.",
+      "We only supply space heaters that pass a basic electrical safety check, and each one is delivered with a thermal blanket and an emergency kit.",
+      "No resident details are ever published. Only aggregate counts, categories and locations reach the public ledger.",
     ],
     updates: [
       {
-        id: "upd-04",
+        id: "upd-05",
         at: past(8),
         title: "Twelve heaters delivered",
-        body: "The first twelve heaters and forty winter kits were delivered to Eastgate residents, with safety briefings completed by volunteers.",
+        body: "The first twelve heaters and forty winter kits were delivered to Eastgate residents, with safety briefings completed.",
       },
     ],
   },
@@ -184,6 +216,8 @@ const campaigns: Campaign[] = [
     updatedAt: past(3),
     cover: "boots",
     published: true,
+    organizerId: "usr-organizer",
+    organizationName: "Riverside Warmth Collective",
     story: [
       "Southbank teachers told us the same thing three winters running: children are missing school because their only shoes are canvas trainers that soak through on the walk.",
       "We buy boots in bulk at a negotiated price and let school staff give them to families discreetly. Sizes are collected by the school, not by us.",
@@ -191,1073 +225,902 @@ const campaigns: Campaign[] = [
     ],
     updates: [
       {
-        id: "upd-05",
+        id: "upd-06",
         at: past(19),
         title: "Ninety-five pairs handed over",
         body: "Boots have reached six Southbank schools. Staff will distribute the remaining sizes after the holiday break.",
       },
     ],
   },
-  {
-    id: "cmp-05",
-    title: "Emergency Kits After the Ice Storm",
-    tagline: "Rapid replacement kits after a week without power.",
-    description:
-      "A severe ice storm left Fairview households without heat for days. This completed campaign funded emergency blankets and rapid winter kits for the most affected blocks.",
-    location: "Fairview, Buffalo, NY",
-    category: "emergency_kits",
-    essentials: ["Emergency blankets", "Emergency winter kits", "Hand warmers"],
-    targetAmount: 6000,
-    status: "completed",
-    closesAt: past(12),
-    createdAt: past(160),
-    updatedAt: past(10),
-    cover: "kits",
-    published: true,
-    story: [
-      "When the ice storm hit, Fairview lost power for almost a week. Emergency services asked community groups for additional blankets and winter kits for residents who could not leave their homes.",
-      "The campaign reached its target in eleven days. Kits were packed by volunteers and delivered on foot to senior centres and apartment blocks.",
-      "The campaign is now closed. Its expenditure and distribution records remain in the public ledger.",
-    ],
-    updates: [
-      {
-        id: "upd-06",
-        at: past(31),
-        title: "Campaign target reached",
-        body: "The Fairview community met the full $6,000-equivalent target, funding 300 emergency blankets and 85 rapid kits.",
-      },
-      {
-        id: "upd-07",
-        at: past(10),
-        title: "Campaign closed",
-        body: "All funded kits have been distributed. Final receipts and proof-of-delivery references are published in the ledger.",
-      },
-    ],
-  },
 ];
 
-interface SeedDonation {
-  id: string;
+let donationCounter = 0;
+
+function seedDonation(input: {
   donorName: string;
   donorEmail: string;
-  campaignId: string | "general";
-  amount?: number;
-  items?: { name: string; quantity: number };
+  destination: DonationDestination;
+  campaignId?: string;
+  amount: number;
+  purpose?: string;
   daysAgo: number;
+  status?: Donation["status"];
   userId?: string;
-  pending?: boolean;
-}
-
-const seedDonations: SeedDonation[] = [
-  { id: "don-01", donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", campaignId: "cmp-01", amount: 2400, daysAgo: 42, userId: "usr-donor" },
-  { id: "don-02", donorName: "The Ellison Family", donorEmail: "ellison.family@example.com", campaignId: "cmp-01", amount: 1800, daysAgo: 96 },
-  { id: "don-03", donorName: "Avery Ross", donorEmail: "avery.ross@example.com", campaignId: "cmp-01", amount: 950, daysAgo: 20 },
-  { id: "don-04", donorName: "Lattice Works", donorEmail: "giving@lattice.demo", campaignId: "cmp-01", amount: 4250, daysAgo: 3 },
-  { id: "don-05", donorName: "Noor Haddad", donorEmail: "noor.haddad@example.com", campaignId: "cmp-02", amount: 3750, daysAgo: 88 },
-  { id: "don-06", donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", campaignId: "cmp-02", amount: 2000, daysAgo: 55, userId: "usr-donor" },
-  { id: "don-07", donorName: "Ben Okafor", donorEmail: "ben.okafor@example.com", campaignId: "cmp-02", amount: 1250, daysAgo: 26 },
-  { id: "don-08", donorName: "The Winter Circle", donorEmail: "circle@example.com", campaignId: "cmp-02", amount: 5000, daysAgo: 6 },
-  { id: "don-09", donorName: "Grace Lin", donorEmail: "grace.lin@example.com", campaignId: "cmp-03", amount: 2250, daysAgo: 92 },
-  { id: "don-10", donorName: "Elena Ruiz", donorEmail: "elena.ruiz@example.com", campaignId: "cmp-03", amount: 1100, daysAgo: 47 },
-  { id: "don-11", donorName: "Harbor Dental Group", donorEmail: "giving@harbor.demo", campaignId: "cmp-03", amount: 1500, daysAgo: 18 },
-  { id: "don-12", donorName: "Anonymous donor", donorEmail: "anonymous@example.com", campaignId: "cmp-03", amount: 1250, daysAgo: 2 },
-  { id: "don-13", donorName: "Caleb Wright", donorEmail: "caleb.wright@example.com", campaignId: "cmp-04", amount: 1900, daysAgo: 64 },
-  { id: "don-14", donorName: "Sofia Marchetti", donorEmail: "sofia.m@example.com", campaignId: "cmp-04", amount: 850, daysAgo: 33 },
-  { id: "don-15", donorName: "Northline Runners Club", donorEmail: "club@northline.example.com", campaignId: "cmp-04", amount: 1750, daysAgo: 8 },
-  { id: "don-16", donorName: "Miles Fenwick", donorEmail: "miles.fenwick@example.com", campaignId: "cmp-05", amount: 2500, daysAgo: 130 },
-  { id: "don-17", donorName: "Aria Bell", donorEmail: "aria.bell@example.com", campaignId: "cmp-05", amount: 2000, daysAgo: 108 },
-  { id: "don-18", donorName: "Riverside Rotary", donorEmail: "giving@riverside-rotary.example.com", campaignId: "cmp-05", amount: 1500, daysAgo: 74 },
-  { id: "don-19", donorName: "Anonymous donor", donorEmail: "anonymous@example.com", campaignId: "general", amount: 1200, daysAgo: 85 },
-  { id: "don-20", donorName: "Prairie Song Studio", donorEmail: "hello@prairiesong.demo", campaignId: "general", amount: 750, daysAgo: 58 },
-  { id: "don-21", donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", campaignId: "general", amount: 400, daysAgo: 22, userId: "usr-donor" },
-  { id: "don-22", donorName: "Quiet Neighbours Fund", donorEmail: "fund@example.com", campaignId: "general", amount: 2000, daysAgo: 4 },
-  { id: "don-23", donorName: "Tessa Cole", donorEmail: "tessa.cole@example.com", campaignId: "cmp-02", amount: 500, daysAgo: 2, pending: true },
-  { id: "don-24", donorName: "Rosewood Knit Circle", donorEmail: "knit@rosewood.example.com", campaignId: "cmp-01", items: { name: "Hand-knitted thermal blanket", quantity: 60 }, daysAgo: 30 },
-  { id: "don-25", donorName: "Northside PTA", donorEmail: "pta@northside.example.com", campaignId: "cmp-02", items: { name: "Children's winter coat", quantity: 35 }, daysAgo: 24 },
-  { id: "don-26", donorName: "The Sock Project", donorEmail: "team@sockproject.example.com", campaignId: "general", items: { name: "Wool sock pair", quantity: 200 }, daysAgo: 12 },
-  { id: "don-27", donorName: "Evergreen Outfitters", donorEmail: "care@evergreen.demo", campaignId: "cmp-04", items: { name: "Insulated winter boot", quantity: 25 }, daysAgo: 9 },
-  { id: "don-28", donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", campaignId: "cmp-05", items: { name: "Emergency winter kit", quantity: 12 }, daysAgo: 6, userId: "usr-donor" },
-];
-
-const donations: Donation[] = seedDonations.map((seed) => ({
-  id: seed.id,
-  reference: `WC-D-${seed.id.slice(4)}0${Math.floor((seed.daysAgo % 9) + 1)}`,
-  userId: seed.userId,
-  donorName: seed.donorName,
-  donorEmail: seed.donorEmail,
-  type: seed.items ? "items" : "monetary",
-  campaignId: seed.campaignId,
-  purpose: seed.items
-    ? "In-kind essential supplies"
-    : seed.campaignId === "general"
-      ? "General winter relief fund"
-      : campaigns.find((campaign) => campaign.id === seed.campaignId)?.title ?? "Winter relief",
-  amount: seed.amount ?? 0,
-  frequency: "one-time",
-  items: seed.items ? [{ ...seed.items }] : undefined,
-  status: seed.pending ? "pending" : "completed",
-  method: "demo",
-  createdAt: past(seed.daysAgo),
-  published: true,
-}));
-
-const expenditures: Expenditure[] = [
-  {
-    id: "exp-01",
-    reference: "WC-EXP-2001",
-    campaignId: "cmp-01",
-    category: "supplies",
-    description: "220 high-loft thermal blankets for Riverside shelter beds",
-    amount: 3960,
-    vendor: "Cascade Textile Co-op",
-    date: past(34),
-    itemName: "Thermal blanket",
-    itemQuantity: 220,
-    receiptRef: "RCP-1042",
-    createdAt: past(34),
-    published: true,
-  },
-  {
-    id: "exp-02",
-    reference: "WC-EXP-2002",
-    campaignId: "cmp-01",
-    category: "supplies",
-    description: "60 cold-rated sleeping bags for overnight intake",
-    amount: 2520,
-    vendor: "Northwest Outfitters",
-    date: past(21),
-    itemName: "Sleeping bag",
-    itemQuantity: 60,
-    receiptRef: "RCP-1059",
-    createdAt: past(21),
-    published: true,
-  },
-  {
-    id: "exp-03",
-    reference: "WC-EXP-2003",
-    campaignId: "cmp-01",
-    category: "supplies",
-    description: "1,000 packs of hand warmers for shelter guests",
-    amount: 1200,
-    vendor: "Warm Hands Supply",
-    date: past(16),
-    itemName: "Hand warmers (pack)",
-    itemQuantity: 1000,
-    receiptRef: "RCP-1067",
-    createdAt: past(16),
-    published: true,
-  },
-  {
-    id: "exp-04",
-    reference: "WC-EXP-2004",
-    campaignId: "cmp-02",
-    category: "supplies",
-    description: "180 insulated, waterproof winter coats at cost",
-    amount: 6480,
-    vendor: "Northside Garment Works",
-    date: past(30),
-    itemName: "Insulated winter coat",
-    itemQuantity: 180,
-    receiptRef: "RCP-1047",
-    createdAt: past(30),
-    published: true,
-  },
-  {
-    id: "exp-05",
-    reference: "WC-EXP-2005",
-    campaignId: "cmp-02",
-    category: "supplies",
-    description: "500 pairs of wool socks for coat fitting sessions",
-    amount: 2100,
-    vendor: "The Sock Project",
-    date: past(17),
-    itemName: "Wool sock pair",
-    itemQuantity: 500,
-    receiptRef: "RCP-1068",
-    createdAt: past(17),
-    published: true,
-  },
-  {
-    id: "exp-06",
-    reference: "WC-EXP-2006",
-    campaignId: "cmp-03",
-    category: "supplies",
-    description: "40 safety-checked electric space heaters",
-    amount: 2600,
-    vendor: "Eastgate Hardware",
-    date: past(26),
-    itemName: "Electric space heater",
-    itemQuantity: 40,
-    receiptRef: "RCP-1053",
-    createdAt: past(26),
-    published: true,
-  },
-  {
-    id: "exp-07",
-    reference: "WC-EXP-2007",
-    campaignId: "cmp-03",
-    category: "supplies",
-    description: "120 complete senior winter kits",
-    amount: 3360,
-    vendor: "Kinship Care Kits",
-    date: past(11),
-    itemName: "Senior winter kit",
-    itemQuantity: 120,
-    receiptRef: "RCP-1074",
-    createdAt: past(11),
-    published: true,
-  },
-  {
-    id: "exp-08",
-    reference: "WC-EXP-2008",
-    campaignId: "cmp-04",
-    category: "supplies",
-    description: "110 pairs of insulated, waterproof winter boots",
-    amount: 4400,
-    vendor: "Summit Footwear Outlet",
-    date: past(19),
-    itemName: "Winter boot pair",
-    itemQuantity: 110,
-    receiptRef: "RCP-1061",
-    createdAt: past(19),
-    published: true,
-  },
-  {
-    id: "exp-09",
-    reference: "WC-EXP-2009",
-    campaignId: "cmp-05",
-    category: "supplies",
-    description: "300 emergency thermal blankets for ice-storm response",
-    amount: 2250,
-    vendor: "Rapid Response Supply",
-    date: past(54),
-    itemName: "Emergency blanket",
-    itemQuantity: 300,
-    receiptRef: "RCP-1029",
-    createdAt: past(54),
-    published: true,
-  },
-  {
-    id: "exp-10",
-    reference: "WC-EXP-2010",
-    campaignId: "cmp-05",
-    category: "supplies",
-    description: "100 rapid-response emergency kits for Fairview blocks",
-    amount: 2300,
-    vendor: "Rapid Response Supply",
-    date: past(40),
-    itemName: "Emergency winter kit",
-    itemQuantity: 100,
-    receiptRef: "RCP-1038",
-    createdAt: past(40),
-    published: true,
-  },
-  {
-    id: "exp-11",
-    reference: "WC-EXP-2011",
-    campaignId: "general",
-    category: "logistics",
-    description: "Distribution van fuel and mileage across four neighbourhoods",
-    amount: 1850,
-    vendor: "River Transit Co-op",
-    date: past(9),
-    receiptRef: "RCP-1076",
-    createdAt: past(9),
-    published: true,
-  },
-  {
-    id: "exp-12",
-    reference: "WC-EXP-2012",
-    campaignId: "general",
-    category: "operations",
-    description: "Packing supplies, labels and reusable distribution crates",
-    amount: 980,
-    vendor: "Post & Parcel",
-    date: past(14),
-    receiptRef: "RCP-1071",
-    createdAt: past(14),
-    published: true,
-  },
-  {
-    id: "exp-13",
-    reference: "WC-EXP-2013",
-    campaignId: "general",
-    category: "operations",
-    description: "Volunteer insurance and background-check fees",
-    amount: 1200,
-    vendor: "Community Cover",
-    date: past(36),
-    receiptRef: "RCP-1045",
-    createdAt: past(36),
-    published: true,
-  },
-  {
-    id: "exp-fund-01",
-    reference: "WC-EXP-2020",
-    campaignId: "cmp-02",
-    category: "supplies",
-    description: "Repair supplies for the Northside coat repair clinic (field UPI payout)",
-    amount: 120,
-    vendor: "Northside Fabric Supply",
-    date: past(3),
-    receiptRef: "RCP-2098",
-    createdAt: past(3),
-    published: true,
-  },
-];
-
-const volunteers: Volunteer[] = [
-  {
-    id: "vol-01",
-    name: "Jonas Weber",
-    email: "jonas.weber@example.com",
-    phone: "+1 (503) 555-0142",
-    location: "Riverside, Portland, OR",
-    availability: "Weekends and weekday evenings",
-    skills: "Van driving, heavy lifting, first aid basics",
-    activity: "distribution",
-    status: "active",
-    createdAt: past(120),
-    updatedAt: past(20),
-  },
-  {
-    id: "vol-02",
-    name: "Priya Raman",
-    email: "priya.raman@example.com",
-    phone: "+1 (612) 555-0188",
-    location: "Northside, Minneapolis, MN",
-    availability: "Weekday mornings",
-    skills: "Community outreach, translation (Tamil, Hindi), event coordination",
-    activity: "community_coordination",
-    status: "approved",
-    createdAt: past(90),
-    updatedAt: past(30),
-  },
-  {
-    id: "vol-03",
-    name: "Amara Okafor",
-    email: "amara.okafor@example.com",
-    phone: "+1 (503) 555-0129",
-    location: "Riverside, Portland, OR",
-    availability: "On call / flexible",
-    skills: "Distribution logistics, inventory tracking, risk assessment",
-    activity: "distribution",
-    status: "active",
-    createdAt: past(105),
-    updatedAt: past(12),
-  },
-  {
-    id: "vol-04",
-    name: "Hannah Kim",
-    email: "hannah.kim@example.com",
-    phone: "+1 (720) 555-0164",
-    location: "Southbank, Denver, CO",
-    availability: "Weekday afternoons",
-    skills: "Copywriting, social media, photography",
-    activity: "promotion",
-    status: "pending",
-    createdAt: past(6),
-    updatedAt: past(6),
-  },
-  {
-    id: "vol-05",
-    name: "Diego Alvarez",
-    email: "diego.alvarez@example.com",
-    phone: "+1 (716) 555-0117",
-    location: "Fairview, Buffalo, NY",
-    availability: "Weekends",
-    skills: "Warehouse sorting, pallet handling, Spanish translation",
-    activity: "supply_collection",
-    status: "active",
-    createdAt: past(98),
-    updatedAt: past(25),
-  },
-  {
-    id: "vol-06",
-    name: "Lucia Moretti",
-    email: "lucia.moretti@example.com",
-    phone: "+1 (612) 555-0155",
-    location: "Northside, Minneapolis, MN",
-    availability: "Weekends and one-off events",
-    skills: "Sewing, garment repair, fitting sessions",
-    activity: "supply_collection",
-    status: "approved",
-    createdAt: past(72),
-    updatedAt: past(18),
-  },
-  {
-    id: "vol-07",
-    name: "Tom Becker",
-    email: "tom.becker@example.com",
-    phone: "+1 (216) 555-0136",
-    location: "Eastgate, Cleveland, OH",
-    availability: "Weekday evenings",
-    skills: "Handyperson, electrical safety basics",
-    activity: "other",
-    status: "inactive",
-    createdAt: past(140),
-    updatedAt: past(44),
-    notes: "Paused volunteering for the season at their own request.",
-  },
-  {
-    id: "vol-08",
-    name: "Maya Thompson",
-    email: "donor@warmconnect.demo",
-    phone: "+1 (503) 555-0101",
-    location: "Riverside, Portland, OR",
-    availability: "Weekends",
-    skills: "Sorting donated clothing, grant writing, spreadsheets",
-    activity: "supply_collection",
-    status: "approved",
-    createdAt: past(36),
-    updatedAt: past(15),
-    userId: "usr-donor",
-  },
-];
-
-function request(
-  partial: Omit<AssistanceRequest, "timeline" | "internalNotes" | "published"> & {
-    internalNotes?: AssistanceRequest["internalNotes"];
-  },
-): AssistanceRequest {
+  pendingMethod?: "bank";
+}): Donation {
+  donationCounter += 1;
+  const status = input.status ?? "completed";
+  const { feeRate, feeAmount, netAmount } = splitDonation(input.destination, input.amount);
+  const createdAt = past(input.daysAgo);
+  const campaign = input.campaignId
+    ? campaigns.find((item) => item.id === input.campaignId)
+    : undefined;
   return {
-    ...partial,
-    internalNotes: partial.internalNotes ?? [],
+    id: `don-${String(donationCounter).padStart(2, "0")}`,
+    reference: `WC-DON-${String(1000 + donationCounter)}`,
+    userId: input.userId,
+    donorName: input.donorName,
+    donorEmail: input.donorEmail,
+    destination: input.destination,
+    campaignId: input.destination === "campaign" ? input.campaignId : undefined,
+    amount: input.amount,
+    feeRate,
+    feeAmount: status === "completed" ? feeAmount : 0,
+    netAmount: status === "completed" ? netAmount : 0,
+    purpose:
+      input.purpose ??
+      (input.destination === "direct"
+        ? "WarmConnect Direct Fund — vetted organizations"
+        : campaign?.title ?? "Campaign support"),
+    frequency: "one-time",
+    status,
+    method: "demo",
+    payment: {
+      provider: input.pendingMethod ? "Demo bank transfer" : "Demo checkout",
+      mode: "demo",
+      method: input.pendingMethod ?? "card",
+      status,
+      transactionId: `DEMO-${String(1000 + donationCounter)}`,
+      updatedAt: createdAt,
+    },
+    createdAt,
     published: true,
-    timeline: makeTimeline(partial.status, partial.createdAt, partial.updatedAt),
   };
 }
 
-const categories = (...values: AssistanceCategory[]): AssistanceCategory[] => values;
+const donations: Donation[] = [
+  // cmp-01
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "campaign", campaignId: "cmp-01", amount: 250, daysAgo: 28 }),
+  seedDonation({ donorName: "Elena Rossi", donorEmail: "elena.rossi@example.com", destination: "campaign", campaignId: "cmp-01", amount: 180, daysAgo: 24 }),
+  seedDonation({ donorName: "Marcus Lee", donorEmail: "marcus.lee@example.com", destination: "campaign", campaignId: "cmp-01", amount: 120, daysAgo: 20 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous@example.com", destination: "campaign", campaignId: "cmp-01", amount: 300, daysAgo: 16 }),
+  seedDonation({ donorName: "Priya Nair", donorEmail: "priya.nair@example.com", destination: "campaign", campaignId: "cmp-01", amount: 75, daysAgo: 12 }),
+  seedDonation({ donorName: "Riverside Rotary", donorEmail: "giving@riversiderotary.example", destination: "campaign", campaignId: "cmp-01", amount: 500, daysAgo: 8 }),
+  seedDonation({ donorName: "Tom Becker", donorEmail: "tom.becker@example.com", destination: "campaign", campaignId: "cmp-01", amount: 90, daysAgo: 4 }),
+  seedDonation({ donorName: "Ava Chen", donorEmail: "ava.chen@example.com", destination: "campaign", campaignId: "cmp-01", amount: 40, daysAgo: 1 }),
+  seedDonation({ donorName: "Jordan Blake", donorEmail: "jordan.blake@example.com", destination: "campaign", campaignId: "cmp-01", amount: 100, daysAgo: 0, status: "pending", pendingMethod: "bank" }),
+  // cmp-02
+  seedDonation({ donorName: "Dana Whitfield", donorEmail: "dana.whitfield@example.com", destination: "campaign", campaignId: "cmp-02", amount: 300, daysAgo: 30 }),
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "campaign", campaignId: "cmp-02", amount: 150, daysAgo: 22 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous2@example.com", destination: "campaign", campaignId: "cmp-02", amount: 200, daysAgo: 14 }),
+  seedDonation({ donorName: "Sam Okafor", donorEmail: "sam.okafor@example.com", destination: "campaign", campaignId: "cmp-02", amount: 80, daysAgo: 9 }),
+  seedDonation({ donorName: "Northside PTA", donorEmail: "treasurer@northsidepta.example", destination: "campaign", campaignId: "cmp-02", amount: 400, daysAgo: 5 }),
+  seedDonation({ donorName: "Leah Kim", donorEmail: "leah.kim@example.com", destination: "campaign", campaignId: "cmp-02", amount: 60, daysAgo: 2 }),
+  // cmp-03
+  seedDonation({ donorName: "Ruth Alvarez", donorEmail: "ruth.alvarez@example.com", destination: "campaign", campaignId: "cmp-03", amount: 200, daysAgo: 34 }),
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "campaign", campaignId: "cmp-03", amount: 100, daysAgo: 19 }),
+  seedDonation({ donorName: "Eastgate Friends", donorEmail: "hello@eastgatefriends.example", destination: "campaign", campaignId: "cmp-03", amount: 250, daysAgo: 11 }),
+  seedDonation({ donorName: "Peter Grant", donorEmail: "peter.grant@example.com", destination: "campaign", campaignId: "cmp-03", amount: 75, daysAgo: 7 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous3@example.com", destination: "campaign", campaignId: "cmp-03", amount: 130, daysAgo: 3 }),
+  // cmp-04
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "campaign", campaignId: "cmp-04", amount: 160, daysAgo: 26 }),
+  seedDonation({ donorName: "Kofi Mensah", donorEmail: "kofi.mensah@example.com", destination: "campaign", campaignId: "cmp-04", amount: 90, daysAgo: 17 }),
+  seedDonation({ donorName: "Southbank Staff", donorEmail: "staff@southbankschool.example", destination: "campaign", campaignId: "cmp-04", amount: 120, daysAgo: 10 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous4@example.com", destination: "campaign", campaignId: "cmp-04", amount: 50, daysAgo: 6 }),
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "campaign", campaignId: "cmp-04", amount: 200, daysAgo: 2 }),
+  // Direct fund
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "direct", amount: 200, daysAgo: 40 }),
+  seedDonation({ donorName: "The Osei Family", donorEmail: "osei.family@example.com", destination: "direct", amount: 500, daysAgo: 31 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous5@example.com", destination: "direct", amount: 150, daysAgo: 23 }),
+  seedDonation({ donorName: "Portland Winter Fund", donorEmail: "grants@portlandwinter.example", destination: "direct", amount: 350, daysAgo: 15 }),
+  seedDonation({ donorName: "Anonymous", donorEmail: "anonymous6@example.com", destination: "direct", amount: 500, daysAgo: 12 }),
+  seedDonation({ donorName: "Maya Thompson", donorEmail: "donor@warmconnect.demo", userId: "usr-donor", destination: "direct", amount: 100, daysAgo: 9 }),
+  seedDonation({ donorName: "Northline Coffee Roasters", donorEmail: "hello@northlinecoffee.example", destination: "direct", amount: 250, daysAgo: 5 }),
+  seedDonation({ donorName: "Eli Turner", donorEmail: "eli.turner@example.com", destination: "direct", amount: 75, daysAgo: 1 }),
+];
 
-const requests: AssistanceRequest[] = [
-  request({
-    id: "WC-4K7P2M",
-    userId: "usr-donor",
-    fullName: "Maya Thompson",
-    email: "donor@warmconnect.demo",
-    phone: "+1 (503) 555-0101",
-    location: "Riverside, Portland, OR",
-    categories: categories("blankets", "heating"),
-    peopleCount: 3,
-    description:
-      "Our apartment heating failed three days ago and the landlord cannot arrange a repair until next week. We are sharing two blankets between three people, including my mother who is recovering from surgery.",
-    urgency: "high",
-    status: "assigned",
-    createdAt: past(12),
-    updatedAt: past(2),
-    assignedVolunteerId: "vol-03",
+const advertisers: Advertiser[] = [
+  {
+    id: "adv-hearth",
+    userId: "usr-advertiser",
+    companyName: "Hearth & Home Energy",
+    contactName: "Daniel Reyes",
+    email: "advertiser@warmconnect.demo",
+    website: "https://example.com/hearth-home",
+    walletBalance: 1000,
+    status: "active",
+    createdAt: past(60),
+  },
+  {
+    id: "adv-northline",
+    companyName: "Northline Coffee Roasters",
+    contactName: "Sofia Marin",
+    email: "hello@northlinecoffee.example",
+    website: "https://example.com/northline",
+    walletBalance: 420,
+    status: "active",
+    createdAt: past(45),
+  },
+  {
+    id: "adv-trailhead",
+    companyName: "Trailhead Outfitters",
+    contactName: "Owen Park",
+    email: "marketing@trailhead.example",
+    website: "https://example.com/trailhead",
+    walletBalance: 220,
+    status: "active",
+    createdAt: past(30),
+  },
+];
+
+const adPools: AdPool[] = [
+  {
+    id: "pool-01",
+    advertiserId: "adv-hearth",
+    name: "Hearth & Home · Blanket Drive",
+    target: "campaign",
     campaignId: "cmp-01",
-    internalNotes: [
-      {
-        at: past(3),
-        note: "Landlord confirmed in writing that repair is scheduled. Delivery slot agreed for Saturday morning.",
-        by: "Nadia Osei",
-      },
-    ],
-  }),
-  request({
-    id: "WC-8H2QRT",
-    userId: "usr-donor",
-    fullName: "Maya Thompson",
-    email: "donor@warmconnect.demo",
-    phone: "+1 (503) 555-0101",
-    location: "Northside, Minneapolis, MN",
-    categories: categories("warm_clothing"),
-    peopleCount: 5,
-    description:
-      "Requesting warm coats for two children and two adults in our household. The children walk to school and their current coats no longer fit. We can collect from the Northside community centre.",
-    urgency: "medium",
-    status: "under_review",
-    createdAt: past(4),
+    budget: 2400,
+    spent: 0,
+    cpv: 1,
+    startsAt: past(10),
+    endsAt: future(30),
+    status: "active",
+    createdAt: past(10),
     updatedAt: past(1),
-    internalNotes: [
-      {
-        at: past(1),
-        note: "Awaiting the school-family coordinator's size list before approving.",
-        by: "Nadia Osei",
-      },
-    ],
-  }),
-  request({
-    id: "WC-2N9XWL",
-    fullName: "Evelyn Ward",
-    email: "evelyn.ward@example.com",
-    phone: "+1 (216) 555-0175",
-    location: "Eastgate, Cleveland, OH",
-    categories: categories("heating", "emergency_kits"),
-    peopleCount: 2,
-    description:
-      "I live with my grandson in a small rented house. The furnace stopped working and we are relying on the oven for heat, which I know is unsafe. We need a safe heater and warm bedding urgently.",
-    urgency: "critical",
-    status: "fulfilled",
-    createdAt: past(18),
-    updatedAt: past(8),
-    assignedVolunteerId: "vol-01",
-    campaignId: "cmp-03",
-    internalNotes: [
-      {
-        at: past(10),
-        note: "Fire service safety visit completed. Heater installed and tested by volunteer.",
-        by: "Nadia Osei",
-      },
-    ],
-  }),
-  request({
-    id: "WC-6T3VJD",
-    fullName: "Samuel Ortiz",
-    email: "samuel.ortiz@example.com",
-    phone: "+1 (503) 555-0163",
-    location: "Riverside, Portland, OR",
-    categories: categories("blankets"),
-    peopleCount: 4,
-    description:
-      "Our basement apartment gets very cold at night and we have one blanket for four people. Two of us are sharing a bed. We would be grateful for any spare thermal blankets.",
-    urgency: "medium",
-    status: "approved",
-    createdAt: past(9),
-    updatedAt: past(3),
-    campaignId: "cmp-01",
-  }),
-  request({
-    id: "WC-9B5YKN",
-    fullName: "The Bennett household",
-    email: "bennett.household@example.com",
-    phone: "+1 (716) 555-0128",
-    location: "Fairview, Buffalo, NY",
-    categories: categories("emergency_kits"),
-    peopleCount: 3,
-    description:
-      "After the ice storm our power was out for five days. We need emergency blankets and a replacement winter kit because the previous one was used during the evacuation.",
-    urgency: "high",
-    status: "fulfilled",
-    createdAt: past(38),
-    updatedAt: past(31),
-    assignedVolunteerId: "vol-05",
-    campaignId: "cmp-05",
-  }),
-  request({
-    id: "WC-3R8MFX",
-    fullName: "Fatima Noor",
-    email: "fatima.noor@example.com",
-    phone: "+1 (612) 555-0149",
-    location: "Northside, Minneapolis, MN",
-    categories: categories("warm_clothing", "winter_footwear"),
-    peopleCount: 6,
-    description:
-      "We arrived in Minneapolis this autumn and do not have suitable winter clothing. There are four children in our household; two need winter boots. A caseworker at the family centre can verify our circumstances.",
-    urgency: "high",
-    status: "fulfilled",
-    createdAt: past(33),
-    updatedAt: past(24),
-    assignedVolunteerId: "vol-06",
+  },
+  {
+    id: "pool-02",
+    advertiserId: "adv-northline",
+    name: "Northline · Warm Coats",
+    target: "campaign",
     campaignId: "cmp-02",
-    internalNotes: [
-      {
-        at: past(28),
-        note: "Verified through family centre caseworker. Referral kept in secure records, not published.",
-        by: "Nadia Osei",
-      },
-    ],
-  }),
-  request({
-    id: "WC-7W2CLQ",
-    fullName: "Ana Petrova",
-    email: "ana.petrova@example.com",
-    phone: "+1 (720) 555-0119",
-    location: "Southbank, Denver, CO",
-    categories: categories("winter_footwear"),
-    peopleCount: 2,
-    description:
-      "My daughter's boots split along the sole last week. We need one pair of waterproof winter boots for her school walk, size available from the school office.",
-    urgency: "medium",
-    status: "fulfilled",
-    createdAt: past(27),
-    updatedAt: past(19),
-    assignedVolunteerId: "vol-02",
+    budget: 720,
+    spent: 0,
+    cpv: 0.8,
+    startsAt: past(15),
+    endsAt: future(20),
+    status: "active",
+    createdAt: past(15),
+    updatedAt: past(1),
+  },
+  {
+    id: "pool-03",
+    advertiserId: "adv-trailhead",
+    name: "Trailhead · Direct Fund",
+    target: "direct",
+    budget: 480,
+    spent: 0,
+    cpv: 0.6,
+    startsAt: past(10),
+    endsAt: future(15),
+    status: "active",
+    createdAt: past(10),
+    updatedAt: past(1),
+  },
+  {
+    id: "pool-04",
+    advertiserId: "adv-hearth",
+    name: "Hearth & Home · Senior Heat",
+    target: "campaign",
+    campaignId: "cmp-03",
+    budget: 600,
+    spent: 0,
+    cpv: 0.75,
+    startsAt: past(18),
+    endsAt: future(12),
+    status: "active",
+    createdAt: past(18),
+    updatedAt: past(1),
+  },
+  {
+    id: "pool-05",
+    advertiserId: "adv-northline",
+    name: "Northline · Winter Boots",
+    target: "campaign",
     campaignId: "cmp-04",
-  }),
-  request({
-    id: "WC-5J9NDH",
-    fullName: "Derek Shaw",
-    email: "derek.shaw@example.com",
-    phone: "+1 (503) 555-0193",
+    budget: 360,
+    spent: 0,
+    cpv: 0.5,
+    startsAt: past(10),
+    endsAt: future(20),
+    status: "active",
+    createdAt: past(10),
+    updatedAt: past(1),
+  },
+  {
+    id: "pool-06",
+    advertiserId: "adv-trailhead",
+    name: "Trailhead · Direct Fund launch",
+    target: "direct",
+    budget: 300,
+    spent: 0,
+    cpv: 0.5,
+    startsAt: past(1),
+    endsAt: future(29),
+    status: "active",
+    createdAt: past(2),
+    updatedAt: past(2),
+  },
+];
+
+const ads: Ad[] = [
+  {
+    id: "ad-01",
+    advertiserId: "adv-hearth",
+    poolId: "pool-01",
+    headline: "Warm homes start with a smarter thermostat",
+    body: "Hearth & Home Energy helps Riverside households plan a warmer, lower-bill winter. Fictional sponsor shown for this demo.",
+    cta: "See the winter checklist",
+    destinationUrl: "https://example.com/hearth-winter",
+    status: "active",
+    createdAt: past(10),
+    reviewedAt: past(9),
+  },
+  {
+    id: "ad-02",
+    advertiserId: "adv-northline",
+    poolId: "pool-02",
+    headline: "A warm cup for a colder city",
+    body: "Northline Coffee Roasters roasts small batches in the neighbourhood. This is a fictional sponsor creative.",
+    cta: "Meet Northline",
+    destinationUrl: "https://example.com/northline",
+    status: "active",
+    createdAt: past(15),
+    reviewedAt: past(14),
+  },
+  {
+    id: "ad-03",
+    advertiserId: "adv-trailhead",
+    poolId: "pool-03",
+    headline: "Gear that earns its keep this winter",
+    body: "Trailhead Outfitters tests cold-weather basics before they reach the shelf. Fictional sponsor.",
+    cta: "Browse the winter guide",
+    destinationUrl: "https://example.com/trailhead",
+    status: "active",
+    createdAt: past(10),
+    reviewedAt: past(9),
+  },
+  {
+    id: "ad-04",
+    advertiserId: "adv-hearth",
+    poolId: "pool-04",
+    headline: "Heat advice for older homes",
+    body: "A room-by-room checklist from Hearth & Home Energy. This is a fictional sponsor creative.",
+    cta: "Read the checklist",
+    destinationUrl: "https://example.com/hearth-older-homes",
+    status: "active",
+    createdAt: past(18),
+    reviewedAt: past(17),
+  },
+  {
+    id: "ad-05",
+    advertiserId: "adv-northline",
+    poolId: "pool-05",
+    headline: "Socks that stay warm on the walk",
+    body: "Northline's winter bundle supports local schools. Fictional sponsor creative for this demo.",
+    cta: "See the winter bundle",
+    destinationUrl: "https://example.com/northline-winter",
+    status: "active",
+    createdAt: past(10),
+    reviewedAt: past(9),
+  },
+  {
+    id: "ad-06",
+    advertiserId: "adv-trailhead",
+    poolId: "pool-06",
+    headline: "Plan a warmer winter weekend",
+    body: "Trailhead Outfitters shares a free cold-weather weekend plan. Fictional sponsor awaiting WarmConnect review.",
+    cta: "Get the weekend plan",
+    destinationUrl: "https://example.com/trailhead-weekend",
+    status: "in_review",
+    createdAt: past(1),
+  },
+];
+
+// Generate deterministic sample views for the past 6 days (including a partial today).
+const seededViews: AdView[] = [];
+const viewPlans: {
+  poolId: string;
+  adId: string;
+  advertiserId: string;
+  target: "campaign" | "direct";
+  campaignId?: string;
+  perDay: number;
+  cpv: number;
+}[] = [
+  { poolId: "pool-01", adId: "ad-01", advertiserId: "adv-hearth", target: "campaign", campaignId: "cmp-01", perDay: 60, cpv: 1 },
+  { poolId: "pool-02", adId: "ad-02", advertiserId: "adv-northline", target: "campaign", campaignId: "cmp-02", perDay: 30, cpv: 0.8 },
+  { poolId: "pool-03", adId: "ad-03", advertiserId: "adv-trailhead", target: "direct", perDay: 32, cpv: 0.6 },
+  { poolId: "pool-04", adId: "ad-04", advertiserId: "adv-hearth", target: "campaign", campaignId: "cmp-03", perDay: 26, cpv: 0.75 },
+  { poolId: "pool-05", adId: "ad-05", advertiserId: "adv-northline", target: "campaign", campaignId: "cmp-04", perDay: 24, cpv: 0.5 },
+];
+
+let viewCounter = 0;
+const midnightToday = new Date();
+midnightToday.setUTCHours(0, 0, 0, 0);
+
+for (const plan of viewPlans) {
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const count = offset === 0 ? Math.floor(plan.perDay / 2) : plan.perDay;
+    const dayStart = midnightToday.getTime() - offset * DAY;
+    const available = offset === 0 ? Math.max(60_000, BASE_NOW - dayStart) : DAY;
+    for (let index = 0; index < count; index += 1) {
+      viewCounter += 1;
+      const atMs = dayStart + Math.floor((index / Math.max(1, count)) * available);
+      const at = new Date(atMs).toISOString();
+      const { recipientShare, platformShare } = splitAdView(plan.cpv);
+      seededViews.push({
+        id: `view-${String(viewCounter).padStart(4, "0")}`,
+        adId: plan.adId,
+        poolId: plan.poolId,
+        advertiserId: plan.advertiserId,
+        placement: plan.target === "direct" ? "homepage" : "campaign",
+        campaignId: plan.campaignId,
+        target: plan.target,
+        secondsWatched: 22,
+        qualified: true,
+        cost: plan.cpv,
+        recipientShare,
+        platformShare,
+        at,
+        dayKey: utcDayKey(at),
+      });
+    }
+  }
+}
+
+for (const pool of adPools) {
+  const spent = seededViews
+    .filter((view) => view.poolId === pool.id)
+    .reduce((sum, view) => sum + view.cost, 0);
+  pool.spent = Math.round(spent * 100) / 100;
+}
+
+const walletEntries: WalletEntry[] = [];
+let walletCounter = 0;
+function walletEntry(
+  advertiserId: string,
+  kind: WalletEntry["kind"],
+  amount: number,
+  note: string,
+  daysAgo: number,
+  poolId?: string,
+) {
+  walletCounter += 1;
+  walletEntries.push({
+    id: `wal-${String(walletCounter).padStart(2, "0")}`,
+    advertiserId,
+    kind,
+    amount,
+    note,
+    poolId,
+    createdAt: past(daysAgo),
+  });
+}
+
+walletEntry("adv-hearth", "top_up", 4000, "Prepaid wallet top-up (demo)", 35);
+walletEntry("adv-hearth", "pool_funding", -2400, "Funded Pool · Hearth & Home · Blanket Drive", 10, "pool-01");
+walletEntry("adv-hearth", "pool_funding", -600, "Funded Pool · Hearth & Home · Senior Heat", 18, "pool-04");
+walletEntry("adv-northline", "top_up", 1500, "Prepaid wallet top-up (demo)", 25);
+walletEntry("adv-northline", "pool_funding", -720, "Funded Pool · Northline · Warm Coats", 15, "pool-02");
+walletEntry("adv-northline", "pool_funding", -360, "Funded Pool · Northline · Winter Boots", 10, "pool-05");
+walletEntry("adv-trailhead", "top_up", 1000, "Prepaid wallet top-up (demo)", 20);
+walletEntry("adv-trailhead", "pool_funding", -480, "Funded Pool · Trailhead · Direct Fund", 10, "pool-03");
+walletEntry("adv-trailhead", "pool_funding", -300, "Funded Pool · Trailhead · Direct Fund launch", 2, "pool-06");
+
+const poolEntries: CampaignPoolEntry[] = [];
+let poolEntryCounter = 0;
+function addPoolEntry(entry: Omit<CampaignPoolEntry, "id" | "reference">) {
+  poolEntryCounter += 1;
+  poolEntries.push({
+    ...entry,
+    id: `pool-${String(poolEntryCounter).padStart(3, "0")}`,
+    reference: `WC-POOL-${String(2000 + poolEntryCounter)}`,
+  });
+}
+
+for (const donation of donations) {
+  if (donation.destination === "campaign" && donation.status === "completed" && donation.campaignId) {
+    addPoolEntry({
+      campaignId: donation.campaignId,
+      kind: "donation",
+      direction: "credit",
+      amount: donation.netAmount,
+      description: `Donation ${donation.reference} · net of 5% platform fee`,
+      createdAt: donation.createdAt,
+      published: false,
+      createdBy: "system",
+    });
+  }
+}
+
+// Aggregate campaign ad revenue by pool + day.
+const adRevenueGroups = new Map<
+  string,
+  { poolId: string; campaignId: string; dayKey: string; views: number; share: number; at: string }
+>();
+for (const view of seededViews) {
+  if (view.target !== "campaign" || !view.campaignId) continue;
+  const key = `${view.poolId}:${view.dayKey}`;
+  const existing = adRevenueGroups.get(key);
+  if (existing) {
+    existing.views += 1;
+    existing.share += view.recipientShare;
+    if (view.at > existing.at) existing.at = view.at;
+  } else {
+    adRevenueGroups.set(key, {
+      poolId: view.poolId,
+      campaignId: view.campaignId,
+      dayKey: view.dayKey,
+      views: 1,
+      share: view.recipientShare,
+      at: view.at,
+    });
+  }
+}
+const poolNames = new Map(adPools.map((pool) => [pool.id, pool.name]));
+for (const group of adRevenueGroups.values()) {
+  addPoolEntry({
+    campaignId: group.campaignId,
+    kind: "ad_revenue",
+    direction: "credit",
+    amount: Math.round(group.share * 100) / 100,
+    description: `Ad revenue · ${poolNames.get(group.poolId) ?? group.poolId} · ${group.views} qualified views (97%)`,
+    createdAt: group.at,
+    published: true,
+    createdBy: "ad-system",
+  });
+}
+
+function addExpense(input: {
+  campaignId: string;
+  category: PoolExpenseCategory;
+  description: string;
+  amount: number;
+  vendor: string;
+  receiptRef: string;
+  published: boolean;
+  daysAgo: number;
+}) {
+  addPoolEntry({
+    campaignId: input.campaignId,
+    kind: "expense",
+    direction: "debit",
+    amount: input.amount,
+    description: input.description,
+    category: input.category,
+    vendor: input.vendor,
+    receiptRef: input.receiptRef,
+    createdAt: past(input.daysAgo),
+    published: input.published,
+    createdBy: "Nadia Osei",
+  });
+}
+
+addExpense({ campaignId: "cmp-01", category: "supplies", description: "180 high-loft thermal blankets", amount: 780, vendor: "Cascade Textile Co-op", receiptRef: "RCPT-CAS-0412", published: true, daysAgo: 20 });
+addExpense({ campaignId: "cmp-01", category: "supplies", description: "1,200 pairs of hand warmers", amount: 240, vendor: "Riverside Hardware", receiptRef: "RCPT-RIV-1180", published: true, daysAgo: 9 });
+addExpense({ campaignId: "cmp-01", category: "logistics", description: "Shelter delivery van hire", amount: 115, vendor: "Rose City Movers", receiptRef: "RCPT-ROS-2207", published: false, daysAgo: 2 });
+addExpense({ campaignId: "cmp-02", category: "supplies", description: "160 insulated winter coats (part order)", amount: 520, vendor: "Northside Garment Works", receiptRef: "RCPT-NGW-0814", published: true, daysAgo: 32 });
+addExpense({ campaignId: "cmp-02", category: "supplies", description: "Wool socks and glove sets", amount: 180, vendor: "Northside Garment Works", receiptRef: "RCPT-NGW-0901", published: true, daysAgo: 12 });
+addExpense({ campaignId: "cmp-03", category: "supplies", description: "Twelve safety-checked space heaters", amount: 430, vendor: "Eastgate Electric Supply", receiptRef: "RCPT-EES-0309", published: true, daysAgo: 16 });
+addExpense({ campaignId: "cmp-03", category: "supplies", description: "Winter kit refill (pending invoice)", amount: 90, vendor: "Eastgate Community Pharmacy", receiptRef: "RCPT-ECP-5521", published: false, daysAgo: 3 });
+addExpense({ campaignId: "cmp-04", category: "supplies", description: "Ninety-five pairs of waterproof winter boots", amount: 310, vendor: "Front Range Footwear", receiptRef: "RCPT-FRF-2190", published: true, daysAgo: 17 });
+
+const volunteerApplications: CampaignVolunteerApplication[] = [
+  {
+    id: "va-01",
+    campaignId: "cmp-01",
+    userId: "usr-donor",
+    name: "Maya Thompson",
+    email: "donor@warmconnect.demo",
+    phone: "+1 (503) 555-0142",
     location: "Riverside, Portland, OR",
-    categories: categories("warm_clothing"),
-    peopleCount: 1,
-    description:
-      "I need a warm fleece or sweater for overnight shifts. I have a waterproof outer jacket but nothing warm underneath.",
-    urgency: "low",
+    availability: "Weekday evenings",
+    skills: "Shelter intake volunteer; comfortable with logistics and spreadsheets.",
+    motivation: "I live six blocks from the Riverside shelter and want to help sort and deliver blankets.",
+    status: "pending",
+    createdAt: past(2),
+    updatedAt: past(2),
+  },
+  {
+    id: "va-02",
+    campaignId: "cmp-02",
+    name: "Jonah Patel",
+    email: "jonah.patel@example.com",
+    phone: "+1 (612) 555-0182",
+    location: "Northside, Minneapolis, MN",
+    availability: "Weekends",
+    skills: "Retail fitting experience and a van.",
+    motivation: "I can help with coat fittings and delivering orders to the two community centres.",
+    status: "pending",
+    createdAt: past(1),
+    updatedAt: past(1),
+  },
+  {
+    id: "va-03",
+    campaignId: "cmp-01",
+    name: "Elena Rossi",
+    email: "elena.rossi@example.com",
+    phone: "+1 (503) 555-0117",
+    location: "Riverside, Portland, OR",
+    availability: "On call / flexible",
+    skills: "Warehouse volunteer, forklift certified.",
+    motivation: "Happy to receive deliveries and count stock.",
+    status: "approved",
+    reviewedBy: "Nadia Osei",
+    reviewNote: "Approved for delivery days. Added to the sorting rota.",
+    createdAt: past(18),
+    updatedAt: past(15),
+  },
+  {
+    id: "va-04",
+    campaignId: "cmp-04",
+    userId: "usr-donor",
+    name: "Maya Thompson",
+    email: "donor@warmconnect.demo",
+    phone: "+1 (503) 555-0142",
+    location: "Southbank, Denver, CO",
+    availability: "Weekday mornings",
+    skills: "School office admin; good with confidential lists.",
+    motivation: "I am in Denver twice a month and can help hand over boots at the school office.",
+    status: "approved",
+    reviewedBy: "Nadia Osei",
+    reviewNote: "Approved — school office handover only, no family details recorded.",
+    createdAt: past(14),
+    updatedAt: past(12),
+  },
+  {
+    id: "va-05",
+    campaignId: "cmp-03",
+    name: "Sam Okafor",
+    email: "sam.okafor@example.com",
+    phone: "+1 (216) 555-0155",
+    location: "Eastgate, Cleveland, OH",
+    availability: "Weekday afternoons",
+    skills: "Retired electrician; can check heater plugs and give safety briefings.",
+    motivation: "I can help with safety checks at delivery appointments.",
+    status: "pending",
+    createdAt: past(0),
+    updatedAt: past(0),
+  },
+];
+
+const organizerApplications: OrganizerApplication[] = [
+  {
+    id: "app-01",
+    reference: "WC-ORG-5101",
+    applicantName: "Imani Brooks",
+    email: "imani@hopebrigade.example",
+    phone: "+1 (503) 555-0121",
+    organizationName: "Hope Brigade",
+    organizationType: "Mutual aid group",
+    location: "East Portland, OR",
+    website: "https://example.com/hopebrigade",
+    mission: "Neighbours pooling winter equipment and grocery runs for families in East Portland.",
+    campaignIdea: "Winter coats and boot exchange for three elementary schools.",
+    targetAmount: 8000,
     status: "submitted",
     createdAt: past(1),
     updatedAt: past(1),
-  }),
-  request({
-    id: "WC-1F6XAR",
-    fullName: "Margaret Chen",
-    email: "margaret.chen@example.com",
-    phone: "+1 (216) 555-0167",
-    location: "Eastgate, Cleveland, OH",
-    categories: categories("heating", "emergency_kits"),
-    peopleCount: 3,
-    description:
-      "Our radiators are working but the house is still very cold. We cannot afford to run them all day and need extra blankets and an emergency kit for the nights when the temperature drops.",
-    urgency: "critical",
-    status: "fulfilled",
-    createdAt: past(15),
-    updatedAt: past(1),
-    assignedVolunteerId: "vol-03",
-    campaignId: "cmp-03",
-  }),
-  request({
-    id: "WC-6Q4TZW",
-    fullName: "Logan Pierce",
-    email: "logan.pierce@example.com",
-    phone: "+1 (612) 555-0132",
-    location: "Northside, Minneapolis, MN",
-    categories: categories("other"),
-    peopleCount: 1,
-    description:
-      "Looking for a replacement phone charger and general household supplies. The request form did not have a category that fitted.",
-    urgency: "medium",
-    status: "declined",
-    createdAt: past(22),
-    updatedAt: past(18),
-    internalNotes: [
-      {
-        at: past(18),
-        note: "Out of scope for winter relief funding. Referred to the neighbourhood mutual-aid directory and closed.",
-        by: "Nadia Osei",
-      },
-    ],
-  }),
-  request({
-    id: "WC-0M3ZQP",
-    fullName: "Alice Nguyen",
-    email: "alice.nguyen@example.com",
-    phone: "+1 (503) 555-0172",
-    location: "Riverside, Portland, OR",
-    categories: categories("blankets", "heating"),
-    peopleCount: 2,
-    description:
-      "My mother and I are both sleeping in the living room because it is the only room with a working radiator. We need extra thermal blankets and hand warmers for the colder nights.",
-    urgency: "critical",
-    status: "fulfilled",
-    createdAt: past(25),
-    updatedAt: past(5),
-    assignedVolunteerId: "vol-01",
-    campaignId: "cmp-01",
-  }),
-];
-
-const activity: ActivityEvent[] = [
-  {
-    id: "act-01",
-    at: past(130),
-    actor: "WarmConnect system",
-    action: "Demonstration workspace initialised",
-    detail:
-      "Demo organizer profile created with sample campaign, request, donation, expenditure and distribution records.",
-    entity: "system",
-    published: true,
   },
   {
-    id: "act-02",
-    at: past(54),
-    actor: "Nadia Osei",
-    action: "Expenditure published",
-    detail: "WC-EXP-2009 · 300 emergency blankets · $2,250 · receipt RCP-1029.",
-    entity: "expenditure",
-    published: true,
-  },
-  {
-    id: "act-03",
-    at: past(40),
-    actor: "Nadia Osei",
-    action: "Expenditure published",
-    detail: "WC-EXP-2010 · 100 rapid-response emergency kits · $2,300 · receipt RCP-1038.",
-    entity: "expenditure",
-    published: true,
-  },
-  {
-    id: "act-04",
-    at: past(31),
-    actor: "Nadia Osei",
-    action: "Distribution verified",
-    detail: "WC-DIST-5005 · 250 emergency blankets and 85 kits delivered in Fairview · POD-3021.",
-    entity: "distribution",
-    published: true,
-  },
-  {
-    id: "act-05",
-    at: past(24),
-    actor: "Nadia Osei",
-    action: "Request fulfilled",
-    detail: "Northside clothing request WC-3R8MFX marked fulfilled after signed handover.",
-    entity: "request",
-    published: true,
-  },
-  {
-    id: "act-06",
-    at: past(20),
-    actor: "Nadia Osei",
-    action: "Distribution verified",
-    detail: "WC-DIST-5002 · 180 blankets, 50 sleeping bags and 900 hand-warmer packs delivered in Riverside · POD-3094.",
-    entity: "distribution",
-    published: true,
-  },
-  {
-    id: "act-07",
-    at: past(19),
-    actor: "Amara Okafor",
-    action: "Distribution recorded",
-    detail: "95 pairs of winter boots handed to six Southbank schools · POD-3077.",
-    entity: "distribution",
-    published: true,
-  },
-  {
-    id: "act-08",
-    at: past(16),
-    actor: "Nadia Osei",
-    action: "Expenditure published",
-    detail: "WC-EXP-2003 · 1,000 hand-warmer packs · $1,200 · receipt RCP-1067.",
-    entity: "expenditure",
-    published: true,
-  },
-  {
-    id: "act-09",
-    at: past(12),
-    actor: "Nadia Osei",
-    action: "Campaign closed",
-    detail: "Emergency Kits After the Ice Storm reached its funding target and was marked completed.",
-    entity: "campaign",
-    published: true,
-  },
-  {
-    id: "act-10",
-    at: past(8),
-    actor: "Nadia Osei",
-    action: "Distribution verified",
-    detail: "WC-DIST-5001 · 12 heaters and 40 senior winter kits delivered in Eastgate · POD-3081.",
-    entity: "distribution",
-    published: true,
-  },
-  {
-    id: "act-11",
-    at: past(4),
-    actor: "Nadia Osei",
-    action: "Donation recorded",
-    detail: "Quiet Neighbours Fund contributed $2,000 to the general winter relief fund (demo checkout).",
-    entity: "donation",
-    published: true,
-  },
-  {
-    id: "act-12",
-    at: past(2),
-    actor: "Nadia Osei",
-    action: "Request marked under review",
-    detail: "WC-8H2QRT moved into review. Personal details remain private.",
-    entity: "request",
-    published: true,
-  },
-];
-
-const automation: AutomationSettings = {
-  enabled: true,
-  autoDispatch: true,
-  autoRiskScreening: true,
-  matchRadiusKm: 60,
-  singlePaymentLimit: 250,
-  highRiskScore: 50,
-  updatedAt: past(30),
-};
-
-/**
- * Seed field payouts demonstrate the three stages of the volunteer UPI flow:
- * a normal approval, a suspicious payout held by risk screening, and a
- * completed payment already reconciled to the expenditure ledger.
- */
-const fundPayments: FundPayment[] = [
-  {
-    id: "FPY-SEED-01",
-    reference: "WC-UPI-4101",
-    volunteerId: "vol-03",
-    volunteerName: "Amara Okafor",
-    requestId: "WC-4K7P2M",
-    campaignId: "cmp-01",
-    amount: 42,
-    payeeName: "Riverside Hardware",
-    upiId: "riversidehardware@ybl",
-    purpose: "Clear storage bins for the Riverside blanket hub",
-    category: "supplies",
-    status: "pending_approval",
-    riskScore: 12,
-    riskReasons: ["First payout to this payee — verify the UPI ID"],
-    receiptRef: "RCP-2114",
-    createdAt: past(1),
-    published: false,
-  },
-  {
-    id: "FPY-SEED-02",
-    reference: "WC-UPI-4102",
-    volunteerId: "vol-05",
-    volunteerName: "Diego Alvarez",
-    requestId: "WC-9B5YKN",
-    campaignId: "cmp-05",
-    amount: 620,
-    payeeName: "Quick Cash Services",
-    upiId: "quickcash.services@paytm",
-    purpose: "Urgent supplies",
-    category: "other",
-    status: "flagged",
-    riskScore: 85,
-    riskReasons: [
-      "Unusually large volunteer payout",
-      "Purpose is too vague for a fund record",
-      "No invoice or receipt reference attached yet",
-      "Linked request is already closed",
-    ],
-    createdAt: past(1),
-    published: false,
-  },
-  {
-    id: "FPY-SEED-03",
-    reference: "WC-UPI-4103",
-    volunteerId: "vol-06",
-    volunteerName: "Lucia Moretti",
-    requestId: "WC-3R8MFX",
-    campaignId: "cmp-02",
-    amount: 120,
-    payeeName: "Northside Fabric Supply",
-    upiId: "northsidefabric@okhdfcbank",
-    purpose: "Needles, thread and patch fabric for the coat repair clinic",
-    category: "supplies",
-    status: "paid",
-    riskScore: 4,
-    riskReasons: ["First payout to this payee — verify the UPI ID"],
-    receiptRef: "RCP-2098",
-    upiReference: "UPI-773201",
-    expenditureId: "exp-fund-01",
-    approvedBy: "Nadia Osei",
-    reviewNote: "Receipt verified against the supplier invoice.",
+    id: "app-02",
+    reference: "WC-ORG-5098",
+    applicantName: "Marisol Vega",
+    email: "marisol@lakeshoretable.example",
+    phone: "+1 (414) 555-0164",
+    organizationName: "Lakeshore Neighbourhood Table",
+    organizationType: "Neighbourhood association",
+    location: "Milwaukee, WI",
+    website: "https://example.com/lakeshore-table",
+    mission: "A block-by-block network running a community kitchen and winter supply cupboard.",
+    campaignIdea: "Thermal blankets and hot-meal delivery for older residents in four buildings.",
+    targetAmount: 6500,
+    status: "in_review",
+    reviewedBy: "Priya Shah",
+    reviewNote: "Checking governance documents and two references.",
     createdAt: past(4),
-    reviewedAt: past(3),
-    paidAt: past(3),
-    published: true,
+    updatedAt: past(2),
   },
   {
-    id: "FPY-SEED-04",
-    reference: "WC-UPI-4104",
-    volunteerId: "vol-08",
-    volunteerName: "Maya Thompson",
-    requestId: "WC-6T3VJD",
-    campaignId: "cmp-01",
-    amount: 48,
-    payeeName: "Cascade Textiles",
-    upiId: "cascadetextiles@okicici",
-    purpose: "Fleece blankets and thermal socks for the Riverside delivery",
-    category: "supplies",
+    id: "app-03",
+    reference: "WC-ORG-5092",
+    applicantName: "Tomasz Zielinski",
+    email: "tomasz@warmsteps.demo",
+    phone: "+1 (216) 555-0174",
+    organizationName: "Warm Steps Collective",
+    organizationType: "Community collective",
+    location: "Cleveland, OH",
+    website: "https://example.com/warmsteps",
+    mission: "School-route winter footwear and socks for children in Eastgate and Southbank.",
+    campaignIdea: "A winter boot fund for 150 students across two school districts.",
+    targetAmount: 9000,
     status: "approved",
-    riskScore: 4,
-    riskReasons: ["First payout to this payee — verify the UPI ID"],
-    receiptRef: "RCP-2210",
-    approvedBy: "Nadia Osei",
-    reviewNote: "Approved for the Saturday blanket delivery.",
-    createdAt: past(2),
-    reviewedAt: past(1),
-    published: false,
+    contactMethod: "video_call",
+    scheduledAt: past(11),
+    reviewedBy: "Priya Shah",
+    reviewNote: "Verified governance documents on the video call. Organizer account created.",
+    createdAt: past(24),
+    updatedAt: past(9),
+  },
+  {
+    id: "app-04",
+    reference: "WC-ORG-5095",
+    applicantName: "Grace Lin",
+    email: "grace@mittensproject.example",
+    phone: "+1 (617) 555-0190",
+    organizationName: "The Mittens Project",
+    organizationType: "Local charity / nonprofit",
+    location: "Boston, MA",
+    mission: "Knitted mittens, hats and scarves for newly arrived refugee families.",
+    campaignIdea: "A winter welcome kit for 200 newly arrived families.",
+    targetAmount: 5000,
+    status: "email_sent",
+    contactMethod: "email",
+    reviewedBy: "Priya Shah",
+    reviewNote: "Emailed follow-up questions about board composition and bank verification.",
+    createdAt: past(7),
+    updatedAt: past(3),
+  },
+  {
+    id: "app-05",
+    reference: "WC-ORG-5099",
+    applicantName: "Hannah Doyle",
+    email: "hannah@secondstreetmutual.example",
+    phone: "+1 (215) 555-0128",
+    organizationName: "Second Street Mutual Aid",
+    organizationType: "Mutual aid group",
+    location: "Philadelphia, PA",
+    mission: "A volunteer-run mutual aid network on Second Street.",
+    campaignIdea: "Heating bill support and emergency kits for 80 households.",
+    targetAmount: 12000,
+    status: "video_call",
+    contactMethod: "video_call",
+    scheduledAt: future(3),
+    reviewedBy: "Priya Shah",
+    reviewNote: "Video call scheduled with the founding team.",
+    createdAt: past(6),
+    updatedAt: past(1),
   },
 ];
 
-const notifications: AppNotification[] = [];
-const dispatches: Dispatch[] = [];
+const vettedOrganizations: VettedOrganization[] = [
+  {
+    id: "org-01",
+    name: "Lakeside Winter Shelter Network",
+    location: "Portland, OR",
+    focus: "Emergency overnight shelter and winter bedding",
+    verifiedAt: past(160),
+    status: "active",
+  },
+  {
+    id: "org-02",
+    name: "Northside Family Warmth Fund",
+    location: "Minneapolis, MN",
+    focus: "Coats, boots and heating support for school families",
+    verifiedAt: past(140),
+    status: "active",
+  },
+  {
+    id: "org-03",
+    name: "Eastgate Senior Heat Coalition",
+    location: "Cleveland, OH",
+    focus: "Safe heating and winter kits for older residents",
+    verifiedAt: past(120),
+    status: "active",
+  },
+];
+
+const directGrants: DirectGrant[] = [
+  {
+    id: "grant-01",
+    reference: "WC-GRANT-3001",
+    organizationId: "org-01",
+    organizationName: "Lakeside Winter Shelter Network",
+    amount: 450,
+    note: "Winter bedding restock for 40 emergency beds.",
+    createdAt: past(26),
+    createdBy: "Priya Shah",
+  },
+  {
+    id: "grant-02",
+    reference: "WC-GRANT-3002",
+    organizationId: "org-02",
+    organizationName: "Northside Family Warmth Fund",
+    amount: 350,
+    note: "Boot and coat vouchers for 18 school families.",
+    createdAt: past(18),
+    createdBy: "Priya Shah",
+  },
+  {
+    id: "grant-03",
+    reference: "WC-GRANT-3003",
+    organizationId: "org-03",
+    organizationName: "Eastgate Senior Heat Coalition",
+    amount: 400,
+    note: "Heater safety checks and winter kit refills.",
+    createdAt: past(9),
+    createdBy: "Priya Shah",
+  },
+];
+
+function activity(
+  id: string,
+  at: string,
+  actor: string,
+  action: string,
+  detail: string,
+  entity: ActivityEvent["entity"],
+  published = true,
+): ActivityEvent {
+  return { id, at, actor, action, detail, entity, published };
+}
+
+const activityEvents: ActivityEvent[] = [
+  activity("act-01", past(1), "ad-system", "Ad pool earning", "Hearth & Home · Blanket Drive is serving sponsored views; 97% of every qualified view flows to the campaign pool.", "ad"),
+  activity("act-02", past(1), "Hope Brigade", "Organizer application submitted", "Hope Brigade applied to run a winter campaign. Review is pending with the WarmConnect team.", "application", false),
+  activity("act-03", past(1), "Trailhead Outfitters", "Creative in review", "A new sponsored creative was submitted for the WarmConnect Direct Fund placement.", "ad", false),
+  activity("act-04", past(2), "Nadia Osei", "Expense recorded", "Shelter delivery van hire ($115) was added to the Blanket Drive pool as an internal expense.", "pool", false),
+  activity("act-05", past(3), "Nadia Osei", "Campaign update published", "Ninety-five pairs of winter boots reached six Southbank schools.", "campaign"),
+  activity("act-06", past(4), "Maya Thompson", "Volunteer application submitted", "Maya applied to volunteer on Blanket Drive for Riverside Shelters. The head organizer reviews it.", "application", false),
+  activity("act-07", past(5), "Northline Coffee Roasters", "Direct Fund donation", "A $250 contribution was made to the WarmConnect Direct Fund (85% to vetted organizations).", "donation"),
+  activity("act-08", past(6), "Nadia Osei", "Campaign update published", "Sixty cold-rated sleeping bags arrived at the Riverside storage hub.", "campaign"),
+  activity("act-09", past(9), "WarmConnect team", "Direct Fund grant", "A $400 grant was allocated to Eastgate Senior Heat Coalition.", "grant"),
+  activity("act-10", past(10), "Nadia Osei", "Campaign launched", "Winter Boots for School Routes opened with a $7,500 target.", "campaign"),
+  activity("act-11", past(12), "Anonymous", "Direct Fund donation", "A $500 contribution was made to the WarmConnect Direct Fund.", "donation"),
+  activity("act-12", past(20), "Nadia Osei", "Expense published", "180 thermal blankets ($780) were purchased from Cascade Textile Co-op for the Riverside shelters.", "pool"),
+];
+
+const notifications: AppNotification[] = [
+  {
+    id: "ntf-01",
+    audience: "organizer",
+    recipientId: "usr-organizer",
+    title: "New volunteer application · Blanket Drive",
+    body: "Maya Thompson applied to volunteer on Blanket Drive for Riverside Shelters. Review it from your campaign workspace.",
+    kind: "volunteer",
+    priority: "high",
+    action: "review_volunteer",
+    entityType: "volunteer_application",
+    entityId: "va-01",
+    read: false,
+    createdAt: past(2),
+  },
+  {
+    id: "ntf-02",
+    audience: "organizer",
+    recipientId: "usr-organizer",
+    title: "New volunteer application · Warm Coats",
+    body: "Jonah Patel applied to volunteer on Warm Coats for Northside Families.",
+    kind: "volunteer",
+    priority: "normal",
+    action: "review_volunteer",
+    entityType: "volunteer_application",
+    entityId: "va-02",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-03",
+    audience: "organizer",
+    recipientId: "usr-organizer",
+    title: "New contribution · Blanket Drive",
+    body: "Ava Chen contributed $40 to Blanket Drive for Riverside Shelters. $38.00 was added to the private campaign pool.",
+    kind: "fund",
+    priority: "normal",
+    action: "none",
+    entityType: "donation",
+    entityId: "don-08",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-04",
+    audience: "admin",
+    title: "Organizer application · Hope Brigade",
+    body: "A new organization application from Hope Brigade is waiting for review.",
+    kind: "application",
+    priority: "high",
+    action: "review_application",
+    entityType: "organizer_application",
+    entityId: "app-01",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-05",
+    audience: "admin",
+    title: "Ad creative awaiting review · Trailhead Outfitters",
+    body: "A new direct-fund ad creative is waiting for policy review before it can serve.",
+    kind: "ad",
+    priority: "high",
+    action: "review_ad",
+    entityType: "ad",
+    entityId: "ad-06",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-06",
+    audience: "admin",
+    title: "Organizer application · Second Street Mutual Aid",
+    body: "A video call is scheduled; check the application notes before the call.",
+    kind: "application",
+    priority: "normal",
+    action: "review_application",
+    entityType: "organizer_application",
+    entityId: "app-05",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-07",
+    audience: "advertiser",
+    recipientId: "usr-advertiser",
+    title: "Your campaign pool is live",
+    body: "Hearth & Home · Blanket Drive is serving views. 97% of each qualified view goes to Blanket Drive for Riverside Shelters.",
+    kind: "ad",
+    priority: "normal",
+    action: "none",
+    entityType: "pool",
+    entityId: "pool-01",
+    read: false,
+    createdAt: past(1),
+  },
+  {
+    id: "ntf-08",
+    audience: "donor",
+    recipientId: "usr-donor",
+    title: "Your volunteer application was approved",
+    body: "Nadia Osei approved your campaign-scoped application for Winter Boots for School Routes.",
+    kind: "volunteer",
+    priority: "normal",
+    action: "none",
+    entityType: "volunteer_application",
+    entityId: "va-04",
+    read: false,
+    createdAt: past(12),
+  },
+];
 
 export function createDemoDatabase(): DatabaseState {
-  const now = new Date().toISOString();
-
   return {
-    version: 2,
-    seededAt: now,
+    version: 3,
+    seededAt: new Date().toISOString(),
     sessionUserId: null,
     organization: {
-      name: "WarmConnect Collective (Demo)",
+      name: "WarmConnect",
       status: "demo",
-      location: "Portland, OR",
+      location: "Riverside Community Hub, Portland, OR",
       contactEmail: "hello@warmconnect.demo",
-      registrationId: undefined,
       auditNote:
-        "Demonstration workspace. This is not a registered relief organization and the figures below are sample data stored only in this browser.",
+        "WarmConnect is a demonstration product. Every donor, organizer, sponsor and figure here is fictional sample data stored only in this browser.",
     },
-    users: [
-      {
-        id: "usr-organizer",
-        name: "Nadia Osei",
-        email: "organizer@warmconnect.demo",
-        passwordHash: DEMO_PASSWORD_HASH,
-        role: "organizer",
-        phone: "+1 (503) 555-0100",
-        location: "Portland, OR",
-        createdAt: past(180),
-      },
-      {
-        id: "usr-donor",
-        name: "Maya Thompson",
-        email: "donor@warmconnect.demo",
-        passwordHash: DEMO_PASSWORD_HASH,
-        role: "user",
-        phone: "+1 (503) 555-0101",
-        location: "Riverside, Portland, OR",
-        createdAt: past(60),
-      },
-    ],
-    requests,
+    users,
     campaigns,
     donations,
-    volunteers,
-    distributions: [
-      {
-        id: "dist-01",
-        reference: "WC-DIST-5001",
-        requestId: "WC-2N9XWL",
-        campaignId: "cmp-03",
-        items: [
-          { name: "Electric space heater", quantity: 12 },
-          { name: "Senior winter kit", quantity: 40 },
-        ],
-        location: "Eastgate, Cleveland, OH",
-        date: past(8),
-        volunteerId: "vol-01",
-        proofRef: "POD-3081",
-        status: "verified",
-        notes: "Safety setup completed with each recipient. Signed delivery sheet on file.",
-        createdAt: past(8),
-        published: true,
-      },
-      {
-        id: "dist-02",
-        reference: "WC-DIST-5002",
-        requestId: "WC-0M3ZQP",
-        campaignId: "cmp-01",
-        items: [
-          { name: "Thermal blanket", quantity: 180 },
-          { name: "Sleeping bag", quantity: 50 },
-          { name: "Hand warmers (pack)", quantity: 900 },
-        ],
-        location: "Riverside, Portland, OR",
-        date: past(20),
-        volunteerId: "vol-03",
-        proofRef: "POD-3094",
-        status: "verified",
-        notes: "Three shelter sites received stock against signed coordinator forms.",
-        createdAt: past(20),
-        published: true,
-      },
-      {
-        id: "dist-03",
-        reference: "WC-DIST-5003",
-        requestId: "WC-3R8MFX",
-        campaignId: "cmp-02",
-        items: [
-          { name: "Insulated winter coat", quantity: 160 },
-          { name: "Wool sock pair", quantity: 450 },
-        ],
-        location: "Northside, Minneapolis, MN",
-        date: past(24),
-        volunteerId: "vol-06",
-        proofRef: "POD-3072",
-        status: "verified",
-        notes: "Sizes distributed privately through participating schools.",
-        createdAt: past(24),
-        published: true,
-      },
-      {
-        id: "dist-04",
-        reference: "WC-DIST-5004",
-        requestId: "WC-7W2CLQ",
-        campaignId: "cmp-04",
-        items: [{ name: "Winter boot pair", quantity: 95 }],
-        location: "Southbank, Denver, CO",
-        date: past(19),
-        volunteerId: "vol-02",
-        proofRef: "POD-3077",
-        status: "verified",
-        notes: "Six schools confirmed receipt; remaining 15 pairs held for late size requests.",
-        createdAt: past(19),
-        published: true,
-      },
-      {
-        id: "dist-05",
-        reference: "WC-DIST-5005",
-        requestId: "WC-9B5YKN",
-        campaignId: "cmp-05",
-        items: [
-          { name: "Emergency blanket", quantity: 250 },
-          { name: "Emergency winter kit", quantity: 85 },
-        ],
-        location: "Fairview, Buffalo, NY",
-        date: past(31),
-        volunteerId: "vol-05",
-        proofRef: "POD-3021",
-        status: "verified",
-        notes: "Delivered on foot to senior centre and two apartment blocks.",
-        createdAt: past(31),
-        published: true,
-      },
-      {
-        id: "dist-06",
-        reference: "WC-DIST-5006",
-        requestId: "WC-1F6XAR",
-        campaignId: "cmp-03",
-        items: [
-          { name: "Electric space heater", quantity: 20 },
-          { name: "Senior winter kit", quantity: 60 },
-        ],
-        location: "Eastgate, Cleveland, OH",
-        date: past(2),
-        volunteerId: "vol-03",
-        proofRef: "POD-3102",
-        status: "recorded",
-        notes: "Delivery completed; proof-of-delivery signature awaiting verification.",
-        createdAt: past(2),
-        published: true,
-      },
-      {
-        id: "dist-07",
-        reference: "WC-DIST-5007",
-        campaignId: "cmp-01",
-        items: [
-          { name: "Thermal blanket", quantity: 40 },
-          { name: "Hand warmers (pack)", quantity: 100 },
-        ],
-        location: "Riverside Community Hub, Portland, OR",
-        date: past(6),
-        volunteerId: "vol-05",
-        proofRef: "POD-3098",
-        status: "verified",
-        notes: "Pop-up distribution for walk-in guests who are not in the request system.",
-        createdAt: past(6),
-        published: true,
-      },
-      {
-        id: "dist-08",
-        reference: "WC-DIST-5008",
-        campaignId: "cmp-05",
-        items: [{ name: "Emergency winter kit", quantity: 15 }],
-        location: "Fairview Senior Centre, Buffalo, NY",
-        date: past(28),
-        volunteerId: "vol-05",
-        proofRef: "POD-3028",
-        status: "verified",
-        notes: "Community centre handover for weekly mobile visits.",
-        createdAt: past(28),
-        published: true,
-      },
-    ],
-    expenditures,
-    activity,
-    automation,
+    volunteerApplications,
+    poolEntries,
+    advertisers,
+    walletEntries,
+    adPools,
+    ads,
+    adViews: seededViews,
+    organizerApplications,
+    vettedOrganizations,
+    directGrants,
+    activity: activityEvents,
     notifications,
-    dispatches,
-    fundPayments,
   };
 }

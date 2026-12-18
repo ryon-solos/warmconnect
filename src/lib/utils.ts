@@ -1,8 +1,16 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Role } from "../types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+export function roleHomePath(role: Role): string {
+  if (role === "organizer") return "/organizer";
+  if (role === "advertiser") return "/advertiser";
+  if (role === "admin") return "/admin";
+  return "/dashboard";
 }
 
 export function formatCurrency(value: number, compact = false): string {
@@ -137,4 +145,28 @@ export function monthKey(value: string): string {
 
 export function truncate(value: string, max: number): string {
   return value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+}
+
+/** Convert an ISO timestamp to the local value format used by datetime-local inputs. */
+export function toDateTimeLocal(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
+}
+
+/** Convert a datetime-local input value to ISO, or "" when invalid. */
+export function fromDateTimeLocal(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString();
+}
+
+export function localInputDaysFromNow(days: number): string {
+  const date = new Date(Date.now() + days * 86_400_000);
+  date.setMinutes(0, 0, 0);
+  return toDateTimeLocal(date.toISOString());
 }

@@ -4,16 +4,19 @@ import {
   Download,
   KeyRound,
   Mail,
-  MapPin,
-  Phone,
   Save,
-  ShieldCheck,
   ShieldAlert,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { ROLE_LABELS } from "../../lib/constants";
+import {
+  supportedCampaigns,
+  userDonations,
+  userVolunteerApplications,
+} from "../../lib/selectors";
 import { downloadFile, formatDate, isEmail } from "../../lib/utils";
 import {
   Avatar,
@@ -51,38 +54,28 @@ export function DashboardSettingsPage() {
     if (Object.keys(next).length > 0) return;
 
     setSaving(true);
-    window.setTimeout(() => {
-      const result = updateProfile({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        location: form.location,
-      });
-      setSaving(false);
-      if (result.ok) success("Profile saved", "Your demo account details have been updated.");
-      else error("Couldn't update profile", result.error);
-    }, 350);
+    const result = updateProfile({
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      location: form.location,
+    });
+    setSaving(false);
+    if (result.ok) {
+      success("Profile saved", "Your demo account details have been updated.");
+    } else {
+      error("Couldn't update profile", result.error);
+      setErrors({ email: result.error });
+    }
   }
 
   function downloadMyData() {
     if (!currentUser) return;
-    const myRequests = db.requests.filter(
-      (request) =>
-        request.userId === currentUser.id ||
-        request.email.toLowerCase() === currentUser.email.toLowerCase(),
-    );
-    const myDonations = db.donations.filter(
-      (donation) =>
-        donation.userId === currentUser.id ||
-        donation.donorEmail.toLowerCase() === currentUser.email.toLowerCase(),
-    );
-    const volunteer = db.volunteers.find(
-      (record) =>
-        record.userId === currentUser.id ||
-        record.email.toLowerCase() === currentUser.email.toLowerCase(),
-    );
+    const myDonations = userDonations(db, currentUser.id, currentUser.email);
+    const campaigns = supportedCampaigns(db, currentUser.id, currentUser.email);
+    const applications = userVolunteerApplications(db, currentUser.id, currentUser.email);
     const exportData = {
-      notice: "WarmConnect demo data export. All records are fictional and stored locally.",
+      notice: "WarmConnect v3 demo data export. All records are fictional and stored locally.",
       exportedAt: new Date().toISOString(),
       profile: {
         name: currentUser.name,
@@ -92,17 +85,15 @@ export function DashboardSettingsPage() {
         role: currentUser.role,
         createdAt: currentUser.createdAt,
       },
-      requests: myRequests.map((request) => ({
-        id: request.id,
-        status: request.status,
-        categories: request.categories,
-        peopleCount: request.peopleCount,
-        location: request.location,
-        createdAt: request.createdAt,
-        updatedAt: request.updatedAt,
-      })),
       donations: myDonations,
-      volunteer: volunteer ?? null,
+      supportedCampaigns: campaigns.map((campaign) => ({
+        id: campaign.id,
+        title: campaign.title,
+        location: campaign.location,
+        status: campaign.status,
+        targetAmount: campaign.targetAmount,
+      })),
+      volunteerApplications: applications,
     };
     downloadFile(
       "warmconnect-demo-my-data.json",
@@ -122,7 +113,10 @@ export function DashboardSettingsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <DemoBadge label="Local demo account" />
-        <Link to="/transparency#verification" className="text-[10px] font-semibold text-ember-600 hover:underline">
+        <Link
+          to="/transparency#verification"
+          className="text-[10px] font-semibold text-pine-700 hover:underline"
+        >
           How demo data is handled
         </Link>
       </div>
@@ -138,7 +132,10 @@ export function DashboardSettingsPage() {
           </div>
 
           <form onSubmit={submit} className="mt-5" noValidate>
-            <FormSection title="About you" description="These details are only shown to you and, where needed, the organizer team.">
+            <FormSection
+              title="About you"
+              description="These details are used on contribution records and notifications in this browser."
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
                   label="Full name"
@@ -187,7 +184,12 @@ export function DashboardSettingsPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand pt-4">
               <p className="text-[10px] text-ink-muted">Changes apply immediately to this browser session.</p>
-              <Button type="submit" variant="accent" loading={saving} leadingIcon={<Save className="h-4 w-4" />}>
+              <Button
+                type="submit"
+                variant="accent"
+                loading={saving}
+                leadingIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+              >
                 Save profile
               </Button>
             </div>
@@ -209,15 +211,22 @@ export function DashboardSettingsPage() {
               </div>
             </div>
             <div className="mt-3 space-y-2 border-t border-sand pt-3 text-[10.5px] text-ink-muted">
-              <p className="flex justify-between gap-2"><span>Role</span><Badge tone={isOrganizer ? "ember" : "info"}>{ROLE_LABELS[currentUser.role]}</Badge></p>
-              <p className="flex justify-between gap-2"><span>Member since</span><span className="font-medium text-ink">{formatDate(currentUser.createdAt)}</span></p>
-              <p className="flex justify-between gap-2"><span>Data mode</span><span className="font-medium text-ink">Local demo</span></p>
+              <p className="flex justify-between gap-2">
+                <span>Role</span>
+                <Badge tone={isOrganizer ? "ember" : "info"}>{ROLE_LABELS[currentUser.role]}</Badge>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span>Member since</span>
+                <span className="font-medium text-ink">{formatDate(currentUser.createdAt)}</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span>Data mode</span>
+                <span className="font-medium text-ink">Local demo</span>
+              </p>
             </div>
-            {isOrganizer ? (
-              <ButtonLink to="/organizer" variant="outline" size="sm" fullWidth className="mt-3">
-                Open organizer workspace
-              </ButtonLink>
-            ) : null}
+            <ButtonLink to="/campaigns" variant="outline" size="sm" fullWidth className="mt-3">
+              Explore campaigns
+            </ButtonLink>
           </Card>
 
           <Card className="p-5">
@@ -239,10 +248,17 @@ export function DashboardSettingsPage() {
           <Card className="p-5">
             <p className="text-[12px] font-semibold text-ink">Your data</p>
             <p className="mt-1 text-[10.5px] leading-5 text-ink-muted">
-              Download a copy of your profile, requests, contributions and volunteer record. Nothing
-              leaves your browser.
+              Download a copy of your profile, contributions, supported campaigns and volunteer
+              applications. Nothing leaves your browser.
             </p>
-            <Button variant="outline" size="sm" fullWidth className="mt-3" onClick={downloadMyData} leadingIcon={<Download className="h-3.5 w-3.5" />}>
+            <Button
+              variant="outline"
+              size="sm"
+              fullWidth
+              className="mt-3"
+              onClick={downloadMyData}
+              leadingIcon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+            >
               Download my demo data
             </Button>
           </Card>
@@ -263,17 +279,6 @@ export function DashboardSettingsPage() {
         </div>
       </Card>
 
-      <div className="rounded-xl border border-sand bg-cream/50 p-4 text-[10px] leading-5 text-ink-muted">
-        Need to reach a person? In a live service you could contact the relief team at{" "}
-        <span className="inline-flex items-center gap-1 font-medium text-ink-600">
-          <Phone className="h-3 w-3" aria-hidden="true" /> +1 (503) 555-0142
-        </span>{" "}
-        or visit a community hub.{" "}
-        <span className="inline-flex items-center gap-1">
-          <MapPin className="h-3 w-3" aria-hidden="true" /> Portland, OR
-        </span>
-        . Contact details here are fictional demo content.
-      </div>
       <p className="flex items-center gap-1.5 text-[9.5px] text-ink-muted">
         <ShieldCheck className="h-3 w-3" aria-hidden="true" /> All data is stored only in this browser under
         <code className="rounded bg-cream px-1.5 py-0.5 font-mono text-[9px]">warmconnect.demo.v1</code>.

@@ -1,60 +1,40 @@
-import type { AutomationSettings, DatabaseState } from "../types";
+import type { DatabaseState } from "../types";
 import { createDemoDatabase } from "./seed";
 
 export const STORAGE_KEY = "warmconnect.demo.v1";
-const DEMO_VERSION = 2;
+export const DEMO_VERSION = 3;
 
-const defaultAutomation = (): AutomationSettings => ({
-  enabled: true,
-  autoDispatch: true,
-  autoRiskScreening: true,
-  matchRadiusKm: 60,
-  singlePaymentLimit: 250,
-  highRiskScore: 50,
-  updatedAt: new Date().toISOString(),
-});
+function isV3Database(value: unknown): value is DatabaseState {
+  if (!value || typeof value !== "object") return false;
+  const db = value as Partial<DatabaseState>;
+  return (
+    db.version === DEMO_VERSION &&
+    Array.isArray(db.users) &&
+    Array.isArray(db.campaigns) &&
+    Array.isArray(db.donations) &&
+    Array.isArray(db.volunteerApplications) &&
+    Array.isArray(db.poolEntries) &&
+    Array.isArray(db.advertisers) &&
+    Array.isArray(db.walletEntries) &&
+    Array.isArray(db.adPools) &&
+    Array.isArray(db.ads) &&
+    Array.isArray(db.adViews) &&
+    Array.isArray(db.organizerApplications) &&
+    Array.isArray(db.vettedOrganizations) &&
+    Array.isArray(db.directGrants) &&
+    Array.isArray(db.activity) &&
+    Array.isArray(db.notifications)
+  );
+}
 
 /**
- * Normalises older demo workspaces so new automation fields can be added
- * without throwing away a visitor's existing local demo data.
+ * v3 replaces removed v1/v2 entities (assistance requests, a standalone
+ * volunteer directory, dispatches and payouts). Older demo workspaces are
+ * therefore replaced with a fresh v3 seed rather than partially migrated.
  */
 export function normalizeDatabase(parsed: Partial<DatabaseState> | null | undefined): DatabaseState | null {
-  if (
-    !parsed ||
-    (parsed.version !== 1 && parsed.version !== 2) ||
-    !Array.isArray(parsed.users) ||
-    !Array.isArray(parsed.requests) ||
-    !Array.isArray(parsed.campaigns) ||
-    !Array.isArray(parsed.donations) ||
-    !Array.isArray(parsed.volunteers) ||
-    !Array.isArray(parsed.distributions) ||
-    !Array.isArray(parsed.expenditures)
-  ) {
-    return null;
-  }
-  const defaults = defaultAutomation();
-  const automation: AutomationSettings = {
-    ...defaults,
-    ...(parsed.automation ?? {}),
-    updatedAt: parsed.automation?.updatedAt ?? defaults.updatedAt,
-  };
-  const demo = createDemoDatabase();
-  const legacyPayments = demo.fundPayments.filter(
-    (payment) =>
-      (payment.campaignId === "general" ||
-        parsed.campaigns?.some((campaign) => campaign.id === payment.campaignId)) &&
-      parsed.volunteers?.some((volunteer) => volunteer.id === payment.volunteerId),
-  );
-  return {
-    ...(parsed as DatabaseState),
-    version: DEMO_VERSION,
-    activity: Array.isArray(parsed.activity) ? parsed.activity : [],
-    organization: parsed.organization ?? demo.organization,
-    automation,
-    notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
-    dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : [],
-    fundPayments: Array.isArray(parsed.fundPayments) ? parsed.fundPayments : legacyPayments,
-  };
+  if (!isV3Database(parsed)) return null;
+  return parsed;
 }
 
 export function loadDatabase(): DatabaseState {
@@ -74,7 +54,6 @@ export function saveDatabase(db: DatabaseState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   } catch (error) {
-    // A full or blocked storage quota should never crash the application.
     console.warn("WarmConnect could not persist demo data.", error);
   }
 }

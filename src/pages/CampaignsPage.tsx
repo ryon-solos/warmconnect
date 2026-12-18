@@ -54,19 +54,20 @@ export function CampaignsPage() {
             <DemoBadge label="Sample campaigns" />
           </div>
           <h1 className="mt-4 max-w-2xl text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[48px]">
-            Drives run by people near you.
+            Campaigns led by local organizers.
           </h1>
           <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-muted">
-            Each drive covers one need in one place — blankets in Riverside, boots in Southbank.
-            Money given to a drive is tracked against it and shows up in the ledger.
+            Each campaign covers one need in one place — blankets in Riverside, boots in Southbank.
+            Donations send 95% to that campaign's private pool, and every card lets you watch an ad
+            that sends 97% of the view cost to the same campaign.
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
           <ButtonLink to="/donate" variant="accent">
-            Support the general fund
+            Donate to a campaign
           </ButtonLink>
-          <ButtonLink to="/volunteer" variant="outline">
-            Volunteer instead
+          <ButtonLink to="/organizers/apply" variant="outline">
+            Apply as organizer
           </ButtonLink>
         </div>
       </div>
@@ -181,13 +182,14 @@ export function CampaignsPage() {
           <div>
             <p className="text-[13px] font-semibold text-ink">Want to start a campaign in your area?</p>
             <p className="mt-0.5 text-[11.5px] leading-5 text-ink-muted">
-              Organizers can create and publish campaigns from the dashboard. This demo includes an
-              organizer login so you can try the full workflow.
+              Organizations and community groups apply through the organizer portal. The
+              WarmConnect team reviews each application, schedules a video call or emails, and
+              activates approved organizer accounts.
             </p>
           </div>
         </div>
-        <ButtonLink to="/login?next=%2Forganizer%2Fcampaigns" variant="outline" size="sm">
-          Organizer sign in
+        <ButtonLink to="/organizers/apply" variant="outline" size="sm">
+          Organizer application
         </ButtonLink>
       </div>
     </div>
