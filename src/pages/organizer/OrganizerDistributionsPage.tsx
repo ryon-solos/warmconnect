@@ -1,4 +1,5 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -65,7 +66,8 @@ const blankForm = (): DistributionForm => ({
 export function OrganizerDistributionsPage() {
   const { db, addDistribution, setDistributionPublished, setDistributionStatus } = useStore();
   const { success, error } = useToast();
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [statusFilter, setStatusFilter] = useState<"all" | Distribution["status"]>("all");
   const [publishFilter, setPublishFilter] = useState<"all" | "published" | "internal">("all");
   const [recordOpen, setRecordOpen] = useState(false);
@@ -73,6 +75,11 @@ export function OrganizerDistributionsPage() {
   const [items, setItems] = useState<ItemDraft[]>([{ name: "", quantity: "1" }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+  }, [searchParams]);
 
   const distributions = useMemo(
     () =>

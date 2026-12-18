@@ -5,6 +5,7 @@ import {
   Banknote,
   ClipboardList,
   Globe2,
+  HandCoins,
   HeartHandshake,
   LayoutDashboard,
   LogOut,
@@ -12,6 +13,7 @@ import {
   PackageCheck,
   Settings,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Users,
   X,
@@ -23,6 +25,8 @@ import { cn } from "../../lib/utils";
 import { Avatar } from "../ui";
 import { BrandMark } from "./BrandMark";
 import { DemoBanner } from "./DemoBanner";
+import { NotificationCenter } from "./NotificationCenter";
+import { UniversalSearch } from "../search/UniversalSearch";
 
 interface NavItem {
   to: string;
@@ -47,6 +51,7 @@ const organizerNav: NavItem[] = [
   { to: "/organizer/campaigns", label: "Campaigns", icon: Sparkles },
   { to: "/organizer/volunteers", label: "Volunteers", icon: Users },
   { to: "/organizer/distributions", label: "Distributions", icon: PackageCheck },
+  { to: "/organizer/automation", label: "Automation & payouts", icon: HandCoins },
   { to: "/organizer/transparency", label: "Transparency", icon: Globe2 },
 ];
 
@@ -80,6 +85,9 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
     (request) => request.status === "submitted" || request.status === "under_review",
   ).length;
   const pendingVolunteers = db.volunteers.filter((volunteer) => volunteer.status === "pending").length;
+  const pendingPayouts = db.fundPayments.filter(
+    (payment) => payment.status === "pending_approval" || payment.status === "flagged",
+  ).length;
 
   const SidebarContent = (
     <>
@@ -128,7 +136,9 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               ? pendingRequests
               : organizer && item.to === "/organizer/volunteers"
                 ? pendingVolunteers
-                : 0;
+                : organizer && item.to === "/organizer/automation"
+                  ? pendingPayouts
+                  : 0;
           return (
             <NavLink
               key={item.to}
@@ -184,6 +194,16 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
             My personal dashboard
           </Link>
         ) : null}
+        <Link
+          to="/companion"
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12.5px] font-medium transition",
+            organizer ? "text-white/65 hover:bg-white/[0.07] hover:text-white" : "text-ink-600 hover:bg-cream",
+          )}
+        >
+          <Smartphone className="h-4 w-4" aria-hidden="true" />
+          Field companion app
+        </Link>
         <Link
           to="/"
           className={cn(
@@ -257,8 +277,26 @@ export function DashboardLayout({ variant }: { variant: "user" | "organizer" }) 
               </button>
               <BrandMark />
             </div>
-            <Avatar name={currentUser?.name ?? "Guest"} size="sm" />
+            <div className="flex items-center gap-2">
+              <NotificationCenter scope={variant} />
+              <Avatar name={currentUser?.name ?? "Guest"} size="sm" />
+            </div>
           </header>
+          <div className="border-b border-sand bg-white px-4 py-2.5 lg:hidden">
+            <UniversalSearch scope={variant} />
+          </div>
+
+          <div className="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-sand bg-white/95 px-8 backdrop-blur lg:flex">
+            <div className="max-w-xl flex-1">
+              <UniversalSearch scope={variant} />
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-lg bg-cream px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted xl:inline-flex">
+                {organizer ? "Organizer workspace" : "Community dashboard"}
+              </span>
+              <NotificationCenter scope={variant} />
+            </div>
+          </div>
 
           <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
             <Outlet />

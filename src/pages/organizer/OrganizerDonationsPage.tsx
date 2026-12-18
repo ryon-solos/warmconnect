@@ -1,10 +1,12 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Banknote,
   CheckCircle2,
   Download,
   Eye,
+  HandCoins,
   EyeOff,
   Package,
   Plus,
@@ -17,7 +19,7 @@ import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { EXPENDITURE_CATEGORY_LABELS } from "../../lib/constants";
 import type { Expenditure } from "../../types";
-import { campaignName, computeTotals } from "../../lib/selectors";
+import { campaignName, computeTotals, fundOverview } from "../../lib/selectors";
 import { downloadFile, formatCurrency, formatDate, toCsv } from "../../lib/utils";
 import {
   Badge,
@@ -69,8 +71,9 @@ const emptyExpense = (): ExpenseForm => ({
 export function OrganizerDonationsPage() {
   const { db, addExpenditure, setExpenditurePublished } = useStore();
   const { success, error } = useToast();
-  const [tab, setTab] = useState<Tab>("contributions");
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get("tab") === "expenditures" ? "expenditures" : "contributions");
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [campaignFilter, setCampaignFilter] = useState("all");
   const [publishFilter, setPublishFilter] = useState<PublishFilter>("all");
@@ -79,6 +82,14 @@ export function OrganizerDonationsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const totals = computeTotals(db);
+  const payouts = fundOverview(db);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+    if (searchParams.get("tab") === "expenditures") setTab("expenditures");
+    if (searchParams.get("tab") === "contributions") setTab("contributions");
+  }, [searchParams]);
 
   const campaigns = db.campaigns.filter((campaign) => campaign.published);
   const donations = useMemo(
@@ -238,6 +249,23 @@ export function OrganizerDonationsPage() {
           Public transparency page
         </ButtonLink>
       </div>
+
+      <Card className="flex flex-wrap items-center justify-between gap-4 border-ember-200 p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-700 text-white">
+            <HandCoins className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[12px] font-semibold text-ink">Volunteer UPI payouts & misuse checks</p>
+            <p className="mt-0.5 text-[10.5px] leading-4 text-ink-muted">
+              {payouts.flaggedCount} flagged · {payouts.pendingCount} awaiting approval · {payouts.approvedCount} ready to pay · {formatCurrency(payouts.paidValue)} paid via UPI. Every volunteer payment record is visible here with its risk score.
+            </p>
+          </div>
+        </div>
+        <ButtonLink to="/organizer/automation" variant="outline" size="sm" trailingIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+          Review payouts
+        </ButtonLink>
+      </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Contributions" value={formatCurrency(totals.contributions)} detail={totals.monetaryDonations + " completed monetary gifts"} icon={TrendingUp} accent="ember" />

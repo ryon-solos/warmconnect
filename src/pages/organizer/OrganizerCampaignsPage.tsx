@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -72,7 +72,8 @@ const blankForm = (): CampaignForm => ({
 export function OrganizerCampaignsPage() {
   const { db, createCampaign, updateCampaign, setCampaignStatus } = useStore();
   const { success, error } = useToast();
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [statusFilter, setStatusFilter] = useState<"all" | CampaignStatus>("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
@@ -80,6 +81,11 @@ export function OrganizerCampaignsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [closing, setClosing] = useState<Campaign | null>(null);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+  }, [searchParams]);
 
   const campaigns = db.campaigns
     .filter((campaign) => {

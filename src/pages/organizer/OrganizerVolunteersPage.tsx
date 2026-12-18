@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   CalendarClock,
   Check,
@@ -36,12 +37,18 @@ import { VolunteerStatusBadge } from "../../components/domain/StatusBadges";
 export function OrganizerVolunteersPage() {
   const { db, updateVolunteer, setVolunteerStatus } = useStore();
   const { success, error } = useToast();
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [statusFilter, setStatusFilter] = useState<"all" | VolunteerStatus>("all");
   const [activityFilter, setActivityFilter] = useState<"all" | VolunteerActivity>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+  }, [searchParams]);
 
   const volunteers = useMemo(
     () =>

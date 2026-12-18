@@ -33,7 +33,10 @@ The app includes:
 - Campaign discovery with search, category/status filters and campaign detail pages.
 - A public transparency ledger with monthly charts, per-campaign breakdowns, published records and CSV exports.
 - Community-member and organizer dashboards with role-protected routes.
+- Universal search (`⌘K` / `Ctrl+K` or `/`) in both dashboards with permission-filtered results and quick actions.
 - Organizer tools for requests, donations, expenditure, campaigns, volunteers, distributions and publishing.
+- An automation engine that alerts the nearest suitable volunteers when a request is approved, screens every volunteer UPI payout for misuse signals and routes approvals into a notification centre.
+- A focused field companion at `/companion` showing only notifications and approvals, plus an installable Android APK wrapper with native notifications and UPI intents.
 - Persistent browser data, seeded demo records and a one-click reset.
 
 ## Tech stack
@@ -46,7 +49,7 @@ The app includes:
 | Routing | React Router 6 |
 | Icons | Lucide React |
 | Charts | Recharts |
-| Fonts | Fraunces (display) + Inter (body), via Fontsource |
+| Fonts | Source Sans 3 (UI) + Fraunces (donation heading) + IBM Plex Mono, via Fontsource |
 | State | React context + typed store actions |
 | Persistence | `localStorage` demo adapter (no backend bundled) |
 | Payments | Clearly labelled simulated checkout |
@@ -102,6 +105,7 @@ records, clears everything added in the browser and signs you out.
 | `/volunteer` | Role selection, availability, validated application and confirmation state. |
 | `/transparency` | Public ledger, financial summary, monthly charts, campaign breakdown, published records, verification disclosure and CSV reports. |
 | `/login`, `/register` | Demo authentication with redirect support. |
+| `/companion` | Field companion app: demo quick-login for volunteer or organizer, showing only notifications and approvals, UPI payout requests/payments and the Android APK download. |
 
 ### Community member dashboard
 
@@ -118,13 +122,48 @@ Protected by `RequireAuth`:
 Protected by `RequireOrganizer`. Every organizer mutation is *also* checked in the data layer,
 so bypassing the URL or UI does not grant write access.
 
-- **Overview:** review queue, financial position, pending volunteers, campaign snapshot and audit activity.
-- **Requests:** search/filter/sort, contact details, status changes with timeline notes, volunteer assignment and private internal notes.
-- **Donations:** monetary and in-kind records, publication state, expenditure entries with receipt references and CSV exports.
+- **Overview:** review queue, financial position, pending volunteers, campaign snapshot, automation/misuse-watch summary card and audit activity.
+- **Requests:** search/filter/sort, contact details, status changes with timeline notes, volunteer assignment and private internal notes. Search links land with `?q=` prefilled.
+- **Contributions & spending:** monetary and in-kind records, publication state, expenditure entries with receipt references, CSV exports and a callout linking to volunteer UPI payout records.
 - **Campaigns:** create, edit, pause, resume and close campaigns; progress is always derived from recorded donations.
 - **Volunteers:** application review, approval/decline, availability, assignment context and private notes.
 - **Distributions:** record item-level deliveries linked to requests, campaigns and volunteers; proof reference required before publishing or verifying.
+- **Automation & payouts:** nearby-dispatch settings, risk thresholds, UPI payout review queue with automated risk reasons, dispatches log, automation activity log, payout CSV export and receipt-backed fund guardrails.
 - **Transparency:** publication checklist, unpublished-record queues, publication toggles, verification disclosure and a complete audit trail with CSV export.
+
+A notification bell in every dashboard top bar shows unread automation alerts, dispatch invites and approval/risk items. Actions such as accepting a dispatch, approving a volunteer, approving/rejecting a payout and recording a UPI payment can be completed inline.
+
+### Automation and volunteer UPI payouts
+
+The deterministic demo automation engine lives in `src/lib/automation.ts` and runs after every
+store mutation (and on load), so derived alerts stay in sync without duplicate records.
+
+- **Nearby dispatch:** approved unassigned requests are geocoded with `src/lib/geo.ts` (demo
+  coordinates for the seeded service areas) and matched by distance, volunteer activity,
+  availability, status and current workload. Up to three best-matched volunteers are alerted;
+  the first to accept is assigned and the other invites expire automatically. Declined/expired
+  volunteers are skipped on the next pass.
+- **Misuse screening:** each volunteer UPI payout request is scored against rules including
+  invalid UPI ID format, single-payment and unusually large limits, insufficient campaign
+  balance, missing/closed/mismatched linked requests, inactive campaigns, vague purpose,
+  miscellaneous category, missing receipt reference, duplicate payout within 72 hours, shared
+  UPI IDs across volunteers, payout velocity, first-time payee and off-hours requests. Scores at
+  or above the organizer threshold are held as `flagged` until reviewed.
+- **Organizer approval & UPI payment:** approved payouts reserve campaign budget. The volunteer
+  (in the companion app or community dashboard) or the organizer can open the UPI app / copy a
+  `upi://pay` link, then record the transaction reference. Recording payment creates a linked
+  expenditure (published to the public ledger only when a receipt reference exists), writes an
+  audit event and notifies both sides. Every payout record, including volunteer-submitted ones,
+  stays visible to organizers with search, filtering and CSV export.
+- **Fund guardrails ("better ways to spend funded money"):** restricted, receipt-backed,
+  category-tagged payouts tied to a campaign/request; escrow-style budget holds on submission;
+  maker-checker approval before money moves; automatic anomaly flags; and a reconciled
+  expenditure record for every paid payout. This avoids handing volunteers unrestricted cash.
+
+All UPI actions are simulated in the browser demo: no real money moves. On supported Android
+devices (or the field APK) the `upi://pay` intent is handed to an installed UPI app; the demo
+still relies on the user entering the transaction reference and does not verify settlement with
+a bank or PSP.
 
 ## How the demo data fits together
 
@@ -133,8 +172,8 @@ The seed is intentionally internally consistent:
 | Measure | Seeded baseline |
 | --- | ---: |
 | Recorded contributions | **$42,350** |
-| Published expenditure | **$35,200** |
-| Remaining funds | **$7,150** |
+| Published expenditure | **$35,320** |
+| Remaining funds | **$7,030** |
 | Essential items purchased | **2,630** |
 | Essential items distributed | **2,457** |
 | Requests fulfilled | **6** |
@@ -158,6 +197,9 @@ All records are labelled as demo/sample data. The organizer profile is explicitl
 - **Distributions** store item lines, location, date, proof reference, optional request/campaign/
   volunteer links and publication state.
 - **Activity events** feed the audit trail and only published events appear on the public ledger.
+- **Fund payments** store the volunteer, campaign/request link, payee name and UPI ID, amount, category, purpose, receipt reference, risk score/reasons, review/approval and UPI transaction reference, plus the linked expenditure ID.
+- **Dispatches** record automated nearby matches (request, volunteer, distance, match score, reason, status and timestamps).
+- **Automation settings** store the enable switches, match radius, single-payment limit and risk threshold. **Notifications** store audience, recipient, kind, priority, action, entity link and read state.
 
 ## Privacy and access
 
@@ -176,23 +218,26 @@ All records are labelled as demo/sample data. The organizer profile is explicitl
 ```text
 src/
 ├── components/
-│   ├── domain/          Campaign cards/art, status badges, request timeline
+│   ├── domain/          Campaign cards/art, status badges, request timeline, payout form, UPI modal
 │   ├── illustrations/   Bespoke winter hero artwork
-│   ├── layout/          Navbar, footer, shells, guards, demo banner/reset
+│   ├── layout/          Navbar, sidebar/topbar, notification center, shells, guards, demo banner/reset
+│   ├── search/          Universal command-palette search
 │   └── ui/              Buttons, fields, cards, modal, badges, progress, etc.
-├── context/             Store + toast providers
-├── lib/                 Constants, selectors, seed, storage, hashing, utilities
+├── context/             Store (with automation-wrapped mutations) + toast providers
+├── lib/                 Constants, selectors, seed, storage, automation, geo, UPI bridge, search,
+│                        notifications, hashing, utilities
 ├── pages/
 │   ├── dashboard/       Community member pages
-│   └── organizer/       Organizer pages
+│   ├── organizer/       Organizer pages (incl. Automation & payouts)
+│   └── CompanionPage.tsx  Field companion (notifications + approvals only)
 ├── types/               Shared domain types
 ├── App.tsx              Routes and error boundary
 ├── index.css            Tailwind layers and shared utilities
 └── main.tsx             Application entry point
 ```
 
-Design direction: warm off-white canvas, deep navy ink, ember orange accents, ice-blue and
-pine-green supporting tones, rounded cards, restrained shadows and Fraunces display type.
+Design direction: white/off-white canvas, dark forest green primary (`pine-700`), ember orange
+accents, soft borders, bold sans headings with Fraunces reserved for the donation heading.
 Layouts adapt from mobile through wide desktop; tables become stacked cards and the navigation
 becomes a full-height mobile menu.
 
@@ -277,10 +322,41 @@ Production rules should include row-level security for organizer-only writes, se
 validation of every mutation, and separate public views that omit contact details and notes.
 Never rely on the client route guard for authorization.
 
+### Android field companion (APK)
+
+`/companion` is a stripped-back mobile shell that shows only **Notifications** and **Approvals**:
+
+- Volunteers get nearby dispatch invites (accept/decline), approved payouts to send via UPI, a
+  restricted fund-request form and their own payout records.
+- Organizers get a fast approval/risk inbox and approval queues for fund payouts, volunteer
+  applications and assistance requests.
+- Demo quick-login buttons sign in as Maya (volunteer) or Nadia (organizer) without navigating
+  the full dashboards.
+
+The Android wrapper under `android/` loads `https://ryon-solos.github.io/warmconnect/companion`
+in a WebView and exposes `window.AndroidField` with:
+
+- `notify(title, body)` — native Android notification that opens the companion.
+- `openUpi(uri)` — launches the device's UPI app for a `upi://pay?...` intent (shows a toast if
+  none is installed).
+
+The prebuilt, signed demo APK is committed at `public/downloads/WarmConnectField.apk` and served
+from GitHub Pages at `/warmconnect/downloads/WarmConnectField.apk`. To rebuild without Gradle
+using JDK 17 and Android SDK Platform 34 / Build-Tools 34.0.0:
+
+```bash
+JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk ./android/scripts/build.sh
+```
+
+See `android/README.md` for details. The keystore at `android/field-demo.keystore` is a public
+demo key (password `warmconnect`) — never use it for a production release. A web app manifest
+and icons are also included so the companion can be installed as a PWA from a mobile browser.
+
 ## Deployment
 
-`npm run build` outputs static files to `dist/`. The repository includes a
-`netlify.toml` configured for Netlify:
+`npm run build` outputs static files to `dist/`. GitHub Pages deployment is automated by
+`.github/workflows/deploy.yml` with `VITE_BASE=/warmconnect/` and an SPA `404.html` fallback.
+The repository also includes a `netlify.toml` configured for Netlify:
 
 | Setting | Value |
 | --- | --- |
@@ -304,10 +380,14 @@ Vercel, use the default Vite preset with SPA fallback.
 ## Demo limitations
 
 - Data is local to one browser profile; clearing site data or resetting removes changes.
-- No email, SMS, push notifications or real-world fulfilment occur.
-- No payment processor, ad network or verification registry is connected. The `/payment` page runs
-  the labelled test adapter unless live payment variables are set, and the sponsored placement is a
-  static sample image that earns nothing.
+- No email, SMS or real-world fulfilment occur. In-app notifications are stored locally and shown
+  in the notification centre/companion; the Android wrapper can mirror new companion alerts as
+  native device notifications, but no remote push service is connected.
+- No payment processor, UPI settlement, ad network or verification registry is connected. The
+  `/payment` page runs the labelled test adapter unless live payment variables are set, the
+  sponsored placement is a static sample image that earns nothing, and volunteer UPI payouts are
+  simulated locally (the Android app can hand a `upi://pay` intent to an installed UPI app, but
+  settlement is not verified).
 - No ad revenue figure is displayed anywhere; the workspace never estimates or fabricates earnings.
 - Organizer verification is demonstration metadata, not an accreditation.
 - CSV reports are generated in the browser from the local records.
@@ -320,6 +400,8 @@ The production build is type-checked and succeeds with:
 npm run build
 ```
 
-The demo has been exercised across the public pages, both dashboards and the main organizer
-workflows, including validation, request tracking privacy, protected-route redirects, demo reset,
-status updates, expenditure and distribution creation, campaign creation and publication toggles.
+The demo has been exercised across the public pages, both dashboards, the field companion and the
+main organizer workflows, including validation, request tracking privacy, protected-route
+redirects, demo reset, universal search, automated dispatch, payout risk screening and approval,
+UPI payment recording with ledger sync, status updates, expenditure and distribution creation,
+campaign creation and publication toggles.

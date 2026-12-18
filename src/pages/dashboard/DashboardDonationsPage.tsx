@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Banknote,
@@ -33,9 +34,15 @@ type TypeFilter = "all" | "monetary" | "items";
 export function DashboardDonationsPage() {
   const { db, currentUser } = useStore();
   const { success } = useToast();
+  const [searchParams] = useSearchParams();
   const [filter, setFilter] = useState<TypeFilter>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [selected, setSelected] = useState<Donation | null>(null);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+  }, [searchParams]);
 
   const myDonations = useMemo(() => {
     if (!currentUser) return [];

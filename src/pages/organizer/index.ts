@@ -4,4 +4,4 @@ export { OrganizerDonationsPage } from "./OrganizerDonationsPage";
 export { OrganizerCampaignsPage } from "./OrganizerCampaignsPage";
 export { OrganizerVolunteersPage } from "./OrganizerVolunteersPage";
 export { OrganizerDistributionsPage } from "./OrganizerDistributionsPage";
-export { OrganizerTransparencyPage } from "./OrganizerTransparencyPage";
+export { OrganizerTransparencyPage } from "./OrganizerTransparencyPage";export { OrganizerAutomationPage } from "./OrganizerAutomationPage";

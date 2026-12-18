@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import type { Tone } from "../../lib/constants";
 
+export type BadgeTone = Tone;
+
 const tones: Record<Tone, string> = {
   neutral: "border-sand bg-cream text-ink-600",
   info: "border-ice-200 bg-ice-50 text-ice-600",

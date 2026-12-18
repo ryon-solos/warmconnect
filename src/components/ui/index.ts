@@ -1,7 +1,7 @@
 export { Button, ButtonLink, ExternalButtonLink, buttonStyles } from "./Button";
 export { Input, Textarea, Select, Checkbox, FormSection } from "./Field";
 export { Card, CardHeader, CardBody } from "./Card";
-export { Badge, DemoBadge } from "./Badge";
+export { Badge, DemoBadge, type BadgeTone } from "./Badge";
 export { Progress } from "./Progress";
 export { Modal } from "./Modal";
 export { EmptyState } from "./EmptyState";

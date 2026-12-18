@@ -88,6 +88,13 @@ export function LoginPage() {
         Sign in to manage your requests, contributions and volunteer work — or open the organizer
         workspace.
       </p>
+      <p className="mt-2 text-[11px] leading-5 text-ink-muted">
+        Volunteer or organizer in the field?{" "}
+        <Link to="/companion" className="font-semibold text-pine-700 hover:text-pine-600 hover:underline">
+          Open the companion app
+        </Link>{" "}
+        for alerts and approvals only.
+      </p>
 
       {next ? (
         <div className="mt-4 flex items-start gap-2 rounded-xl border border-ice-200 bg-ice-50/70 px-3 py-2.5 text-[11px] leading-5 text-ink-600">

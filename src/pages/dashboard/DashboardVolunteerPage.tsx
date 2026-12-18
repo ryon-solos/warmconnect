@@ -3,9 +3,12 @@ import {
   CalendarClock,
   Check,
   Clock,
+  HandCoins,
   HeartHandshake,
   MapPin,
   Phone,
+  Smartphone,
+  Wallet,
   Save,
   ShieldCheck,
   Sparkles,
@@ -15,7 +18,9 @@ import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { AVAILABILITY_OPTIONS, VOLUNTEER_ACTIVITIES, VOLUNTEER_STATUS_META } from "../../lib/constants";
 import type { VolunteerActivity } from "../../types";
-import { formatDate, isPhone } from "../../lib/utils";
+import { formatDate, formatCurrency, isPhone, timeAgo } from "../../lib/utils";
+import { FundPayoutForm } from "../../components/domain/FundPayoutForm";
+import { UpiPayModal } from "../../components/domain/UpiPayModal";
 import {
   Badge,
   Button,
@@ -51,8 +56,24 @@ export function DashboardVolunteerPage() {
   });
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [payingPaymentId, setPayingPaymentId] = useState<string | null>(null);
 
   if (!currentUser) return null;
+
+  const myPayments = record
+    ? db.fundPayments
+        .filter((payment) => payment.volunteerId === record.id)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    : [];
+  const approvedPayments = myPayments.filter((payment) => payment.status === "approved");
+  const myDispatches = record
+    ? db.dispatches.filter(
+        (dispatch) => dispatch.volunteerId === record.id && dispatch.status === "notified",
+      )
+    : [];
+  const payingPayment = payingPaymentId
+    ? db.fundPayments.find((payment) => payment.id === payingPaymentId) ?? null
+    : null;
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -127,6 +148,95 @@ export function DashboardVolunteerPage() {
         </Card>
       ) : (
         <>
+          {record.status === "approved" || record.status === "active" ? (
+            <Card className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-700 text-white">
+                    <HandCoins className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Campaign funds via UPI</p>
+                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-ink">Spend approved funds safely</h2>
+                    <p className="mt-1 text-[11px] leading-5 text-ink-muted">
+                      Request a restricted payout, pay the vendor via UPI when an organizer approves it, and keep every receipt visible to the organizer dashboard.
+                    </p>
+                  </div>
+                </div>
+                <ButtonLink to="/companion" variant="outline" size="sm" leadingIcon={<Smartphone className="h-3.5 w-3.5" />}>
+                  Field companion
+                </ButtonLink>
+              </div>
+
+              {myDispatches.length > 0 ? (
+                <div className="mt-4 rounded-xl border border-ember-200 bg-ember-50 p-3.5">
+                  <p className="text-[11px] font-semibold text-ember-700">
+                    {myDispatches.length} nearby dispatch invite{myDispatches.length === 1 ? "" : "s"} waiting for your response
+                  </p>
+                  <p className="mt-0.5 text-[10px] leading-4 text-ember-700/80">
+                    Open the field companion or your notification bell to accept or decline.
+                  </p>
+                </div>
+              ) : null}
+
+              {approvedPayments.length > 0 ? (
+                <div className="mt-4 space-y-2">
+                  <p className="text-[11px] font-semibold text-ink">Approved payouts ready to send ({approvedPayments.length})</p>
+                  {approvedPayments.map((payment) => (
+                    <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-pine-200 bg-pine-50 p-3.5">
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-ink">
+                          {formatCurrency(payment.amount)} → {payment.payeeName}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{payment.upiId}</p>
+                        <p className="mt-1 text-[10px] leading-4 text-ink-600">{payment.purpose}</p>
+                      </div>
+                      <Button size="sm" variant="primary" onClick={() => setPayingPaymentId(payment.id)} leadingIcon={<Wallet className="h-3.5 w-3.5" />}>
+                        Pay via UPI
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {myPayments.length > 0 ? (
+                <div className="mt-4">
+                  <p className="text-[11px] font-semibold text-ink">Your payout records</p>
+                  <div className="mt-2 divide-y divide-sand/70 rounded-xl border border-sand">
+                    {myPayments.slice(0, 4).map((payment) => (
+                      <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+                        <div className="min-w-0">
+                          <p className="truncate text-[11px] font-medium text-ink">
+                            {formatCurrency(payment.amount)} · {payment.payeeName}
+                          </p>
+                          <p className="mt-0.5 text-[9.5px] text-ink-muted">
+                            {payment.reference} · {timeAgo(payment.createdAt)} · risk {payment.riskScore}/100
+                          </p>
+                          {payment.upiReference ? (
+                            <p className="mt-0.5 text-[9.5px] font-medium text-pine-700">
+                              UPI ref {payment.upiReference}
+                            </p>
+                          ) : null}
+                        </div>
+                        <Badge tone={payment.status === "paid" ? "success" : payment.status === "flagged" ? "danger" : payment.status === "rejected" ? "neutral" : payment.status === "approved" ? "info" : "amber"}>
+                          {payment.status === "pending_approval" ? "Awaiting approval" : payment.status === "flagged" ? "Held by risk check" : payment.status === "approved" ? "Approved" : payment.status === "paid" ? "Paid via UPI" : "Rejected"}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-5 border-t border-sand pt-5">
+                <p className="text-[12px] font-semibold text-ink">Request a UPI payout</p>
+                <p className="mb-4 mt-0.5 text-[10px] text-ink-muted">
+                  Restricted to campaign essentials — automated risk checks run before organizer approval.
+                </p>
+                <FundPayoutForm volunteer={record} />
+              </div>
+            </Card>
+          ) : null}
+
           <div className="grid gap-4 lg:grid-cols-[0.75fr_1.25fr]">
             <Card className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-2">
@@ -292,6 +402,7 @@ export function DashboardVolunteerPage() {
           </Card>
         </>
       )}
+      <UpiPayModal payment={payingPayment} onClose={() => setPayingPaymentId(null)} />
     </div>
   );
 }

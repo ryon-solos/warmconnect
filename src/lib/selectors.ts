@@ -247,6 +247,94 @@ export function volunteerName(db: DatabaseState, volunteerId?: string): string |
   return db.volunteers.find((volunteer) => volunteer.id === volunteerId)?.name;
 }
 
+export interface FundBudgetSummary {
+  contributions: number;
+  recordedExpenditure: number;
+  reservedPayouts: number;
+  paidPayouts: number;
+  available: number;
+}
+
+const OPEN_PAYOUT_STATUSES = new Set(["pending_approval", "flagged", "approved"]);
+
+export function campaignFundBudget(db: DatabaseState, campaignId: string | "general"): FundBudgetSummary {
+  const contributions = db.donations
+    .filter(
+      (donation) =>
+        donation.campaignId === campaignId &&
+        donation.type === "monetary" &&
+        donation.status === "completed",
+    )
+    .reduce((sum, donation) => sum + donation.amount, 0);
+  const recordedExpenditure = db.expenditures
+    .filter((record) => record.campaignId === campaignId)
+    .reduce((sum, record) => sum + record.amount, 0);
+  const payouts = db.fundPayments.filter((payment) => payment.campaignId === campaignId);
+  const reservedPayouts = payouts
+    .filter((payment) => OPEN_PAYOUT_STATUSES.has(payment.status) && !payment.expenditureId)
+    .reduce((sum, payment) => sum + payment.amount, 0);
+  const paidPayouts = payouts
+    .filter((payment) => payment.status === "paid")
+    .reduce((sum, payment) => sum + payment.amount, 0);
+  return {
+    contributions,
+    recordedExpenditure,
+    reservedPayouts,
+    paidPayouts,
+    available: Math.max(0, contributions - recordedExpenditure - reservedPayouts),
+  };
+}
+
+export interface FundOverview {
+  pendingCount: number;
+  flaggedCount: number;
+  approvedCount: number;
+  paidCount: number;
+  pendingValue: number;
+  flaggedValue: number;
+  paidValue: number;
+  totalAvailable: number;
+}
+
+export function fundOverview(db: DatabaseState): FundOverview {
+  const payments = db.fundPayments ?? [];
+  const sum = (status: string) =>
+    payments.filter((payment) => payment.status === status).reduce((total, payment) => total + payment.amount, 0);
+  return {
+    pendingCount: payments.filter((payment) => payment.status === "pending_approval").length,
+    flaggedCount: payments.filter((payment) => payment.status === "flagged").length,
+    approvedCount: payments.filter((payment) => payment.status === "approved").length,
+    paidCount: payments.filter((payment) => payment.status === "paid").length,
+    pendingValue: sum("pending_approval"),
+    flaggedValue: sum("flagged"),
+    paidValue: sum("paid"),
+    totalAvailable:
+      campaignFundBudget(db, "general").available +
+      db.campaigns.reduce((total, campaign) => total + campaignFundBudget(db, campaign.id).available, 0),
+  };
+}
+
+export function notificationsFor(
+  db: DatabaseState,
+  viewer:
+    | { audience: "organizer" }
+    | { audience: "volunteer"; recipientId: string }
+    | { audience: "user"; recipientId: string; email?: string },
+) {
+  const notifications = db.notifications ?? [];
+  return [...notifications]
+    .filter((notification) => {
+      if (notification.audience !== viewer.audience) return false;
+      if (viewer.audience === "organizer") return true;
+      if (viewer.audience === "volunteer") return notification.recipientId === viewer.recipientId;
+      const matchesId = notification.recipientId === viewer.recipientId;
+      const matchesEmail =
+        Boolean(viewer.email) && notification.recipientId?.toLowerCase() === viewer.email?.toLowerCase();
+      return matchesId || matchesEmail;
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function campaignName(db: DatabaseState, campaignId?: string): string {
   if (!campaignId || campaignId === "general") return "General winter relief fund";
   return db.campaigns.find((campaign) => campaign.id === campaignId)?.title ?? "General winter relief fund";
@@ -334,3 +422,25 @@ export function publicLedger(db: DatabaseState): LedgerRow[] {
 
 export type DistributionWithNames = Distribution & { campaignLabel: string; volunteerLabel?: string };
 export type ExpenditureWithCampaign = Expenditure & { campaignLabel: string };
+
+export function fundStatusLabel(status: string): string {
+  switch (status) {
+    case "pending_approval":
+      return "Awaiting approval";
+    case "approved":
+      return "Approved · ready to pay";
+    case "paid":
+      return "Paid via UPI";
+    case "flagged":
+      return "Flagged by risk check";
+    case "rejected":
+      return "Rejected";
+    default:
+      return status;
+  }
+}
+
+export function budgetLabel(db: DatabaseState, campaignId: string | "general"): string {
+  if (campaignId === "general") return "General winter relief fund";
+  return db.campaigns.find((campaign) => campaign.id === campaignId)?.title ?? "Unknown campaign";
+}

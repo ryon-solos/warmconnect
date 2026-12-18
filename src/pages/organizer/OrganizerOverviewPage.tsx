@@ -3,14 +3,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   Banknote,
+  Bot,
   Check,
   ClipboardList,
   Clock,
   Globe2,
+  HandCoins,
   HeartHandshake,
   Megaphone,
   PackageCheck,
   Plus,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -19,7 +22,7 @@ import {
 import { useStore } from "../../context/StoreContext";
 import { useToast } from "../../context/ToastContext";
 import { ASSISTANCE_CATEGORIES } from "../../lib/constants";
-import { campaignStats, computeTotals } from "../../lib/selectors";
+import { campaignStats, computeTotals, fundOverview } from "../../lib/selectors";
 import { formatCurrency, formatDate, timeAgo } from "../../lib/utils";
 import {
   Badge,
@@ -57,6 +60,13 @@ export function OrganizerOverviewPage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const campaigns = db.campaigns.filter((campaign) => campaign.published);
   const recent = [...db.activity].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
+  const payouts = fundOverview(db);
+  const payoutsNeedingReview = db.fundPayments
+    .filter((payment) => payment.status === "flagged" || payment.status === "pending_approval")
+    .sort((a, b) => b.riskScore - a.riskScore || b.createdAt.localeCompare(a.createdAt));
+  const activeDispatches = db.dispatches.filter(
+    (dispatch) => dispatch.status === "notified" || dispatch.status === "accepted",
+  );
 
   function approve(id: string, name: string) {
     const result = setVolunteerStatus(id, "approved");
@@ -97,6 +107,61 @@ export function OrganizerOverviewPage() {
         <StatCard label="Remaining funds" value={formatCurrency(totals.remaining)} detail="Contributions − expenditure" icon={ShieldCheck} accent="ember" />
         <StatCard label="Active campaigns" value={totals.activeCampaigns} detail={campaigns.length + " published overall"} icon={Sparkles} accent="ice" />
       </div>
+
+      <Card className="border-ember-200 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-700 text-white">
+              <Bot className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">Automation & misuse watch</p>
+              <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-ink">
+                {payouts.flaggedCount > 0
+                  ? `${payouts.flaggedCount} flagged payout${payouts.flaggedCount === 1 ? "" : "s"} held for review`
+                  : payouts.pendingCount > 0
+                    ? `${payouts.pendingCount} payout${payouts.pendingCount === 1 ? "" : "s"} awaiting approval`
+                    : "Nearby dispatch & UPI payouts are under control"}
+              </h2>
+              <p className="mt-1 text-[11px] leading-5 text-ink-muted">
+                {activeDispatches.length} active nearby volunteer alert{activeDispatches.length === 1 ? "" : "s"} · {formatCurrency(payouts.paidValue)} paid via UPI · {formatCurrency(payouts.totalAvailable)} available after holds
+              </p>
+            </div>
+          </div>
+          <ButtonLink to="/organizer/automation" variant="primary" size="sm" leadingIcon={<HandCoins className="h-3.5 w-3.5" />}>
+            Open automation & payouts
+          </ButtonLink>
+        </div>
+        {payoutsNeedingReview.length > 0 ? (
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {payoutsNeedingReview.slice(0, 2).map((payment) => (
+              <Link
+                key={payment.id}
+                to={`/organizer/automation?focus=${encodeURIComponent(payment.id)}`}
+                className="flex items-start justify-between gap-3 rounded-xl border border-sand bg-cream/30 p-3 transition hover:border-ember-200 hover:bg-cream/60"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={payment.status === "flagged" ? "danger" : "amber"} dot>
+                      {payment.status === "flagged" ? "Held by risk check" : "Awaiting approval"}
+                    </Badge>
+                    <span className="text-[10px] text-ink-muted">risk {payment.riskScore}/100</span>
+                  </div>
+                  <p className="mt-1.5 truncate text-[11.5px] font-semibold text-ink">
+                    {formatCurrency(payment.amount)} → {payment.payeeName}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10px] text-ink-muted">
+                    {payment.volunteerName} · {payment.riskReasons[0] ?? payment.purpose}
+                  </p>
+                </div>
+                {payment.status === "flagged" ? (
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
+                ) : null}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
         <Card className="p-5 sm:p-6">

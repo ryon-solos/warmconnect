@@ -9,6 +9,10 @@ import type {
   TimelineEvent,
   Volunteer,
   ActivityEvent,
+  AutomationSettings,
+  AppNotification,
+  Dispatch,
+  FundPayment,
 } from "../types";
 import { REQUEST_STATUS_META } from "./constants";
 
@@ -487,6 +491,19 @@ const expenditures: Expenditure[] = [
     createdAt: past(36),
     published: true,
   },
+  {
+    id: "exp-fund-01",
+    reference: "WC-EXP-2020",
+    campaignId: "cmp-02",
+    category: "supplies",
+    description: "Repair supplies for the Northside coat repair clinic (field UPI payout)",
+    amount: 120,
+    vendor: "Northside Fabric Supply",
+    date: past(3),
+    receiptRef: "RCP-2098",
+    createdAt: past(3),
+    published: true,
+  },
 ];
 
 const volunteers: Volunteer[] = [
@@ -945,11 +962,121 @@ const activity: ActivityEvent[] = [
   },
 ];
 
+const automation: AutomationSettings = {
+  enabled: true,
+  autoDispatch: true,
+  autoRiskScreening: true,
+  matchRadiusKm: 60,
+  singlePaymentLimit: 250,
+  highRiskScore: 50,
+  updatedAt: past(30),
+};
+
+/**
+ * Seed field payouts demonstrate the three stages of the volunteer UPI flow:
+ * a normal approval, a suspicious payout held by risk screening, and a
+ * completed payment already reconciled to the expenditure ledger.
+ */
+const fundPayments: FundPayment[] = [
+  {
+    id: "FPY-SEED-01",
+    reference: "WC-UPI-4101",
+    volunteerId: "vol-03",
+    volunteerName: "Amara Okafor",
+    requestId: "WC-4K7P2M",
+    campaignId: "cmp-01",
+    amount: 42,
+    payeeName: "Riverside Hardware",
+    upiId: "riversidehardware@ybl",
+    purpose: "Clear storage bins for the Riverside blanket hub",
+    category: "supplies",
+    status: "pending_approval",
+    riskScore: 12,
+    riskReasons: ["First payout to this payee — verify the UPI ID"],
+    receiptRef: "RCP-2114",
+    createdAt: past(1),
+    published: false,
+  },
+  {
+    id: "FPY-SEED-02",
+    reference: "WC-UPI-4102",
+    volunteerId: "vol-05",
+    volunteerName: "Diego Alvarez",
+    requestId: "WC-9B5YKN",
+    campaignId: "cmp-05",
+    amount: 620,
+    payeeName: "Quick Cash Services",
+    upiId: "quickcash.services@paytm",
+    purpose: "Urgent supplies",
+    category: "other",
+    status: "flagged",
+    riskScore: 85,
+    riskReasons: [
+      "Unusually large volunteer payout",
+      "Purpose is too vague for a fund record",
+      "No invoice or receipt reference attached yet",
+      "Linked request is already closed",
+    ],
+    createdAt: past(1),
+    published: false,
+  },
+  {
+    id: "FPY-SEED-03",
+    reference: "WC-UPI-4103",
+    volunteerId: "vol-06",
+    volunteerName: "Lucia Moretti",
+    requestId: "WC-3R8MFX",
+    campaignId: "cmp-02",
+    amount: 120,
+    payeeName: "Northside Fabric Supply",
+    upiId: "northsidefabric@okhdfcbank",
+    purpose: "Needles, thread and patch fabric for the coat repair clinic",
+    category: "supplies",
+    status: "paid",
+    riskScore: 4,
+    riskReasons: ["First payout to this payee — verify the UPI ID"],
+    receiptRef: "RCP-2098",
+    upiReference: "UPI-773201",
+    expenditureId: "exp-fund-01",
+    approvedBy: "Nadia Osei",
+    reviewNote: "Receipt verified against the supplier invoice.",
+    createdAt: past(4),
+    reviewedAt: past(3),
+    paidAt: past(3),
+    published: true,
+  },
+  {
+    id: "FPY-SEED-04",
+    reference: "WC-UPI-4104",
+    volunteerId: "vol-08",
+    volunteerName: "Maya Thompson",
+    requestId: "WC-6T3VJD",
+    campaignId: "cmp-01",
+    amount: 48,
+    payeeName: "Cascade Textiles",
+    upiId: "cascadetextiles@okicici",
+    purpose: "Fleece blankets and thermal socks for the Riverside delivery",
+    category: "supplies",
+    status: "approved",
+    riskScore: 4,
+    riskReasons: ["First payout to this payee — verify the UPI ID"],
+    receiptRef: "RCP-2210",
+    approvedBy: "Nadia Osei",
+    reviewNote: "Approved for the Saturday blanket delivery.",
+    createdAt: past(2),
+    reviewedAt: past(1),
+    published: false,
+  },
+];
+
+const notifications: AppNotification[] = [];
+const dispatches: Dispatch[] = [];
+
 export function createDemoDatabase(): DatabaseState {
   const now = new Date().toISOString();
 
   return {
-    version: 1,
+    version: 2,
     seededAt: now,
     sessionUserId: null,
     organization: {
@@ -1128,5 +1255,9 @@ export function createDemoDatabase(): DatabaseState {
     ],
     expenditures,
     activity,
+    automation,
+    notifications,
+    dispatches,
+    fundPayments,
   };
 }

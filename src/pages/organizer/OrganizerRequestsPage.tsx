@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -47,7 +47,8 @@ import {
 export function OrganizerRequestsPage() {
   const { db, updateRequestStatus, assignVolunteer, addInternalNote } = useStore();
   const { success, error } = useToast();
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [status, setStatus] = useState<"all" | RequestStatus>("all");
   const [urgency, setUrgency] = useState<"all" | Urgency>("all");
   const [sort, setSort] = useState<"priority" | "newest" | "updated">("priority");
@@ -58,6 +59,11 @@ export function OrganizerRequestsPage() {
   const [internalDraft, setInternalDraft] = useState("");
   const [actionError, setActionError] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
+
+  useEffect(() => {
+    const nextQuery = searchParams.get("q");
+    if (nextQuery !== null) setQuery(nextQuery);
+  }, [searchParams]);
 
   const requests = useMemo(() => {
     const rank = { critical: 0, high: 1, medium: 2, low: 3 } as const;

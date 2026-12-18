@@ -17,6 +17,7 @@ import {
   LoginPage,
   RegisterPage,
   NotFoundPage,
+  CompanionPage,
 } from "./pages";
 import {
   DashboardOverviewPage,
@@ -34,6 +35,7 @@ import {
   OrganizerVolunteersPage,
   OrganizerDistributionsPage,
   OrganizerTransparencyPage,
+  OrganizerAutomationPage,
 } from "./pages/organizer";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -96,6 +98,7 @@ export default function App() {
 
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="companion" element={<CompanionPage />} />
 
         <Route
           path="dashboard"
@@ -127,6 +130,7 @@ export default function App() {
           <Route path="campaigns" element={<OrganizerCampaignsPage />} />
           <Route path="volunteers" element={<OrganizerVolunteersPage />} />
           <Route path="distributions" element={<OrganizerDistributionsPage />} />
+          <Route path="automation" element={<OrganizerAutomationPage />} />
           <Route path="transparency" element={<OrganizerTransparencyPage />} />
         </Route>
 
